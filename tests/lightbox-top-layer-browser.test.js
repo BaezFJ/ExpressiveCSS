@@ -25,7 +25,7 @@ for (const [engine, browserType, browserTest] of engines) {
         </div><button id="after">After</button><script>${js}</script></body></html>`);
       await page.evaluate(() => {
         document.getElementById('sheet').show();
-        window.box = Expressive.Lightbox.init(document.getElementById('photo'), { inDuration: 200, outDuration: 200 });
+        window.box = ExpressiveExtras.Lightbox.init(document.getElementById('photo'), { inDuration: 200, outDuration: 200 });
       });
       const thumb = await page.evaluate(() => document.getElementById('photo').getBoundingClientRect().toJSON());
       await page.waitForTimeout(500);
@@ -44,9 +44,13 @@ for (const [engine, browserType, browserTest] of engines) {
         clip: document.getElementById('clip').style.overflow
       }));
 
-      await page.evaluate((point) => { window.onSheet = point; box.open(); }, onSheet);
-      const start = await read();
-      assert.ok(Math.abs(start.rect.left - thumb.left) < 1 && Math.abs(start.rect.top - thumb.top) < 1, 'it starts from the thumbnail');
+      // Measured in the same task as open(): its 1ms timer starts the zoom, and can fire between two evaluate calls.
+      const start = await page.evaluate((point) => {
+        window.onSheet = point;
+        box.open();
+        return document.getElementById('photo').getBoundingClientRect().toJSON();
+      }, onSheet);
+      assert.ok(Math.abs(start.left - thumb.left) < 1 && Math.abs(start.top - thumb.top) < 1, 'it starts from the thumbnail');
       // doneAnimating follows a timer, which a loaded run can fire before the CSS transition ends.
       await page.waitForFunction(() => box.doneAnimating && !document.getElementById('photo').getAnimations().length);
       const open = await read();
@@ -82,7 +86,7 @@ for (const [engine, browserType, browserTest] of engines) {
       await page.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body style="margin: 0; height: 3000px">
         <div style="padding: 200px 0 0 300px"><img id="photo" class="lightboxed" src="${image}" width="120" height="80" alt="Teal"></div>
         <script>${js}</script></body></html>`);
-      await page.evaluate(() => { window.box = Expressive.Lightbox.init(document.getElementById('photo'), { inDuration: 0, outDuration: 300 }); box.open(); });
+      await page.evaluate(() => { window.box = ExpressiveExtras.Lightbox.init(document.getElementById('photo'), { inDuration: 0, outDuration: 300 }); box.open(); });
       // doneAnimating follows a timer, which a loaded run can fire before the CSS transition ends.
       await page.waitForFunction(() => box.doneAnimating && !document.getElementById('photo').getAnimations().length);
       await page.evaluate(() => window.scrollTo(0, 150));
@@ -107,7 +111,7 @@ for (const [engine, browserType, browserTest] of engines) {
         <script>${js}</script></body></html>`);
       await page.evaluate(() => {
         document.getElementById('dialog').showModal();
-        window.box = Expressive.Lightbox.init(document.getElementById('photo'), { inDuration: 0, outDuration: 0 });
+        window.box = ExpressiveExtras.Lightbox.init(document.getElementById('photo'), { inDuration: 0, outDuration: 0 });
         box.open();
       });
       await page.waitForFunction(() => box.doneAnimating);
