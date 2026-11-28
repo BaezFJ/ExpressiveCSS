@@ -478,6 +478,8 @@ describe('the ExpressiveCSS agent skill', () => {
     assert.match(appBar, /fills with `surface-container`.*actions stay reachable/s);
     assert.match(appBar, /hiding on scroll and a transparent bar/);
     assert.match(appBar, /Known boundary: header\.hide-on-scroll follows the window's scroll/);
+    assert.match(appBar, /#### App behavior[\s\S]*Never truncate it[\s\S]*not an overflow menu[\s\S]*contains the word Search[\s\S]*3:1 contrast[\s\S]*leading button first in the DOM/);
+    assert.doesNotMatch(appBar.split('#### App behavior')[0], /more_vert/, 'examples still teach an overflow menu');
   });
 
   test('keeps the generated Cards guide load-bearing contract complete', () => {

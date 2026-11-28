@@ -9,7 +9,7 @@ Component ID: `app-bar`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `19183d49fe03f5fdaf942d365d6d3b2027f9669be06e9683ef51ed3f969235ac`
+Contract SHA-256: `aad7b8a959845e26d65e97b39b0ba9344394bdfeabac0ef104632f432175dac7`
 
 #### Selection and adaptation
 
@@ -49,10 +49,24 @@ The bar describes the current page: Back or Menu, a headline that names the page
     </button>
     <h2>Title</h2>
     <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
-    <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
   </nav>
 </header>
 ```
+
+#### App behavior
+
+- **Headline.** It names the page, its section or the product. Never truncate it: a title too long for a small bar goes in a `medium` or `large` bar, which wraps it to two lines. Do not change the headline or subtitle type sizes.
+- **Actions.** One trailing action, two if needed. The main one changes or leaves the whole page, such as Send, Save or Edit. Put the most used action closest to the headline, and prefer filled icons (`.icon-filled` on the glyph); outlined icons suit unselected toggle buttons. Name each icon button for its action, such as "View on map", not for its icon.
+- **More actions** go in a toolbar, not an overflow menu, and a trailing button never opens a menu of further actions. The one exception: on narrow windows trailing actions may collapse into a `more_vert` menu and return when the window widens.
+- **Emphasis.** To raise the main action, make it a single filled or tonal `.icon-button`, optionally `.wide`. Never two.
+- **Leading button.** Menu, which opens the modal expanded navigation rail, or Back to the previous screen.
+- **Container.** Keep the corners square, the default height or taller, and the full window width.
+- **Images.** Use a sharp, relevant image or logo that leaves the actions usable.
+- **Search app bar.** The placeholder always contains the word Search: "Search inbox", "Search Photos". Use up to two trailing icons plus an avatar on compact windows and up to four on wide ones, inside or outside the field; more go in a toolbar. The leading slot may hold the product logo, decorative or linking home, but the logo never opens the navigation rail. On a dark background set `--md-comp-top-app-bar-search-container-color` to `var(--md-sys-color-surface-bright)`, and keep the text and field at 3:1 contrast or more.
+- **Scrolling.** A collapsed flexible bar stays small until the page is back at the top, as `AppBar` does. Never turn a bar into a search app bar on scroll.
+- **Keyboard and screen readers.** Put the leading button first in the DOM so focus starts there; Tab moves through the actions and Space or Enter activates them, with visible focus rings. The headline's accessible name is its visible text; add context only when the page needs it, such as a `.visually-hidden` suffix.
+- **Right-to-left.** The bar mirrors on its own. Use logical properties and DOM order for anything you add, not left/right offsets.
 
 #### Also documented
 

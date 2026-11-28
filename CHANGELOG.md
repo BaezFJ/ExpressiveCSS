@@ -38,6 +38,13 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   search or notifications. More page actions go in a toolbar, which is now an
   app bar alternative. The guide states that every bar stays pinned and fills
   with `surface-container` on scroll and adds the accessibility requirements.
+- The app bar guide gains an App behavior list from Material's guidelines and
+  accessibility pages: an untruncated headline that names the page, at most
+  two trailing actions with the main one closest to the headline, a toolbar
+  instead of an overflow menu, one filled or tonal emphasized action, square
+  full-width containers, search placeholders that say Search, trailing icon
+  limits, 3:1 search contrast, focus order and labels. The app bar examples
+  show a Share action instead of a `more_vert` menu.
 
 ## [0.21.0] - 2026-11-27
 

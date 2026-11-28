@@ -290,9 +290,9 @@ The original medium (headline-small) and large (152 dp / headline-medium) bars a
 **Anatomy**
 
 0. Container (`<header>`) — required
-1. Leading icon button (menu, back) — optional but usual
-2. Headline (`h1`–`h6`) — required in practice; wrap in `<hgroup>` with a `<p>` for a subtitle
-3. Trailing icon buttons (1–2) — optional
+1. Leading icon button (menu, back) — optional but usual. Menu opens the modal expanded navigation rail; Back returns to the previous screen.
+2. Headline (`h1`–`h6`) — required in practice; names the page, its section or the product; wrap in `<hgroup>` with a `<p>` for a subtitle
+3. Trailing icon buttons (1–2) — optional; most used closest to the headline; filled icons (`.icon-filled`) where possible
 4. Text destinations (`<menu>`) — optional, hide below `large`
 5. Image or logo (`<img>`) — optional; replaces the headline in a small bar (inside the heading), sits above it in a flexible bar
 
@@ -308,7 +308,12 @@ DOM order is layout: the headline grows; everything after it sits on the end.
 
 **Don't**
 
-- Don't put multiple filled or tonal buttons in the bar. One emphasized trailing action is enough.
+- Don't put multiple filled or tonal buttons in the bar. One emphasized trailing action, a filled or tonal `.icon-button` (optionally `.wide`), is enough.
+- Don't truncate the headline or wrap it in a small bar; move a long title to `medium` or `large`, which wrap to two lines. Don't resize the headline or subtitle.
+- Don't use a trailing button to open a menu of more actions; put them in a toolbar.
+- Don't round the corners, shorten the bar, or narrow it below the window width.
+- Don't turn a bar into a search app bar on scroll.
+- Search app bar: the placeholder always says Search ("Search inbox"); at most two trailing icons plus an avatar on compact windows, four on wide ones; a leading logo never opens the navigation rail; keep the field and its text at 3:1 contrast (`surface-bright` on dark backgrounds).
 - Don't nest `.tabs` in the header.
 - Don't put a navigation rail inside the header `<nav>`.
 - Don't use the app bar as a tab bar of top-level views.
