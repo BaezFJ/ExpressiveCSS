@@ -171,7 +171,7 @@ Pass `query` to search slugs, titles, aliases and descriptions:
 
 That finds `app-bar` with `matchType: "exact-alias"`. Pass the returned slug
 to `component_syntax_expert`. Exact names such as `app-bar` and phrases such
-as `screen-level actions` work too.
+as `essential page actions` work too.
 
 - `query` is at most 256 characters and cannot be empty or only whitespace.
 - `limit` is an integer from 1 to 50, default 10. It has no effect without
