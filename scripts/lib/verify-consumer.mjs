@@ -167,7 +167,8 @@ export async function verifyConsumer({ projectRoot, scenarioFile, origin, output
   return { directory, report };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Real paths: a skill folder linked into .agents/skills runs this through a symlink.
+if (import.meta.main ?? (process.argv[1] && await realpath(process.argv[1]) === fileURLToPath(import.meta.url))) {
   try {
     const { values } = parseArgs({ options: { 'project-root': { type: 'string', default: '.' }, scenario: { type: 'string' }, origin: { type: 'string' }, 'allow-mutations': { type: 'boolean', default: false }, output: { type: 'string', default: '.cache/expressivecss-consumer' } } });
     assert.ok(values.scenario && values.origin, 'Required: --scenario <file.json> --origin http://127.0.0.1:<port>');

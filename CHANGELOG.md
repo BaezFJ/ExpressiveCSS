@@ -5,6 +5,17 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `@expressivecss/expressive` now ships the agent skills. Run `npx expressive-skills`
+  to link them into `.agents/skills` and `.claude/skills`. The links point into
+  `node_modules`, so `npm update` updates the skills with the framework.
+
+### Fixed
+
+- The skill's version resolver and consumer verifier now run when the skill
+  folder is a symlink.
+
 ## [0.21.0] - 2026-11-28
 
 This release splits the framework in two. `@expressivecss/expressive` keeps the

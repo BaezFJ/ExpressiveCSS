@@ -56,7 +56,21 @@ const S = defineSections([
   </Section>
 
   <Section {...S.skills}>
-    <p>Install every ExpressiveCSS skill into your coding agent:</p>
+    <p>
+      The skills ship inside <code>@expressivecss/expressive</code>. Link them into your project's
+      <code>.agents/skills</code> and <code>.claude/skills</code> folders:
+    </p>
+<Code code={`
+npm install @expressivecss/expressive
+npx expressive-skills
+`} />
+    <p>
+      The links point at <code>node_modules</code>, so <code>npm update</code> keeps the skills at the
+      version you installed. Add <code>--dir &lt;path&gt;</code> to link into a different agent's skills folder.
+      Run the command again after a release adds a skill. Commit the links, or ignore them and
+      run the command after cloning.
+    </p>
+    <p>Or install the latest skills from GitHub without the package:</p>
 <Code code={`
 npx skills add BaezFJ/ExpressiveCSS
 `} />
