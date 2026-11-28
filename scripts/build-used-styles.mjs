@@ -3,7 +3,7 @@
 // including mixins, nested forms and rules emitted by an _index.scss itself.
 import { createHash } from 'node:crypto';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
+import nodeModule from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -19,10 +19,14 @@ const coreSubpaths = {
   '@expressivecss/expressive/core': './dist/js/core.mjs',
   '@expressivecss/expressive/modular': './dist/js/modular.mjs',
 };
-registerHooks({
-  resolve: (specifier, context, next) => Object.hasOwn(coreSubpaths, specifier)
-    ? { url: pathToFileURL(resolve(coreSubpaths[specifier])).href, shortCircuit: true } : next(specifier, context),
-});
+const coreURLs = Object.fromEntries(Object.entries(coreSubpaths).map(([name, path]) => [name, pathToFileURL(resolve(path)).href]));
+const coreHooks = `data:text/javascript,${encodeURIComponent(`const urls = ${JSON.stringify(coreURLs)};
+export function resolve(specifier, context, next) {
+  return Object.hasOwn(urls, specifier) ? { url: urls[specifier], shortCircuit: true } : next(specifier, context);
+}`)}`;
+// shortcut: Node 20 lacks registerHooks, so it runs the same hook off-thread through module.register; drop when engines leave 20.
+if (nodeModule.registerHooks) nodeModule.registerHooks(await import(coreHooks));
+else nodeModule.register(coreHooks);
 
 // One index per package: core, then extras, whose generated markup can need core styles.
 const packages = [

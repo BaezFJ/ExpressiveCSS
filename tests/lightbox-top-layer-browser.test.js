@@ -44,9 +44,13 @@ for (const [engine, browserType, browserTest] of engines) {
         clip: document.getElementById('clip').style.overflow
       }));
 
-      await page.evaluate((point) => { window.onSheet = point; box.open(); }, onSheet);
-      const start = await read();
-      assert.ok(Math.abs(start.rect.left - thumb.left) < 1 && Math.abs(start.rect.top - thumb.top) < 1, 'it starts from the thumbnail');
+      // Measured in the same task as open(): its 1ms timer starts the zoom, and can fire between two evaluate calls.
+      const start = await page.evaluate((point) => {
+        window.onSheet = point;
+        box.open();
+        return document.getElementById('photo').getBoundingClientRect().toJSON();
+      }, onSheet);
+      assert.ok(Math.abs(start.left - thumb.left) < 1 && Math.abs(start.top - thumb.top) < 1, 'it starts from the thumbnail');
       // doneAnimating follows a timer, which a loaded run can fire before the CSS transition ends.
       await page.waitForFunction(() => box.doneAnimating && !document.getElementById('photo').getAnimations().length);
       const open = await read();
