@@ -4,7 +4,11 @@ ExpressiveCSS is a Material Design 3 front-end framework written in Sass and
 TypeScript. It gives you theme tokens, layout and utility classes, styled form
 controls, and JavaScript components.
 
-> Version `0.21.0` is under active development.
+Install version 0.21.0 from npm:
+
+```sh
+npm install @expressivecss/expressive@0.21.0
+```
 
 Documentation: [www.expressivecss.com](https://www.expressivecss.com)
 
@@ -21,7 +25,7 @@ Documentation: [www.expressivecss.com](https://www.expressivecss.com)
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 20 or newer and npm.
+To build from a source checkout, use [Node.js](https://nodejs.org/) 20 or newer and npm.
 
 ```sh
 npm ci

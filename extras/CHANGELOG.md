@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.21.0 - 2026-11-27
+## 0.21.0 - 2026-11-28
 
 Initial release. It requires `@expressivecss/expressive` 0.21.0 or a later
 0.21 release (peer range `^0.21.0`). These components moved here from core

@@ -1,10 +1,10 @@
 ---
 name: expressivecss-migration
-description: "Migrates Materialize CSS or older @expressivecss/expressive projects to current naming and APIs. Use for upgrades or replacing aliases removed in 0.16.0; not for new interfaces or projects already using current contracts."
+description: "Migrates Materialize CSS or older @expressivecss/expressive projects to current naming and APIs. Use for upgrades, including the 0.21.0 extras split or aliases removed in 0.16.0; not for new interfaces or projects already using current contracts."
 license: MIT
 metadata:
   author: BaezFJ
-  version: "0.1.1"
+  version: "0.2.0"
   homepage: https://www.expressivecss.com
   repository: https://github.com/BaezFJ/ExpressiveCSS
   tags: expressivecss, materialize, migration, upgrade, material-design-3
@@ -48,6 +48,15 @@ Read the manifest, the lockfile and the pages that load the framework.
 | `@expressivecss/expressive` 0.8.0 or later | Current naming | 6 to 8, plus the changelog Migration entries after your version |
 
 Take the version from the lockfile or `node_modules/@expressivecss/expressive/package.json`; a manifest range is not an installed version. Change the installed version only when the user asked for an upgrade.
+
+### Upgrading to 0.21.0 or later
+
+When the starting version is below 0.21.0, use the [0.21.0 migration inventory](https://github.com/BaezFJ/ExpressiveCSS/blob/v0.21.0/CHANGELOG.md#migration) to find moved components in templates, JavaScript and Sass. Complete any applicable naming steps before switching the moved components to extras.
+
+- Install a compatible `@expressivecss/extras` beside `@expressivecss/expressive` if the project uses moved components. For core 0.21.x, use extras 0.21.x.
+- Load extras CSS and JavaScript after core. Switch moved module imports and their types to `@expressivecss/extras`, or use `ExpressiveExtras` with script tags. Core's `AutoInit()` starts extras components once extras is loaded.
+- Move the old `Forms` drop-zone calls to `DropZone` as described in the inventory. Remove moved partial names from core's Sass `$components` list and compile `extras.scss` with core's Sass directory on the load path.
+- Verify pages that use moved components, including any bare page footer or drop zone. Install the `expressivecss-extras` skill for the moved component guides.
 
 ---
 
