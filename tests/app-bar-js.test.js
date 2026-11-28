@@ -244,3 +244,66 @@ describe('AppBar search view', () => {
     }
   });
 });
+
+describe('AppBar hide on scroll', () => {
+  beforeEach(resetBody);
+
+  const scrollTo = (y) => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+    window.dispatchEvent(new window.Event('scroll'));
+  };
+
+  function mount() {
+    scrollTo(0);
+    document.body.innerHTML = `
+      <header class="hide-on-scroll">
+        <nav aria-label="Main"><h2>Title</h2></nav>
+      </header>`;
+    const header = document.querySelector('header');
+    Object.defineProperty(header, 'offsetHeight', { configurable: true, value: 64 });
+    return { header, instance: Expressive.AppBar.init(header) };
+  }
+
+  test('scrolling down past the bar hides it and scrolling up shows it', () => {
+    const { header, instance } = mount();
+    try {
+      scrollTo(40);
+      assert.equal(header.classList.contains('scrolled-off'), false, 'hidden within its own height');
+      scrollTo(200);
+      assert.ok(header.classList.contains('scrolled-off'));
+      scrollTo(200);
+      assert.ok(header.classList.contains('scrolled-off'), 'an unchanged position keeps the state');
+      scrollTo(150);
+      assert.equal(header.classList.contains('scrolled-off'), false);
+    } finally {
+      instance.destroy();
+    }
+  });
+
+  test('destroy shows the bar and stops listening', () => {
+    const { header, instance } = mount();
+    scrollTo(200);
+    instance.destroy();
+    assert.equal(header.classList.contains('scrolled-off'), false);
+    scrollTo(400);
+    assert.equal(header.classList.contains('scrolled-off'), false);
+  });
+
+  test('AutoInit starts a small bar that hides on scroll', () => {
+    const { header, instance } = mount();
+    instance.destroy();
+    Expressive.AutoInit(document.body);
+    assert.ok(Expressive.AppBar.getInstance(header));
+    Expressive.AppBar.getInstance(header).destroy();
+  });
+
+  test('a bar without the class ignores scroll', () => {
+    scrollTo(0);
+    document.body.innerHTML = `<header><nav aria-label="Main"><h2>Title</h2></nav></header>`;
+    const header = document.querySelector('header');
+    const instance = Expressive.AppBar.init(header);
+    scrollTo(400);
+    assert.equal(header.classList.contains('scrolled-off'), false);
+    instance.destroy();
+  });
+});

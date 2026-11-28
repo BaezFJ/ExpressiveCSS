@@ -9,7 +9,7 @@ Component ID: `checkboxes`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `a3d2b9d30b77135af78f3efe997423f92fa267e3a1d4e2243fc637bdc8bca3d3`
+Contract SHA-256: `19183d49fe03f5fdaf942d365d6d3b2027f9669be06e9683ef51ed3f969235ac`
 
 #### Selection and adaptation
 

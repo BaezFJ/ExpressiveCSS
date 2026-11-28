@@ -18,12 +18,12 @@
       "slug": "app-bar",
       "title": "App bar",
       "kind": "component",
-      "support": "unassessed",
+      "support": "implemented",
       "lastReviewedSupport": "implemented",
-      "sourceReview": "needs-review",
-      "reviewedOn": "2026-09-17",
-      "scope": "Small, medium flexible, large flexible, and search app bars.",
-      "adaptation": "Native header/nav composition; AppBar owns scroll collapse and search expansion.",
+      "sourceReview": "source-reviewed",
+      "reviewedOn": "2026-11-28",
+      "scope": "Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.",
+      "adaptation": "Native header/nav composition; AppBar owns scroll collapse, hiding on scroll and search expansion.",
       "upstream": {
         "source": "https://m3.material.io/components/app-bars/overview",
         "reviewedOn": "2026-11-28",
@@ -47,11 +47,10 @@
       "relationship": "component",
       "limitations": [
         "Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review.",
-        "Hiding the bar on scroll, alone or with a second bar of controls such as a chip row, is not built in. Keep it pinned so its actions stay reachable.",
-        "Flexible bars lay out a headline and subtitle only. An image in the bar has no layout rules."
+        "header.hide-on-scroll follows the window's scroll. In a scaffold, where the pane scrolls, the bar stays shown."
       ],
       "supportSource": "llm.md#navbar",
-      "supportReviewedOn": "2026-09-17",
+      "supportReviewedOn": "2026-11-28",
       "googleLinks": [
         {
           "label": "Specification (full specs unreviewed)",
@@ -65,11 +64,11 @@
       "sources": [
         {
           "path": "src/sass/components/_navbar.scss",
-          "sha256": "6cb45a812a9c14572d9a4261e0d36b7a89321adc5647bc8e39ce3410b75b57d5"
+          "sha256": "32433752b438ea0a19369441f4460c52a576c956049b51a9c898bb61548304ca"
         },
         {
           "path": "src/ts/components/appBar.ts",
-          "sha256": "6fe4e6f9d55d1820530b731914259dfb677d4e06fcf37137eb930a707cc41fc6"
+          "sha256": "806d8f575b9069152508042a24538c8c158433e6bfdeeb23144b32b123474bfd"
         }
       ],
       "gaps": [

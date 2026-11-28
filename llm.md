@@ -351,7 +351,7 @@ function unmount() {
 
 | Component | Selector |
 | --- | --- |
-| `AppBar` | `header.medium, header.large, header:has(> :is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar) > .search-bar)` |
+| `AppBar` | `header.medium, header.large, header.hide-on-scroll, header:has(> :is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar) > .search-bar)` |
 | `Autocomplete` | `.autocomplete` |
 | `ButtonGroup` | `.button-group` |
 | `Cards` | `article:has(> aside[id]:not([id=""])):not(:has(> aside ~ aside)):has(> button.card-reveal-trigger[type="button"], > :not(aside) button.card-reveal-trigger[type="button"])` |
@@ -4683,9 +4683,9 @@ The same size classes apply to Material Symbols.
 
 Material Design 3 top app bars, from the HTML.
 
-The bar is the markup. A `<header>` whose child is a `<nav>` is a top app bar. Top app bars stay pinned to the top by default, without a helper class. The heading is the headline; wrap it in `<hgroup>` with a `<p>` for a subtitle. Icon-only links and buttons are the leading and trailing actions. A `<menu>` (or `<ul>`) holds text destinations. A `<search class="search-bar">` in the nav is the search app bar. There is no `navbar`, `nav-wrapper`, or `brand-logo` class.
+The bar is the markup. A `<header>` whose child is a `<nav>` is a top app bar. Top app bars stay pinned to the top by default, without a helper class. The heading is the headline; wrap it in `<hgroup>` with a `<p>` for a subtitle. Icon-only links and buttons are the leading and trailing actions. An `<img>` is an image or logo; inside the heading it replaces the headline. A `<menu>` (or `<ul>`) holds text destinations. A `<search class="search-bar">` in the nav is the search app bar. There is no `navbar`, `nav-wrapper`, or `brand-logo` class.
 
-Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Every bar stays pinned and fills with `surface-container` once content scrolls under it, so it separates from the body and its actions stay reachable. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
+Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Every bar stays pinned and fills with `surface-container` once content scrolls under it, so it separates from the body and its actions stay reachable. Add `hide-on-scroll` to let it leave while the page scrolls down and return on the way up, together with anything else in the header such as a chip row, or `transparent` to keep it clear and give its icon actions a tonal container on scroll. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
 
 The bar describes the current page: Back or Menu, a headline that names the page, and 1–2 essential actions. Global controls such as search or notifications may sit there too. Put a larger set of page actions in a toolbar, not the bar. Navigation rails and tabs are separate components. Do not nest either one in the header.
 
@@ -4778,6 +4778,27 @@ A subtitle is an `<hgroup>` wrapping the heading and a `<p>`. There is no `subti
 </header>
 ```
 
+### Image
+
+An `<img>` in the bar is an image or logo. It is 32dp tall (`--md-comp-top-app-bar-image-height`) and keeps its aspect. In a small bar it can replace the headline: put it inside the heading so its `alt` names the page. In a `medium` or `large` bar, place it before the heading and it sits on its own row above the headline; the bar grows to fit it, and a collapsed bar shows only the headline. An `<img>` inside a link, such as a logo that goes home, gets the same size.
+
+```html
+<header>
+  <nav aria-label="Main">
+    <h1><img src="/logo.svg" alt="Acme Photos"></h1>
+    <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
+  </nav>
+</header>
+
+<header class="medium">
+  <nav aria-label="Main">
+    <button type="button" aria-label="Back"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+    <img src="/logo.svg" alt="">
+    <h2>Medium title</h2>
+  </nav>
+</header>
+```
+
 ### Collapse
 
 `AppBar` places a zero-height sentinel after `header.medium` and `header.large`, 64px above the header's bottom edge. When the page scrolls past the sentinel, the header gets `.collapsed` and the bar is the small 64dp row (`title-large`, single line). The sentinel moves with the page, so when scroll anchoring corrects the scroll position after the bar shrinks, the bar stays collapsed. It expands again once the page scrolls back to the top of the bar. `destroy()` removes the sentinel. The class is also legal to set by hand.
@@ -4795,6 +4816,37 @@ The documentation header on this site is a fixed small bar. A second fixed bar o
   <nav aria-label="Main">
     <h2>Title</h2>
     <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
+  </nav>
+</header>
+```
+
+### Hide on scroll
+
+Add `hide-on-scroll` to the header to let the bar leave the screen while the page scrolls down and return as soon as it scrolls up. `AppBar` (started by `AutoInit()`) sets `.scrolled-off` once the page has scrolled past the bar's own height, and the header slides up by its full height. Everything in the header moves together, so a second bar of controls, such as a row of chips placed after the `<nav>`, goes and comes back with it. Keyboard focus inside the header brings it back, so its actions stay reachable. Reduced motion drops the slide. The bar follows the window's scroll; in a scaffold, where the pane scrolls instead, it stays shown. `destroy()` removes the listener and shows the bar.
+
+```html
+<header class="hide-on-scroll">
+  <nav aria-label="Main">
+    <button type="button" aria-label="Back"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+    <h1>Photos</h1>
+  </nav>
+  <div>
+    <button type="button" class="chip">Recent</button>
+    <button type="button" class="chip">Favorites</button>
+  </div>
+</header>
+```
+
+### Transparent
+
+Add `transparent` to keep the bar clear on scroll so the content shows through and the actions float above it. Once content scrolls under it, each icon-only action takes a tonal container (`secondary-container` / `on-secondary-container`) so it stays visible; browsers without `animation-timeline: scroll()` show the container from the start. The headline gets no container, so keep it short or omit it. For a compact Back action, use an `.icon-button.tonal.narrow` button.
+
+```html
+<header class="transparent">
+  <nav aria-label="Place">
+    <button type="button" aria-label="Back"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+    <h1>Lisbon</h1>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
   </nav>
 </header>
 ```
@@ -4823,6 +4875,11 @@ Component tokens you can set on the header (or on `:root`):
 | `--md-comp-top-app-bar-container-height` | 64px |
 | `--md-comp-top-app-bar-leading-icon-size` | 24px |
 | `--md-comp-top-app-bar-anchor-offset` | 72px, more for flexible bars; set on `:root` |
+| `--md-comp-top-app-bar-image-height` | 32px |
+| `--md-comp-top-app-bar-search-container-color` | `--md-sys-color-surface-container` |
+| `--md-comp-top-app-bar-search-scrolled-container-color` | `--md-sys-color-surface-container-highest` |
+| `--md-comp-top-app-bar-transparent-action-container-color` | `--md-sys-color-secondary-container` (on `header.transparent`) |
+| `--md-comp-top-app-bar-transparent-action-icon-color` | `--md-sys-color-on-secondary-container` (on `header.transparent`) |
 
 ### Menu
 
@@ -4862,7 +4919,7 @@ Menus open on click by default (`hover: false`). Pass `{ hover: true }` to open 
 
 ### Search
 
-The search app bar is a `<search class="search-bar">` in the nav, in place of the headline. Icons beside it sit outside the search; icons inside it stay on the search-bar rules. The input is centered. The related `.search-view` is named by `aria-controls` on the input, or is a `.search-view` descendant. Focusing or clicking the field opens a docked view. A full-screen view is a `dialog.search-view.full-screen` opened with `showModal()` on a click, Enter or ArrowDown, not on focus, so tabbing through the bar and focus returning after dismissal leave it closed (WCAG 3.2.1). An Enter that confirms an IME composition does not open it. Query text, native dialog behavior and application-managed focus are preserved. `destroy()` disconnects the collapse observer and removes the search focus, click and keydown listeners.
+The search app bar is a `<search class="search-bar">` in the nav, in place of the headline. Icons beside it sit outside the search; icons inside it stay on the search-bar rules. The input is centered. The search fills the space between the leading and trailing elements up to 312dp, then grows to half of that space, centered in it. It sits on `surface-container` and changes to `surface-container-highest` once the bar fills on scroll. The related `.search-view` is named by `aria-controls` on the input, or is a `.search-view` descendant. Focusing or clicking the field opens a docked view. A full-screen view is a `dialog.search-view.full-screen` opened with `showModal()` on a click, Enter or ArrowDown, not on focus, so tabbing through the bar and focus returning after dismissal leave it closed (WCAG 3.2.1). An Enter that confirms an IME composition does not open it. Query text, native dialog behavior and application-managed focus are preserved. `destroy()` disconnects the collapse observer and removes the search focus, click and keydown listeners.
 
 ```html
 <header>
@@ -6886,7 +6943,7 @@ These are the components `AutoInit()` starts, and the selector each one claims. 
 
 | Name | Selector |
 | --- | --- |
-| `AppBar` | `header.medium, header.large, header:has(> :is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar) > .search-bar)` |
+| `AppBar` | `header.medium, header.large, header.hide-on-scroll, header:has(> :is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar) > .search-bar)` |
 | `Autocomplete` | `.autocomplete` |
 | `ButtonGroup` | `.button-group` |
 | `Cards` | `article:has(> aside[id]:not([id=""])):not(:has(> aside ~ aside)):has(> button.card-reveal-trigger[type="button"], > :not(aside) button.card-reveal-trigger[type="button"])` |

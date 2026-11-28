@@ -74,6 +74,13 @@ header:has(> #{$_bar}) {
   --md-comp-top-app-bar-container-height: #{rem($_small-height)};
   --md-comp-top-app-bar-leading-icon-size: #{rem(24px)};
   --md-comp-top-app-bar-container-shape: 0;
+  // Search app bar: the search sits on surface-container and steps up to
+  // surface-container-highest once the bar fills, so it stays distinct.
+  --md-comp-top-app-bar-search-container-color: var(--md-sys-color-surface-container);
+  --md-comp-top-app-bar-search-scrolled-container-color: var(--md-sys-color-surface-container-highest);
+  // shortcut: the spec draws the image size and gives no number; 32dp fits the
+  // 64dp row. Override the token for a taller logo.
+  --md-comp-top-app-bar-image-height: #{rem(32px)};
 
   background-color: color-mix(
     in oklab,
@@ -145,6 +152,30 @@ header:has(> #{$_bar}) {
     margin: 0;
     color: inherit;
     @include typescale("label-medium");
+  }
+
+  // An image or logo. In a small bar it can stand in for the headline (an
+  // <img> in the heading, whose alt names the page) or sit beside it; a
+  // flexible bar puts it above the headline (below). It keeps its aspect.
+  > #{$_bar} > img,
+  > #{$_bar} > a > img,
+  > #{$_bar} > #{$_heading} > img,
+  > #{$_bar} > hgroup > #{$_heading} > img {
+    display: block;
+    block-size: var(--md-comp-top-app-bar-image-height);
+    inline-size: auto;
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  > #{$_bar} > img {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-inline: 4px 12px;
+
+    &:first-child {
+      padding-inline-start: 12px;
+    }
   }
 
   // Icon-only actions — 48dp target, 24dp glyph, 4dp from the container edge.
@@ -275,7 +306,18 @@ header:has(> #{$_bar}) {
   // on the search-bar rules. Centered supporting text is the Expressive
   // search-app-bar configuration.
   > #{$_bar} > #{$_search} {
-    flex: 1 1 auto;
+    --md-comp-search-bar-container-color: color-mix(
+      in oklab,
+      var(--md-comp-top-app-bar-search-scrolled-container-color)
+        calc(100% * var(--md-comp-top-app-bar-scroll)),
+      var(--md-comp-top-app-bar-search-container-color)
+    );
+    // Fills the space between the leading and trailing elements up to 312dp,
+    // then takes half of that space. Basis 312 against two 156 spacers, with
+    // grow 1 : 0.5 : 0.5, gives the search s/2 once the space s passes 624.
+    // Below that the spacers give way first (their shrink weight is far
+    // larger) and then the search takes all of the space.
+    flex: 1 1 rem(312px);
     width: auto;
     min-width: 0;
     align-self: center;
@@ -284,6 +326,25 @@ header:has(> #{$_bar}) {
     input {
       text-align: center;
     }
+  }
+
+  // The spacers sit either side of the search: everything after the search
+  // moves past them with `order`. Order changes painting only, so the tab and
+  // reading order stay the DOM order.
+  > #{$_bar}:has(> #{$_search})::before,
+  > #{$_bar}:has(> #{$_search})::after {
+    content: "";
+    order: 1;
+    flex: 0.5 1000 rem(156px);
+    min-width: 0;
+  }
+
+  > #{$_bar} > #{$_search} {
+    order: 1;
+  }
+
+  > #{$_bar} > #{$_search} ~ * {
+    order: 2;
   }
 }
 
@@ -375,6 +436,22 @@ header.large:has(> #{$_bar}) > #{$_bar} {
   > #{$_title} + * {
     margin-inline-start: auto;
   }
+
+  // An image sits on its own row above the headline. The full-row basis
+  // breaks the line; object-position keeps the picture on the start edge.
+  > img {
+    order: 1;
+    flex: 0 0 calc(100% + 1px);
+    box-sizing: border-box;
+    max-inline-size: none;
+    margin-block-end: 4px;
+    padding-inline: 12px;
+    object-position: left center;
+
+    &:dir(rtl) {
+      object-position: right center;
+    }
+  }
 }
 
 header.medium:has(> #{$_bar}) > #{$_bar} {
@@ -445,6 +522,11 @@ header.large.collapsed:has(> #{$_bar}) > #{$_bar} {
     display: none;
   }
 
+  // The collapsed bar is the small row: the headline stays, the image goes.
+  > img {
+    display: none;
+  }
+
   > #{$_title} {
     order: 0;
     flex: 1 1 auto;
@@ -478,17 +560,82 @@ header.large.collapsed:has(> #{$_bar}) > #{$_bar} {
 // rest (surface), the spec default. The @supports guard is load-bearing: an
 // engine that drops animation-timeline runs a 0s animation instead, and
 // fill-mode both holds the scrolled keyframe from the first frame.
-header:has(> #{$_bar}) {
-  position: sticky;
-  top: 0;
-  z-index: var(--expressive-z-app-bar);
-
+// The scroll progress is not inherited (see the @property above), so every
+// element that mixes a color by it runs the same animation on itself.
+@mixin _scroll-progress {
   @supports (animation-timeline: scroll()) {
     animation: top-app-bar-scroll linear both;
     // A scaffold points this at its pane's scroll timeline.
     animation-timeline: var(--_app-bar-timeline, scroll(root));
     animation-range: 0 8px;
   }
+}
+
+header:has(> #{$_bar}) {
+  position: sticky;
+  top: 0;
+  z-index: var(--expressive-z-app-bar);
+  @include _scroll-progress;
+
+  > #{$_bar} > #{$_search} {
+    @include _scroll-progress;
+  }
+}
+
+// Transparent on scroll: the bar never fills, so its plain icon actions take
+// a tonal container once content scrolls under them and float above it.
+// Without animation-timeline rest and scrolled look alike, so the actions
+// keep the container from the start rather than vanish over content.
+$_icon-action: ":is(a, button):not(.button, .icon-button):not(.circle):not(.extra):has(> #{$icon}:only-child)";
+
+header.transparent:has(> #{$_bar}) {
+  --md-comp-top-app-bar-container-color: transparent;
+  --md-comp-top-app-bar-scrolled-container-color: transparent;
+  --md-comp-top-app-bar-transparent-action-container-color: var(--md-sys-color-secondary-container);
+  --md-comp-top-app-bar-transparent-action-icon-color: var(--md-sys-color-on-secondary-container);
+
+  > #{$_bar} > #{$_icon-action} {
+    --md-comp-top-app-bar-scroll: 1;
+    --_container: color-mix(
+      in oklab,
+      var(--md-comp-top-app-bar-transparent-action-container-color)
+        calc(100% * var(--md-comp-top-app-bar-scroll)),
+      transparent
+    );
+    background-color: var(--_container);
+    color: color-mix(
+      in oklab,
+      var(--md-comp-top-app-bar-transparent-action-icon-color)
+        calc(100% * var(--md-comp-top-app-bar-scroll)),
+      currentColor
+    );
+    @include _scroll-progress;
+
+    &:hover {
+      background-color: state-layer(currentColor, "hover", var(--_container));
+    }
+
+    &:active {
+      background-color: state-layer(currentColor, "pressed", var(--_container));
+    }
+  }
+}
+
+// Hide on scroll: AppBar sets `.scrolled-off` while the page scrolls down and
+// clears it on the way back up. Everything in the header moves together, so a
+// second bar of controls (a row of chips) placed after the <nav> goes with it.
+// Focus inside brings the bar back, so a keyboard user never acts on a bar
+// they cannot see.
+header.hide-on-scroll:has(> #{$_bar}) {
+  transition: translate var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+header.hide-on-scroll.scrolled-off:not(:focus-within):has(> #{$_bar}) {
+  translate: 0 -100%;
 }
 
 // A fragment link scrolls its heading to the top of the window, under the
@@ -525,7 +672,13 @@ $_page-bar: ":root:has(> body > header > #{$_bar})";
   scroll-margin-block-start: var(--md-comp-top-app-bar-anchor-offset);
 }
 
+// An explicit start: an implied one would take the element's own value, and
+// the transparent bar's actions set 1 as their no-timeline fallback.
 @keyframes top-app-bar-scroll {
+  from {
+    --md-comp-top-app-bar-scroll: 0;
+  }
+
   to {
     --md-comp-top-app-bar-scroll: 1;
   }

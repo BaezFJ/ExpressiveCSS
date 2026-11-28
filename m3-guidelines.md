@@ -283,7 +283,7 @@ Material Symbols, outlined by default. The compiled sheet ships the variable fon
 | Small (default) | Most pages | Default `<header><nav>` — 64 dp. Optional subtitle in `<hgroup>`. Optional `center`. |
 | Medium flexible | Scrolling pages that can collapse | `header.medium` — 112 dp, `headline-medium`. 136 dp with a subtitle. Do not fake it with `display-large`. |
 | Large flexible | Emphasize the page headline | `header.large` — 120 dp, `display-small`. 152 dp with a subtitle. |
-| Search app bar | Home when search is the product | A `<search class="search-bar">` in the bar. Icons may sit inside the search or as siblings outside it. |
+| Search app bar | Home when search is the product | A `<search class="search-bar">` in the bar. Icons may sit inside the search or as siblings outside it. The field fills the space up to 312 dp, then half of it. |
 
 The original medium (headline-small) and large (152 dp / headline-medium) bars are deprecated in M3 Expressive. `.medium` and `.large` here are the flexible replacements.
 
@@ -294,6 +294,7 @@ The original medium (headline-small) and large (152 dp / headline-medium) bars a
 2. Headline (`h1`–`h6`) — required in practice; wrap in `<hgroup>` with a `<p>` for a subtitle
 3. Trailing icon buttons (1–2) — optional
 4. Text destinations (`<menu>`) — optional, hide below `large`
+5. Image or logo (`<img>`) — optional; replaces the headline in a small bar (inside the heading), sits above it in a flexible bar
 
 DOM order is layout: the headline grows; everything after it sits on the end.
 
@@ -301,7 +302,7 @@ DOM order is layout: the headline grows; everything after it sits on the end.
 
 **Adaptive.** Compact: leading menu + title + 1–2 icons. Medium+: text destinations may appear in a `<menu>` after the title; still pair with a rail, not with a second nav bar. Large/XL: a medium or large title is acceptable.
 
-**Behavior.** Layout is CSS. Every bar stays pinned and fills with `surface-container` once content scrolls under it, to separate it from the body. `AppBar` collapses `header.medium` / `header.large` on scroll (`.collapsed` is the small 64 dp row) and opens the related search view when the search field is selected. M3 also lets a bar scroll off screen together with a second bar of controls, such as a row of chips; that is not built in, and a pinned bar keeps its actions reachable. Menus and navigation rails remain separate components.
+**Behavior.** Layout is CSS. Every bar stays pinned and fills with `surface-container` once content scrolls under it, to separate it from the body. `AppBar` collapses `header.medium` / `header.large` on scroll (`.collapsed` is the small 64 dp row) and opens the related search view when the search field is selected. `header.hide-on-scroll` lets the bar leave while the page scrolls down and return on the way up, together with a second bar of controls, such as a row of chips, placed in the header after the `<nav>`; focus inside brings it back. `header.transparent` keeps the bar clear on scroll and gives its icon actions a tonal container so they float above the content. Menus and navigation rails remain separate components.
 
 **Accessibility.** The headline names the current page, so a screen reader can tell where the person is. Every icon-only action has an accessible name, and every action stays reachable while content scrolls or the bar collapses.
 

@@ -476,7 +476,8 @@ describe('the ExpressiveCSS agent skill', () => {
     assert.match(appBar, /headline that names the page.*1–2 essential actions/s);
     assert.match(appBar, /page actions in a toolbar/);
     assert.match(appBar, /fills with `surface-container`.*actions stay reachable/s);
-    assert.match(appBar, /Known boundary: Hiding the bar on scroll.*chip row/);
+    assert.match(appBar, /hiding on scroll and a transparent bar/);
+    assert.match(appBar, /Known boundary: header\.hide-on-scroll follows the window's scroll/);
   });
 
   test('keeps the generated Cards guide load-bearing contract complete', () => {

@@ -33,7 +33,7 @@ export const AUTO_INIT_COMPONENTS = {
   AppBar: {
     component: Components.AppBar,
     selector:
-      "header.medium, header.large, header:has(> :is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar) > .search-bar)",
+      "header.medium, header.large, header.hide-on-scroll, header:has(> :is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar) > .search-bar)",
   },
   Autocomplete: {
     component: Components.Autocomplete,
