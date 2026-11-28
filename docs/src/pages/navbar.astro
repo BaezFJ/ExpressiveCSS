@@ -12,7 +12,10 @@ const S = defineSections([
   { id: "center", label: "Center-aligned" },
   { id: "medium", label: "Medium and large flexible" },
   { id: "subtitle", label: "Subtitle" },
+  { id: "image", label: "Image" },
   { id: "fixed", label: "Fixed" },
+  { id: "hide-on-scroll", label: "Hide on scroll" },
+  { id: "transparent", label: "Transparent" },
   { id: "color", label: "Color" },
   { id: "navbar-menu", label: "Menu" },
   { id: "search-docs", label: "Search" },
@@ -62,7 +65,7 @@ const S = defineSections([
             </button>
             <h2>Title</h2>
             <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
 <Code code={`
@@ -73,7 +76,7 @@ const S = defineSections([
     </button>
     <h2>Title</h2>
     <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
-    <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
   </nav>
 </header>
 `} />
@@ -127,7 +130,7 @@ const S = defineSections([
               <span class="material-symbols" aria-hidden="true">arrow_back</span>
             </button>
             <h2>Title</h2>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
 <Code code={`
@@ -137,7 +140,7 @@ const S = defineSections([
       <span class="material-symbols" aria-hidden="true">arrow_back</span>
     </button>
     <h2>Title</h2>
-    <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
   </nav>
 </header>
 `} />
@@ -167,7 +170,7 @@ const S = defineSections([
             <h2>Medium title</h2>
             <button type="button" aria-label="Attach"><span class="material-symbols" aria-hidden="true">attach_file</span></button>
             <button type="button" aria-label="Today"><span class="material-symbols" aria-hidden="true">today</span></button>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
         <header class="large mb-3">
@@ -178,7 +181,7 @@ const S = defineSections([
             <h2>Large title</h2>
             <button type="button" aria-label="Attach"><span class="material-symbols" aria-hidden="true">attach_file</span></button>
             <button type="button" aria-label="Today"><span class="material-symbols" aria-hidden="true">today</span></button>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
 <Code code={`
@@ -188,7 +191,7 @@ const S = defineSections([
       <span class="material-symbols" aria-hidden="true">arrow_back</span>
     </button>
     <h2>Medium title</h2>
-    <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
   </nav>
 </header>
 
@@ -213,7 +216,7 @@ const S = defineSections([
               <h2>Medium title</h2>
               <p>Subtitle</p>
             </hgroup>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
 <Code code={`
@@ -226,7 +229,35 @@ const S = defineSections([
       <h2>Medium title</h2>
       <p>Subtitle</p>
     </hgroup>
-    <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
+  </nav>
+</header>
+`} />
+  </Section>
+  <Section {...S.image}>
+        <p>
+          An <code>&lt;img&gt;</code> in the bar is an image or logo. It is
+          32dp tall (<code>--md-comp-top-app-bar-image-height</code>) and keeps
+          its aspect. In a small bar it can replace the headline: put it
+          inside the heading so its <code>alt</code> names the page. In a
+          <code>medium</code> or <code>large</code> bar, place it before the
+          heading and it sits on its own row above the headline. The bar grows
+          to fit it, and a collapsed bar shows only the headline. An image
+          inside a link, such as a logo that goes home, gets the same size.
+        </p>
+<Code code={`
+<header>
+  <nav aria-label="Main">
+    <h1><img src="/logo.svg" alt="Acme Photos"></h1>
+    <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
+  </nav>
+</header>
+
+<header class="medium">
+  <nav aria-label="Main">
+    <button type="button" aria-label="Back"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+    <img src="/logo.svg" alt="">
+    <h2>Medium title</h2>
   </nav>
 </header>
 `} />
@@ -274,6 +305,51 @@ const S = defineSections([
 </header>
 `} />
   </Section>
+  <Section {...S["hide-on-scroll"]}>
+        <p>
+          Add <code>hide-on-scroll</code> to the header to let the bar leave
+          the screen while the page scrolls down and come back as soon as it
+          scrolls up. <code>AppBar</code> sets <code>.scrolled-off</code> once
+          the page has scrolled past the bar's own height. Everything in the
+          header moves together, so a second bar of controls, such as a row of
+          chips after the <code>&lt;nav&gt;</code>, goes and returns with it.
+          Keyboard focus inside the header brings it back, and reduced motion
+          drops the slide. The bar follows the window's scroll, so in a
+          scaffold, where the pane scrolls, it stays shown.
+        </p>
+<Code code={`
+<header class="hide-on-scroll">
+  <nav aria-label="Main">
+    <button type="button" aria-label="Back"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+    <h1>Photos</h1>
+  </nav>
+  <div>
+    <button type="button" class="chip">Recent</button>
+    <button type="button" class="chip">Favorites</button>
+  </div>
+</header>
+`} />
+  </Section>
+  <Section {...S.transparent}>
+        <p>
+          Add <code>transparent</code> to keep the bar clear on scroll, so the
+          content shows through and the actions float above it. Once content
+          scrolls under it, each icon-only action takes a tonal container
+          (<code>secondary-container</code>) so it stays visible. Browsers
+          without <code>animation-timeline: scroll()</code> show the container
+          from the start. The headline gets no container, so keep it short or
+          leave it out.
+        </p>
+<Code code={`
+<header class="transparent">
+  <nav aria-label="Place">
+    <button type="button" aria-label="Back"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+    <h1>Lisbon</h1>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
+  </nav>
+</header>
+`} />
+  </Section>
   <Section {...S.color}>
         <p>
           Put <code>primary on-primary-text</code>, or any fill and
@@ -290,7 +366,7 @@ const S = defineSections([
               <span class="material-symbols" aria-hidden="true">menu</span>
             </button>
             <h2>Primary</h2>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
 <Code code={`
@@ -310,6 +386,11 @@ const S = defineSections([
             <tr><td><code>--md-comp-top-app-bar-container-height</code></td><td>64px</td></tr>
             <tr><td><code>--md-comp-top-app-bar-leading-icon-size</code></td><td>24px</td></tr>
             <tr><td><code>--md-comp-top-app-bar-anchor-offset</code></td><td>72px, more for flexible bars; set on <code>:root</code></td></tr>
+            <tr><td><code>--md-comp-top-app-bar-image-height</code></td><td>32px</td></tr>
+            <tr><td><code>--md-comp-top-app-bar-search-container-color</code></td><td><code>--md-sys-color-surface-container</code></td></tr>
+            <tr><td><code>--md-comp-top-app-bar-search-scrolled-container-color</code></td><td><code>--md-sys-color-surface-container-highest</code></td></tr>
+            <tr><td><code>--md-comp-top-app-bar-transparent-action-container-color</code></td><td><code>--md-sys-color-secondary-container</code> (on <code>header.transparent</code>)</td></tr>
+            <tr><td><code>--md-comp-top-app-bar-transparent-action-icon-color</code></td><td><code>--md-sys-color-on-secondary-container</code> (on <code>header.transparent</code>)</td></tr>
         </TokenTable>
   </Section>
   <Section {...S["navbar-menu"]}>
@@ -376,7 +457,11 @@ document.addEventListener('DOMContentLoaded', function() {
           For a search app bar, put a <code>&lt;search class="search-bar"&gt;</code>
           in the nav in place of the headline. Icons beside it sit outside
           the search, and icons inside it stay on the search bar. The input is
-          centered. Focusing or clicking the field opens a docked
+          centered. The search fills the space between the leading and
+          trailing elements up to 312dp, then grows to half of that space.
+          It sits on <code>surface-container</code> and changes to
+          <code>surface-container-highest</code> once the bar fills on scroll.
+          Focusing or clicking the field opens a docked
           <code>.search-view</code>.
         </p>
         <p>
@@ -395,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function() {
               <span class="material-symbols" aria-hidden="true">search</span>
               <input id="navbar-search" type="search" placeholder="Search" aria-label="Search" aria-controls="navbar-search-view">
             </search>
-            <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+            <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
           </nav>
         </header>
         <dialog id="navbar-search-view" class="search-view full-screen" aria-label="Search">

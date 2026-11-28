@@ -6,7 +6,7 @@ Core components of `@expressivecss/expressive`. Alternatives marked (extras) shi
 
 | Component | Use when | Avoid when | Alternatives | Runtime |
 | --- | --- | --- | --- | --- |
-| [App bar](../components/app-bar.md) | Page title and screen-level actions. | Peer destinations need navigation; categories need tabs. | navigation-bar, tabs, breadcrumbs | auto-init |
+| [App bar](../components/app-bar.md) | Page title, Back or Menu, and 1–2 essential page actions. | Peer destinations need navigation; categories need tabs; more page actions need a toolbar. | navigation-bar, tabs, breadcrumbs, toolbars | auto-init |
 | [Navigation bar](../components/navigation-bar.md) | Persistent peer destinations on compact screens. | Commands need buttons; local panels need tabs. | navigation-rail, toolbars | css-only |
 | [Navigation rail](../components/navigation-rail.md) | Collapsed, expanded, or modal peer navigation; the Expressive drawer replacement. | Compact peers fit a navigation bar; verify nesting support. | navigation-bar | auto-init |
 | [Panes](../components/panes.md) | Responsive list-detail or supporting layouts. | A single collection needs a list, not multiple panes. | lists | css-only |

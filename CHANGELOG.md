@@ -5,6 +5,47 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- App bar features from Material's app bar pages:
+  - `header.hide-on-scroll`: `AppBar` sets `.scrolled-off` while the page
+    scrolls down past the bar and clears it on the way up. The whole header
+    slides, so a row of chips placed after the `<nav>` moves with it. Focus
+    inside the header brings it back, and reduced motion drops the slide. It
+    follows the window's scroll, so in a scaffold the bar stays shown.
+  - `header.transparent`: the bar stays clear on scroll, and its icon-only
+    actions take a `secondary-container` container once content scrolls
+    under them, or from the start without `animation-timeline`.
+  - Images: an `<img>` in the bar is 32dp tall
+    (`--md-comp-top-app-bar-image-height`). Inside the heading it replaces a
+    small bar's headline; in a medium or large bar it sits on its own row
+    above the headline and leaves when the bar collapses.
+
+### Changed
+
+- The search app bar's field sits on `surface-container` and steps up to
+  `surface-container-highest` when the bar fills on scroll
+  (`--md-comp-top-app-bar-search-container-color`,
+  `--md-comp-top-app-bar-search-scrolled-container-color`). It was
+  `surface-container-high`. It now fills the space between the leading and
+  trailing elements up to 312dp, then half of that space, centered.
+- The `top-app-bar-scroll` keyframes state their start, so an element that sets
+  `--md-comp-top-app-bar-scroll` itself still starts the animation at 0.
+
+- The agent skill's app bar guidance follows Material's app bar pages, reviewed
+  2026-11-28. A bar describes the current page: Back or Menu, a headline that
+  names the page, and 1–2 essential actions, plus global controls such as
+  search or notifications. More page actions go in a toolbar, which is now an
+  app bar alternative. The guide states that every bar stays pinned and fills
+  with `surface-container` on scroll and adds the accessibility requirements.
+- The app bar guide gains an App behavior list from Material's guidelines and
+  accessibility pages: an untruncated headline that names the page, at most
+  two trailing actions with the main one closest to the headline, a toolbar
+  instead of an overflow menu, one filled or tonal emphasized action, square
+  full-width containers, search placeholders that say Search, trailing icon
+  limits, 3:1 search contrast, focus order and labels. The app bar examples
+  show a Share action instead of a `more_vert` menu.
+
 ## [0.21.0] - 2026-11-27
 
 This release splits the framework in two. `@expressivecss/expressive` keeps the

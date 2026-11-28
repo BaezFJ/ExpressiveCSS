@@ -22,15 +22,16 @@
         "Material Design 3 Expressive app bars: small, medium flexible, large flexible, and search, from the HTML."
       ],
       "useWhen": [
-        "Page title and screen-level actions."
+        "Page title, Back or Menu, and 1–2 essential page actions."
       ],
       "avoidWhen": [
-        "Peer destinations need navigation; categories need tabs."
+        "Peer destinations need navigation; categories need tabs; more page actions need a toolbar."
       ],
       "alternatives": [
         "navigation-bar",
         "tabs",
-        "breadcrumbs"
+        "breadcrumbs",
+        "toolbars"
       ],
       "adaptive": [],
       "runtime": "auto-init",
@@ -40,17 +41,18 @@
         "href": "https://m3.material.io/components/app-bars/overview",
         "implementation": {
           "source": "llm.md#navbar",
-          "reviewedOn": "2026-09-17",
-          "documentedSupport": "Small, medium flexible, large flexible, and search app bars.",
-          "webAdaptation": "Native header/nav composition; AppBar owns scroll collapse and search expansion.",
+          "reviewedOn": "2026-11-28",
+          "documentedSupport": "Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.",
+          "webAdaptation": "Native header/nav composition; AppBar owns scroll collapse, hiding on scroll and search expansion.",
           "limitations": [
-            "Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review."
+            "Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review.",
+            "header.hide-on-scroll follows the window's scroll. In a scaffold, where the pane scrolls, the bar stays shown."
           ]
         },
         "relationship": "component",
         "upstreamReview": {
           "source": "https://m3.material.io/components/app-bars/overview",
-          "reviewedOn": "2026-09-13",
+          "reviewedOn": "2026-11-28",
           "scope": "requirements-prose-reviewed",
           "note": "Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.",
           "sections": [
@@ -66,24 +68,24 @@
             "https://m3.material.io/components/app-bars/guidelines",
             "https://m3.material.io/components/app-bars/accessibility"
           ],
-          "requirements": "Choose small, flexible medium/large or search app bars for the title and screen actions. Preserve meaningful headings, named actions and reachable controls through scrolling and collapse."
+          "requirements": "Use the bar for the current page: Back or Menu, a headline, images and 1–2 essential actions, plus global controls such as search or notifications. Put other page actions in a toolbar. Choose small, flexible medium/large or search app bars, never the baseline medium/large ones. Fill the bar on scroll. Assistive technology must name the current page, reach every action and keep access to the actions while content scrolls."
         },
         "specHref": "https://m3.material.io/components/app-bars/specs",
         "guidelinesHref": "https://m3.material.io/components/app-bars/guidelines",
-        "reason": "Google replaces baseline medium/large bars with flexible variants. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes."
+        "reason": "Google replaces baseline medium/large bars with flexible variants: shorter, with a headline that wraps to two lines. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes."
       },
       "selectionExample": "A Home/Search/Profile row belongs in navigation, even if placed at the top. Keep the app bar for the title and screen actions.",
       "capabilityReview": {
-        "reviewedOn": "2026-09-17",
+        "reviewedOn": "2026-11-28",
         "support": "implemented",
         "sources": [
           {
             "path": "src/sass/components/_navbar.scss",
-            "sha256": "6cb45a812a9c14572d9a4261e0d36b7a89321adc5647bc8e39ce3410b75b57d5"
+            "sha256": "32433752b438ea0a19369441f4460c52a576c956049b51a9c898bb61548304ca"
           },
           {
             "path": "src/ts/components/appBar.ts",
-            "sha256": "6fe4e6f9d55d1820530b731914259dfb677d4e06fcf37137eb930a707cc41fc6"
+            "sha256": "806d8f575b9069152508042a24538c8c158433e6bfdeeb23144b32b123474bfd"
           }
         ],
         "gaps": [
@@ -110,7 +112,7 @@
             "scope": "Medium/large sticky headers at 320px with translated enlarged headings, keyboard focus through real scroll collapse, LTR/RTL, both motion preferences and reachable unobscured actions. Not native zoom."
           }
         ],
-        "inventorySha256": "998e4f3c88d34ed0eb0813d4bb19312aa1c81774bff30d1aaad40e50557cba2a"
+        "inventorySha256": "35224707b373cb08146c6927262e60d328b50c051b7b55ac2b22d4aa36bd33ec"
       }
     },
     {

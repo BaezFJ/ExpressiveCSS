@@ -14,7 +14,7 @@ Last operator collection: 2026-10-10, Chromium 153.0.8010.12, passed; inputs cha
 
 | Capability | Scoped support | Source evidence | Browser evidence | Feature/integration gaps |
 | --- | --- | --- | --- | ---: |
-| [App bar](#app-bar) | unassessed | needs-review | needs-rerun | 0 |
+| [App bar](#app-bar) | implemented | source-reviewed | needs-rerun | 0 |
 | [Navigation bar](#navigation-bar) | unassessed | needs-review | no-mapped-checks | 0 |
 | [Navigation rail](#navigation-rail) | unassessed | needs-review | needs-rerun | 0 |
 | [Panes](#panes) | unassessed | needs-review | needs-rerun | 1 |
@@ -66,17 +66,18 @@ Last operator collection: 2026-10-10, Chromium 153.0.8010.12, passed; inputs cha
 
 ## App bar
 
-**unassessed within the stated scope.** Small, medium flexible, large flexible, and search app bars.
+**implemented within the stated scope.** Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.
 
-Source review: needs-review, 2026-09-17. [src/sass/components/_navbar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navbar.scss), [src/ts/components/appBar.ts](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/ts/components/appBar.ts).
+Source review: source-reviewed, 2026-11-28. [src/sass/components/_navbar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navbar.scss), [src/ts/components/appBar.ts](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/ts/components/appBar.ts).
 
-Google relationship: component. Upstream review: requirements-prose-reviewed (2026-09-13); [reviewed source](https://m3.material.io/components/app-bars/overview). Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.
+Google relationship: component. Upstream review: requirements-prose-reviewed (2026-11-28); [reviewed source](https://m3.material.io/components/app-bars/overview). Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.
 
 [Specification (full specs unreviewed)](https://m3.material.io/components/app-bars/specs) · [Guidelines](https://m3.material.io/components/app-bars/guidelines)
 
-Web adaptation: Native header/nav composition; AppBar owns scroll collapse and search expansion. Documented support reviewed 2026-09-17 against `llm.md#navbar`.
+Web adaptation: Native header/nav composition; AppBar owns scroll collapse, hiding on scroll and search expansion. Documented support reviewed 2026-11-28 against `llm.md#navbar`.
 
 - Known boundary: Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review.
+- Known boundary: header.hide-on-scroll follows the window's scroll. In a scaffold, where the pane scrolls, the bar stays shown.
 
 - verification: Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review. Next: Run the App bar/search fixture in the accessibility manual-review checklist with the actual devices and assistive technology.
 

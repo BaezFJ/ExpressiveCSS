@@ -1275,7 +1275,7 @@ try {
   assert.deepEqual(catalog.structuredContent.blockedChecks, []);
   assert.deepEqual(JSON.parse(catalog.content[0].text), catalog.structuredContent);
   const appBarEntry = expectedCatalog.find((entry) => entry.slug === 'app-bar');
-  for (const query of ['app-bar', '  APP BAR  ', 'navbar', 'screen-level actions']) {
+  for (const query of ['app-bar', '  APP BAR  ', 'navbar', 'essential page actions']) {
     const result = await client.callTool({ name: 'component_catalog', arguments: { query, limit: 1 } });
     const matchType = query.includes('actions') ? 'heuristic' : query === 'navbar' ? 'exact-alias' : 'exact-name';
     assertCatalogSearch(result, { query, limit: 1, entries: [{ ...appBarEntry, matchType }], totalMatches: matchType === 'exact-name' ? 5 : 1 });

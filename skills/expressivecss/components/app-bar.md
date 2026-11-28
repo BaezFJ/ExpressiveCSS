@@ -9,7 +9,7 @@ Component ID: `app-bar`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `8432222aca12115fa1cde1eb910606de0238aeef83bc57a4e05a792aa1adef98`
+Contract SHA-256: `aad7b8a959845e26d65e97b39b0ba9344394bdfeabac0ef104632f432175dac7`
 
 #### Selection and adaptation
 
@@ -21,21 +21,23 @@ Example: A Home/Search/Profile row belongs in navigation, even if placed at the 
 
 #### Material mapping
 
-Relationship: component. Google replaces baseline medium/large bars with flexible variants. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes.
+Relationship: component. Google replaces baseline medium/large bars with flexible variants: shorter, with a headline that wraps to two lines. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes.
 
-Support: Small, medium flexible, large flexible, and search app bars.
+Support: Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.
 
-Web adaptation: Native header/nav composition; AppBar owns scroll collapse and search expansion.
+Web adaptation: Native header/nav composition; AppBar owns scroll collapse, hiding on scroll and search expansion.
+
+Known boundary: header.hide-on-scroll follows the window's scroll. In a scaffold, where the pane scrolls, the bar stays shown.
 
 Full parity remains unassessed. Review provenance and specification links: [capability evidence](../references/capability-roadmap.md#app-bar).
 
 #### Contract
 
-The bar is the markup. A `<header>` whose child is a `<nav>` is a top app bar. Top app bars stay pinned to the top by default, without a helper class. The heading is the headline; wrap it in `<hgroup>` with a `<p>` for a subtitle. Icon-only links and buttons are the leading and trailing actions. A `<menu>` (or `<ul>`) holds text destinations. A `<search class="search-bar">` in the nav is the search app bar. There is no `navbar`, `nav-wrapper`, or `brand-logo` class.
+The bar is the markup. A `<header>` whose child is a `<nav>` is a top app bar. Top app bars stay pinned to the top by default, without a helper class. The heading is the headline; wrap it in `<hgroup>` with a `<p>` for a subtitle. Icon-only links and buttons are the leading and trailing actions. An `<img>` is an image or logo; inside the heading it replaces the headline. A `<menu>` (or `<ul>`) holds text destinations. A `<search class="search-bar">` in the nav is the search app bar. There is no `navbar`, `nav-wrapper`, or `brand-logo` class.
 
-Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
+Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Every bar stays pinned and fills with `surface-container` once content scrolls under it, so it separates from the body and its actions stay reachable. Add `hide-on-scroll` to let it leave while the page scrolls down and return on the way up, together with anything else in the header such as a chip row, or `transparent` to keep it clear and give its icon actions a tonal container on scroll. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
 
-Navigation rails and tabs are separate components. Do not nest either one in the header.
+The bar describes the current page: Back or Menu, a headline that names the page, and 1–2 essential actions. Global controls such as search or notifications may sit there too. Put a larger set of page actions in a toolbar, not the bar. Navigation rails and tabs are separate components. Do not nest either one in the header.
 
 #### Syntax
 
@@ -47,14 +49,28 @@ Navigation rails and tabs are separate components. Do not nest either one in the
     </button>
     <h2>Title</h2>
     <button type="button" aria-label="Search"><span class="material-symbols" aria-hidden="true">search</span></button>
-    <button type="button" aria-label="More"><span class="material-symbols" aria-hidden="true">more_vert</span></button>
+    <button type="button" aria-label="Share"><span class="material-symbols" aria-hidden="true">share</span></button>
   </nav>
 </header>
 ```
 
+#### App behavior
+
+- **Headline.** It names the page, its section or the product. Never truncate it: a title too long for a small bar goes in a `medium` or `large` bar, which wraps it to two lines. Do not change the headline or subtitle type sizes.
+- **Actions.** One trailing action, two if needed. The main one changes or leaves the whole page, such as Send, Save or Edit. Put the most used action closest to the headline, and prefer filled icons (`.icon-filled` on the glyph); outlined icons suit unselected toggle buttons. Name each icon button for its action, such as "View on map", not for its icon.
+- **More actions** go in a toolbar, not an overflow menu, and a trailing button never opens a menu of further actions. The one exception: on narrow windows trailing actions may collapse into a `more_vert` menu and return when the window widens.
+- **Emphasis.** To raise the main action, make it a single filled or tonal `.icon-button`, optionally `.wide`. Never two.
+- **Leading button.** Menu, which opens the modal expanded navigation rail, or Back to the previous screen.
+- **Container.** Keep the corners square, the default height or taller, and the full window width.
+- **Images.** Use a sharp, relevant image or logo that leaves the actions usable.
+- **Search app bar.** The placeholder always contains the word Search: "Search inbox", "Search Photos". Use up to two trailing icons plus an avatar on compact windows and up to four on wide ones, inside or outside the field; more go in a toolbar. The leading slot may hold the product logo, decorative or linking home, but the logo never opens the navigation rail. On a dark background set `--md-comp-top-app-bar-search-container-color` to `var(--md-sys-color-surface-bright)`, and keep the text and field at 3:1 contrast or more.
+- **Scrolling.** A collapsed flexible bar stays small until the page is back at the top, as `AppBar` does. Never turn a bar into a search app bar on scroll.
+- **Keyboard and screen readers.** Put the leading button first in the DOM so focus starts there; Tab moves through the actions and Space or Enter activates them, with visible focus rings. The headline's accessible name is its visible text; add context only when the page needs it, such as a `.visually-hidden` suffix.
+- **Right-to-left.** The bar mirrors on its own. Use logical properties and DOM order for anything you add, not left/right offsets.
+
 #### Also documented
 
-The Navbar section of the [API reference](https://www.expressivecss.com/llm.md) also covers Small, Destinations, Center-aligned, Medium and large flexible, Subtitle, Collapse, Fixed, Color, Menu, Search, Responsive navigation.
+The Navbar section of the [API reference](https://www.expressivecss.com/llm.md) also covers Small, Destinations, Center-aligned, Medium and large flexible, Subtitle, Image, Collapse, Fixed, Hide on scroll, Transparent, Color, Menu, Search, Responsive navigation.
 
 #### Rules
 

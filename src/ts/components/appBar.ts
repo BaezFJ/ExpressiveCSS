@@ -22,10 +22,13 @@ export class AppBar extends Component<BaseOptions> {
   // The docked view's state before the first open, for destroy() to restore.
   private _restore: { hidden: HTMLElement['hidden']; expanded: string | null } | null = null;
 
+  private _lastY = 0;
+
   constructor(el: HTMLElement, options: Partial<BaseOptions>) {
     super(el, options);
     this._setupCollapse();
     this._setupSearch();
+    this._setupHide();
   }
 
   static get defaults(): BaseOptions {
@@ -44,9 +47,28 @@ export class AppBar extends Component<BaseOptions> {
       restoreAttribute(this._input, 'aria-expanded', this._restore.expanded);
       this._restore = null;
     }
-    this.el.classList.remove('collapsed');
+    this.el.classList.remove('collapsed', 'scrolled-off');
     super.destroy();
   }
+
+  // Hiding needs the scroll direction, which no observer reports, so this one
+  // listens to scroll. It is passive and reads only scrollY and the header's
+  // height. shortcut: follows the window's scroll, so a bar in a scaffold,
+  // whose pane scrolls instead, stays shown.
+  private _setupHide() {
+    if (!this.el.classList.contains('hide-on-scroll')) return;
+    this._lastY = window.scrollY;
+    window.addEventListener('scroll', this._onScroll, { passive: true, signal: this._events.signal });
+  }
+
+  private _onScroll = () => {
+    const y = window.scrollY;
+    if (y === this._lastY) return;
+    const down = y > this._lastY;
+    this._lastY = y;
+    // Within the bar's own height of the top there is nothing to make room for.
+    this.el.classList.toggle('scrolled-off', down && y > this.el.offsetHeight);
+  };
 
   private _setupCollapse() {
     if (!this.el.classList.contains('medium') && !this.el.classList.contains('large')) {

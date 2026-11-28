@@ -263,3 +263,61 @@ test('destinations that do not fit move to their own row instead of squeezing th
   assert.ok(rules.some((r) => r.selector.startsWith(`${bar} > :is(menu, ul)`) && /min-height:\s*3rem/.test(r.body)),
     'a wrapped row of destinations keeps a 48dp target');
 });
+
+describe('App bar Material gaps', () => {
+  const bar = ':is(nav:not(.tabs, .navigation-bar, .navigation-rail), .bar)';
+  const find = (selector, pattern) => rules.find((r) => r.selector === selector && (!pattern || pattern.test(r.body)));
+
+  test('the search sits on surface-container and steps up to surface-container-highest on scroll', () => {
+    const search = find(`header:has(> ${bar}) > ${bar} > .search-bar`, /--md-comp-search-bar-container-color/);
+    assert.ok(search, 'missing search container color');
+    assert.match(search.body, /--md-comp-top-app-bar-search-scrolled-container-color\)\s*calc\(100% \* var\(--md-comp-top-app-bar-scroll\)\)/);
+    const tokens = find(`header:has(> ${bar})`, /--md-comp-top-app-bar-search-container-color/);
+    assert.match(tokens.body, /--md-comp-top-app-bar-search-container-color:\s*var\(--md-sys-color-surface-container\)/);
+    assert.match(tokens.body, /--md-comp-top-app-bar-search-scrolled-container-color:\s*var\(--md-sys-color-surface-container-highest\)/);
+    // The progress is not inherited, so the search runs the scroll animation itself.
+    assert.match(css, /@supports \(animation-timeline: scroll\(\)\)\s*\{\s*header:has\(> :is\([^)]*\), \.bar\)\) > :is\([^)]*\), \.bar\) > \.search-bar\s*\{[^}]*animation: top-app-bar-scroll/);
+  });
+
+  test('the search fills the space up to 312dp, then half of it', () => {
+    const search = find(`header:has(> ${bar}) > ${bar} > .search-bar`, /flex:/);
+    assert.match(search.body, /flex:\s*1 1 19\.5rem/);
+    const spacers = find(`header:has(> ${bar}) > ${bar}:has(> .search-bar)::before, header:has(> ${bar}) > ${bar}:has(> .search-bar)::after`);
+    assert.ok(spacers, 'missing search spacers');
+    assert.match(spacers.body, /flex:\s*0\.5 1000 9\.75rem/);
+    assert.match(spacers.body, /order:\s*1/);
+    assert.ok(find(`header:has(> ${bar}) > ${bar} > .search-bar ~ *`, /order:\s*2/), 'trailing elements do not follow the spacers');
+  });
+
+  test('a transparent bar never fills and gives its icon actions a tonal container on scroll', () => {
+    const header = find(`header.transparent:has(> ${bar})`);
+    assert.match(header.body, /--md-comp-top-app-bar-container-color:\s*transparent/);
+    assert.match(header.body, /--md-comp-top-app-bar-scrolled-container-color:\s*transparent/);
+    assert.match(header.body, /transparent-action-container-color:\s*var\(--md-sys-color-secondary-container\)/);
+    const action = rules.find((r) => r.selector.startsWith(`header.transparent:has(> ${bar}) > ${bar} > :is(a, button)`) && /--_container/.test(r.body) && !r.selector.includes(':hover'));
+    assert.ok(action, 'missing transparent action rule');
+    // Without scroll timelines the container stays on, so actions never vanish over content.
+    assert.match(action.body, /--md-comp-top-app-bar-scroll:\s*1/);
+    const hover = rules.find((r) => r.selector.startsWith(`header.transparent:has(> ${bar}) > ${bar} > :is(a, button)`) && r.selector.endsWith(':hover'));
+    assert.match(hover.body, /var\(--_container\)/, 'hover drops the container');
+  });
+
+  test('a bar that hides on scroll moves off screen unless focus is inside it', () => {
+    const hidden = find(`header.hide-on-scroll.scrolled-off:not(:focus-within):has(> ${bar})`);
+    assert.ok(hidden, 'missing hidden state');
+    assert.match(hidden.body, /translate:\s*0 -100%/);
+    assert.match(find(`header.hide-on-scroll:has(> ${bar})`, /transition/).body, /transition:\s*translate/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*header\.hide-on-scroll:has\([^{]*\{\s*transition: none/);
+  });
+
+  test('images keep their aspect, sit above the headline in flexible bars and leave when collapsed', () => {
+    const image = rules.find((r) => r.selectors.includes(`header:has(> ${bar}) > ${bar} > img`) && /block-size/.test(r.body));
+    assert.match(image.body, /block-size:\s*var\(--md-comp-top-app-bar-image-height\)/);
+    assert.match(image.body, /object-fit:\s*contain/);
+    assert.ok(image.selectors.includes(`header:has(> ${bar}) > ${bar} > :is(h1, h2, h3, h4, h5, h6) > img`), 'an image cannot stand in for the headline');
+    const flexible = rules.find((r) => r.selectors.includes(`header.medium:has(> ${bar}) > ${bar} > img`) && /order:\s*1/.test(r.body));
+    assert.ok(flexible, 'the image is not on its own row in a flexible bar');
+    assert.match(flexible.body, /flex:\s*0 0 calc\(100% \+ 1px\)/);
+    assert.ok(rules.find((r) => r.selectors.includes(`header.medium.collapsed:has(> ${bar}) > ${bar} > img`) && /display:\s*none/.test(r.body)));
+  });
+});

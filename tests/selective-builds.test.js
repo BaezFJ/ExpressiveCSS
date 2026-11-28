@@ -378,7 +378,8 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed moving the charts to @expressivecss/extras: 100,113 gzip bytes (-15,486).
   // Reviewed moving the interactive components, Tour and ImageCompare to @expressivecss/extras: 82,240 gzip bytes (-17,873).
   // Reviewed moving the form extras, TransferList and the drop zone behavior to @expressivecss/extras: 67,095 gzip bytes (-15,145).
-  assert.ok(sizes(js).gzip <= 67095, `JavaScript gzip: ${sizes(js).gzip}`);
+  // Reviewed AppBar hiding on scroll for header.hide-on-scroll: 67,215 gzip bytes (+120).
+  assert.ok(sizes(js).gzip <= 67215, `JavaScript gzip: ${sizes(js).gzip}`);
   const extrasJs = readFileSync(`${root}/extras/dist/js/extras.min.js`, 'utf8').replace(/^\/\/# sourceMappingURL=.*\n?/m, '');
   // Reviewed the charts moved from core, registered with core's AutoInit: 16,457 gzip bytes.
   // Reviewed the interactive components, Tour and ImageCompare moved from core, with Menu read from core's modular entry: 35,318 gzip bytes (+18,861).
@@ -630,7 +631,8 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed moving the charts and their mixins to @expressivecss/extras, with card media figures told apart by their table: 75,804 gzip bytes (-11,044).
   // Reviewed moving the interactive components, the table of contents and the carousel's lightbox rule to @expressivecss/extras: 72,648 gzip bytes (-3,156).
   // Reviewed moving the form extras, the drop zone and the tree select rules to @expressivecss/extras: 68,727 gzip bytes (-3,921).
-  assert.ok(sizes(css).gzip <= 68727, `CSS gzip: ${sizes(css).gzip}`);
+  // Reviewed app bar images, hiding on scroll, the transparent bar and the search app bar's width and scroll color: 69,278 gzip bytes (+551).
+  assert.ok(sizes(css).gzip <= 69278, `CSS gzip: ${sizes(css).gzip}`);
   const extrasCss = readFileSync(`${root}/extras/dist/css/extras.min.css`, 'utf8').replace(/\/\*# sourceMappingURL=.*?\*\//, '').trimEnd();
   // Reviewed the CSS-only components moved from core, with the footer grid at the base rule's weight: 9,385 gzip bytes.
   // Reviewed the charts and their mixins moved from core: 20,263 gzip bytes (+10,878).
