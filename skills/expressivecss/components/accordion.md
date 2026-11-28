@@ -9,7 +9,7 @@ Component ID: `accordion`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `aad7b8a959845e26d65e97b39b0ba9344394bdfeabac0ef104632f432175dac7`
+Contract SHA-256: `e5fa2796e55c4e97914e36d42ff61b25528107ac96187f96696debc85ee31c06`
 
 #### Selection and adaptation
 
