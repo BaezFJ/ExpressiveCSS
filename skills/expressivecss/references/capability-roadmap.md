@@ -70,13 +70,15 @@ Last operator collection: 2026-10-10, Chromium 153.0.8010.12, passed; inputs cha
 
 Source review: needs-review, 2026-09-17. [src/sass/components/_navbar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navbar.scss), [src/ts/components/appBar.ts](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/ts/components/appBar.ts).
 
-Google relationship: component. Upstream review: requirements-prose-reviewed (2026-09-13); [reviewed source](https://m3.material.io/components/app-bars/overview). Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.
+Google relationship: component. Upstream review: requirements-prose-reviewed (2026-11-28); [reviewed source](https://m3.material.io/components/app-bars/overview). Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.
 
 [Specification (full specs unreviewed)](https://m3.material.io/components/app-bars/specs) · [Guidelines](https://m3.material.io/components/app-bars/guidelines)
 
 Web adaptation: Native header/nav composition; AppBar owns scroll collapse and search expansion. Documented support reviewed 2026-09-17 against `llm.md#navbar`.
 
 - Known boundary: Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review.
+- Known boundary: Hiding the bar on scroll, alone or with a second bar of controls such as a chip row, is not built in. Keep it pinned so its actions stay reachable.
+- Known boundary: Flexible bars lay out a headline and subtitle only. An image in the bar has no layout rules.
 
 - verification: Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review. Next: Run the App bar/search fixture in the accessibility manual-review checklist with the actual devices and assistive technology.
 

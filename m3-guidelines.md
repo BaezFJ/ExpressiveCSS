@@ -272,9 +272,9 @@ Material Symbols, outlined by default. The compiled sheet ships the variable fon
 
 **M3:** App bars. **ExpressiveCSS:** `<header>` whose child is `<nav>`. There is no `navbar` / `nav-wrapper` / `brand-logo` class.
 
-**Use when** the page needs a name, a way back or into the menu, and 1–2 actions that apply to the *whole page* (Search, Edit, Send).
+**Use when** the page needs a name, a way back or into the menu, and 1–2 essential actions that apply to the *whole page* (Search, Edit, Send). Keep the bar's content specific to the page; global product controls such as search or notifications may sit there too.
 
-**Don't use when** you need to switch between top-level app views — that is a navigation bar or rail. Don't put 4+ trailing actions in the bar; overflow into a `more_vert` menu.
+**Don't use when** you need to switch between top-level app views — that is a navigation bar or rail. Don't fill the bar with page actions: past 1–2, put them in a toolbar (`div.toolbar`). Avoid an overflow menu in the bar, except for trailing actions that collapse into one on narrow windows.
 
 **Variants**
 
@@ -301,7 +301,9 @@ DOM order is layout: the headline grows; everything after it sits on the end.
 
 **Adaptive.** Compact: leading menu + title + 1–2 icons. Medium+: text destinations may appear in a `<menu>` after the title; still pair with a rail, not with a second nav bar. Large/XL: a medium or large title is acceptable.
 
-**Behavior.** Layout is CSS. `AppBar` collapses `header.medium` / `header.large` on scroll (`.collapsed` is the small 64 dp row) and opens the related search view when the search field is selected. Menus and navigation rails remain separate components.
+**Behavior.** Layout is CSS. Every bar stays pinned and fills with `surface-container` once content scrolls under it, to separate it from the body. `AppBar` collapses `header.medium` / `header.large` on scroll (`.collapsed` is the small 64 dp row) and opens the related search view when the search field is selected. M3 also lets a bar scroll off screen together with a second bar of controls, such as a row of chips; that is not built in, and a pinned bar keeps its actions reachable. Menus and navigation rails remain separate components.
+
+**Accessibility.** The headline names the current page, so a screen reader can tell where the person is. Every icon-only action has an accessible name, and every action stays reachable while content scrolls or the bar collapses.
 
 **Don't**
 

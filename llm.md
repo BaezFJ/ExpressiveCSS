@@ -4685,9 +4685,9 @@ Material Design 3 top app bars, from the HTML.
 
 The bar is the markup. A `<header>` whose child is a `<nav>` is a top app bar. Top app bars stay pinned to the top by default, without a helper class. The heading is the headline; wrap it in `<hgroup>` with a `<p>` for a subtitle. Icon-only links and buttons are the leading and trailing actions. A `<menu>` (or `<ul>`) holds text destinations. A `<search class="search-bar">` in the nav is the search app bar. There is no `navbar`, `nav-wrapper`, or `brand-logo` class.
 
-Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
+Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Every bar stays pinned and fills with `surface-container` once content scrolls under it, so it separates from the body and its actions stay reachable. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
 
-Navigation rails and tabs are separate components. Do not nest either one in the header.
+The bar describes the current page: Back or Menu, a headline that names the page, and 1–2 essential actions. Global controls such as search or notifications may sit there too. Put a larger set of page actions in a toolbar, not the bar. Navigation rails and tabs are separate components. Do not nest either one in the header.
 
 ### Small
 

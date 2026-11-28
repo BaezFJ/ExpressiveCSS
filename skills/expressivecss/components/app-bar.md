@@ -9,7 +9,7 @@ Component ID: `app-bar`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `8432222aca12115fa1cde1eb910606de0238aeef83bc57a4e05a792aa1adef98`
+Contract SHA-256: `a3d2b9d30b77135af78f3efe997423f92fa267e3a1d4e2243fc637bdc8bca3d3`
 
 #### Selection and adaptation
 
@@ -21,11 +21,15 @@ Example: A Home/Search/Profile row belongs in navigation, even if placed at the 
 
 #### Material mapping
 
-Relationship: component. Google replaces baseline medium/large bars with flexible variants. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes.
+Relationship: component. Google replaces baseline medium/large bars with flexible variants: shorter, with a headline that wraps to two lines. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes.
 
 Support: Small, medium flexible, large flexible, and search app bars.
 
 Web adaptation: Native header/nav composition; AppBar owns scroll collapse and search expansion.
+
+Known boundary: Hiding the bar on scroll, alone or with a second bar of controls such as a chip row, is not built in. Keep it pinned so its actions stay reachable.
+
+Known boundary: Flexible bars lay out a headline and subtitle only. An image in the bar has no layout rules.
 
 Full parity remains unassessed. Review provenance and specification links: [capability evidence](../references/capability-roadmap.md#app-bar).
 
@@ -33,9 +37,9 @@ Full parity remains unassessed. Review provenance and specification links: [capa
 
 The bar is the markup. A `<header>` whose child is a `<nav>` is a top app bar. Top app bars stay pinned to the top by default, without a helper class. The heading is the headline; wrap it in `<hgroup>` with a `<p>` for a subtitle. Icon-only links and buttons are the leading and trailing actions. A `<menu>` (or `<ul>`) holds text destinations. A `<search class="search-bar">` in the nav is the search app bar. There is no `navbar`, `nav-wrapper`, or `brand-logo` class.
 
-Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
+Small is 64dp at `title-large`. `medium` is the Expressive medium-flexible bar: 112dp / `headline-medium`, 136dp with a subtitle. `large` is large-flexible: 120dp / `display-small`, 152dp with a subtitle. `AppBar` (started by `AutoInit()`) collapses those two on scroll and opens the related search view when the search field is selected. Every bar stays pinned and fills with `surface-container` once content scrolls under it, so it separates from the body and its actions stay reachable. Icons are 24dp in a 48dp target and inherit the header color so a fill + `on-*` pair stays readable.
 
-Navigation rails and tabs are separate components. Do not nest either one in the header.
+The bar describes the current page: Back or Menu, a headline that names the page, and 1–2 essential actions. Global controls such as search or notifications may sit there too. Put a larger set of page actions in a toolbar, not the bar. Navigation rails and tabs are separate components. Do not nest either one in the header.
 
 #### Syntax
 

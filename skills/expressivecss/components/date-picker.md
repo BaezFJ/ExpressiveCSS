@@ -9,7 +9,7 @@ Component ID: `date-picker`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `8432222aca12115fa1cde1eb910606de0238aeef83bc57a4e05a792aa1adef98`
+Contract SHA-256: `a3d2b9d30b77135af78f3efe997423f92fa267e3a1d4e2243fc637bdc8bca3d3`
 
 #### Selection and adaptation
 

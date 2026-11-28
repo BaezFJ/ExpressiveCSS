@@ -14,15 +14,17 @@ Each section lists the relationship, reviewed sections, requirements, and framew
 
 Relationship: component. Sources: [overview](https://m3.material.io/components/app-bars/overview), [specs](https://m3.material.io/components/app-bars/specs), [guidelines](https://m3.material.io/components/app-bars/guidelines), [accessibility](https://m3.material.io/components/app-bars/accessibility).
 
-Reviewed sections: Overview; Specs; Guidelines; Accessibility.
+Reviewed sections: Overview; Specs; Guidelines; Accessibility. Reviewed again on 2026-11-28.
 
-Requirements: Choose small, flexible medium/large or search app bars for the title and screen actions. Preserve meaningful headings, named actions and reachable controls through scrolling and collapse.
+Requirements: The bar describes the current page: Back or Menu, a headline, images and 1–2 essential actions. It may also hold global controls such as search or notifications. Other page actions belong in a toolbar. Choose small, medium flexible, large flexible or search; the baseline medium and large bars are no longer recommended, and the flexible ones are shorter, wrap to multiple lines and can hold images. On scroll, fill the bar to separate it from the body. A bar may scroll off and back with a second bar of controls, such as a row of chips. Assistive technology must name the current page, reach every action and navigation control, and keep access to the actions while content scrolls.
 
-Framework comparison: Native header/nav markup and the AppBar runtime implement collapse and search. Single-line advice for small bars does not apply to flexible multiline headings.
+Framework comparison: Native header/nav markup and the AppBar runtime implement collapse and search. Every bar is pinned and fills with `surface-container` once content scrolls under it. Flexible headlines wrap to two lines. Single-line advice for small bars does not apply to flexible multiline headings.
 
-Verification gap: Real modal search close/focus ordering and collapsed-header focus clearance are not mapped. Next check: Open and dismiss the actual search dialog; Tab through scroll collapse and enlarged headings.
+Feature gap: Hiding the bar on scroll, alone or with a chip row, is not built in, and flexible bars have no layout rules for an image. Next check: Decide whether to add a hide-on-scroll bar group that keeps its actions reachable, and image placement in flexible bars.
 
-No browser check is directly mapped. Source and unit tests do not substitute for the concrete rendered check above.
+Verification gap: Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior are not checked. Next check: Run the App bar/search fixture in the accessibility manual-review checklist on real devices and assistive technology.
+
+Mapped browser scope: Native search dismissal and reopening with focus order, focus ownership and teardown, and collapsed medium/large actions staying reachable at 320px with enlarged headings, RTL and both motion preferences (`tests/menu-field-browser.test.js`).
 
 ## [Icon buttons](../../components/icon-buttons.md)
 

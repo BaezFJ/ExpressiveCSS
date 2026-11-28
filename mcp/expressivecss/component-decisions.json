@@ -23,15 +23,16 @@
         "Material Design 3 Expressive app bars: small, medium flexible, large flexible, and search, from the HTML."
       ],
       "useWhen": [
-        "Page title and screen-level actions."
+        "Page title, Back or Menu, and 1–2 essential page actions."
       ],
       "avoidWhen": [
-        "Peer destinations need navigation; categories need tabs."
+        "Peer destinations need navigation; categories need tabs; more page actions need a toolbar."
       ],
       "alternatives": [
         "navigation-bar",
         "tabs",
-        "breadcrumbs"
+        "breadcrumbs",
+        "toolbars"
       ],
       "adaptive": [],
       "runtime": "auto-init",
@@ -45,13 +46,15 @@
           "documentedSupport": "Small, medium flexible, large flexible, and search app bars.",
           "webAdaptation": "Native header/nav composition; AppBar owns scroll collapse and search expansion.",
           "limitations": [
-            "Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review."
+            "Native zoom, screen-reader announcements, contrast themes and physical mobile keyboard behavior remain pending manual review.",
+            "Hiding the bar on scroll, alone or with a second bar of controls such as a chip row, is not built in. Keep it pinned so its actions stay reachable.",
+            "Flexible bars lay out a headline and subtitle only. An image in the bar has no layout rules."
           ]
         },
         "relationship": "component",
         "upstreamReview": {
           "source": "https://m3.material.io/components/app-bars/overview",
-          "reviewedOn": "2026-09-13",
+          "reviewedOn": "2026-11-28",
           "scope": "requirements-prose-reviewed",
           "note": "Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.",
           "sections": [
@@ -67,11 +70,11 @@
             "https://m3.material.io/components/app-bars/guidelines",
             "https://m3.material.io/components/app-bars/accessibility"
           ],
-          "requirements": "Choose small, flexible medium/large or search app bars for the title and screen actions. Preserve meaningful headings, named actions and reachable controls through scrolling and collapse."
+          "requirements": "Use the bar for the current page: Back or Menu, a headline, images and 1–2 essential actions, plus global controls such as search or notifications. Put other page actions in a toolbar. Choose small, flexible medium/large or search app bars, never the baseline medium/large ones. Fill the bar on scroll. Assistive technology must name the current page, reach every action and keep access to the actions while content scrolls."
         },
         "specHref": "https://m3.material.io/components/app-bars/specs",
         "guidelinesHref": "https://m3.material.io/components/app-bars/guidelines",
-        "reason": "Google replaces baseline medium/large bars with flexible variants. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes."
+        "reason": "Google replaces baseline medium/large bars with flexible variants: shorter, with a headline that wraps to two lines. ExpressiveCSS medium and large already mean medium-flexible and large-flexible; keep those classes."
       },
       "selectionExample": "A Home/Search/Profile row belongs in navigation, even if placed at the top. Keep the app bar for the title and screen actions.",
       "capabilityReview": {

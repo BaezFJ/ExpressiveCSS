@@ -5,6 +5,17 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The agent skill's app bar guidance follows Material's app bar pages, reviewed
+  2026-11-28. A bar describes the current page: Back or Menu, a headline that
+  names the page, and 1–2 essential actions, plus global controls such as
+  search or notifications. More page actions go in a toolbar, which is now an
+  app bar alternative. The guide states that every bar stays pinned and fills
+  with `surface-container` on scroll, adds the accessibility requirements, and
+  records two gaps: hiding the bar on scroll with a chip row, and images in
+  flexible bars.
+
 ## [0.21.0] - 2026-11-27
 
 This release splits the framework in two. `@expressivecss/expressive` keeps the
