@@ -1,7 +1,7 @@
 // Pack real artifacts and exercise them outside this checkout.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,6 +99,12 @@ try {
       assert.ok(compile(join(installed, 'src/sass/expressive.scss')).css.length);
       for (const file of ['index.html', 'app.mts', 'app.scss']) {
         copyFileSync(join(root, 'tests/fixtures/migration-consumer', file), join(target, file));
+      }
+      // Skills ship in the tarball and link back to it, so npm update refreshes them.
+      run('npm', ['exec', '--offline', '--', 'expressive-skills'], target);
+      for (const folder of ['.agents/skills', '.claude/skills']) {
+        assert.equal(realpathSync(join(target, folder, 'expressivecss')), realpathSync(join(installed, 'skills/expressivecss')));
+        assert.ok(existsSync(join(target, folder, 'expressivecss/scripts/resolve-version.mjs')));
       }
       const usedArgs = ['exec', '--offline', '--', 'expressive-build', 'index.html'];
       run('npm', usedArgs, target);

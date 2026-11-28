@@ -871,6 +871,14 @@ Use the canonical triage roles documented in the existing label reference. See `
 
 Single-context: `CONTEXT.md` at the repo root, ADRs in `adr/` — **not** `docs/adr/`, because `docs/` is the Astro site. See `docs/agents/domain.md`.
 
+### npm distribution
+
+The framework tarball ships `skills/`. `expressive-skills` links each top-level skill into
+`.agents/skills` and `.claude/skills` through `node_modules/@expressivecss/expressive`,
+not through its own real path, so pnpm store moves and `npm update` reach the links. It
+keeps the skills as siblings because the root skill links `../expressivecss-extras`. Bundled
+scripts run through those links, so their entry-point checks compare real paths.
+
 ### Skill token budget
 
 Every component guide is read on the build path, so each one carries only what changes the

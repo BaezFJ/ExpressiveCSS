@@ -1,4 +1,5 @@
 // Generated from scripts/lib/resolve-expressivecss-version.mjs. Do not edit.
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -719,8 +720,8 @@ export async function resolveExpressiveVersion({
   };
 }
 
-const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : null;
-if (invokedPath === fileURLToPath(import.meta.url)) {
+// Real paths: a skill folder linked into .agents/skills runs this through a symlink.
+if (import.meta.main ?? (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))) {
   const option = { type: 'string' };
   const { values: args } = parseArgs({ strict: false, allowPositionals: true, options: { 'project-root': option, 'package-path': option, 'contract-version': option, 'skill-version': option } });
   const result = await resolveExpressiveVersion({
