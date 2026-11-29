@@ -176,9 +176,6 @@ jobs:
     env:
       EXPRESSIVECSS_TEST_BROWSER: ${{ matrix.engine }}
       EXPRESSIVECSS_TEST_SHARD: ${{ matrix.shard }}/2
-      # Browser tests mostly wait on timers and animations; 8 files at once on
-      # 4 CPUs beat node's default of 3 by ~15%, and 16 gained nothing more.
-      EXPRESSIVECSS_TEST_CONCURRENCY: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

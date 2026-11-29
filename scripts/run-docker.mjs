@@ -83,7 +83,6 @@ try {
       ...(process.env.GITHUB_ACTIONS ? ['-e', 'GITHUB_ACTIONS=true'] : []),
       ...(process.env.EXPRESSIVECSS_TEST_BROWSER ? ['-e', `EXPRESSIVECSS_TEST_BROWSER=${process.env.EXPRESSIVECSS_TEST_BROWSER}`] : []),
       ...(process.env.EXPRESSIVECSS_TEST_SHARD ? ['-e', `EXPRESSIVECSS_TEST_SHARD=${process.env.EXPRESSIVECSS_TEST_SHARD}`] : []),
-      ...(process.env.EXPRESSIVECSS_TEST_CONCURRENCY ? ['-e', `EXPRESSIVECSS_TEST_CONCURRENCY=${process.env.EXPRESSIVECSS_TEST_CONCURRENCY}`] : []),
       ...(mode === '--visual' && process.env.VISUAL_BASE ? ['-e', `VISUAL_BASE=${process.env.VISUAL_BASE}`] : []),
       image, ...command]);
     created = true;
