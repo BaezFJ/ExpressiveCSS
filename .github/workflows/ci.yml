@@ -161,23 +161,21 @@ jobs:
 
   # One leg per engine: node:test runs a file's tests in sequence, so a single
   # job spent ~8 minutes on the two largest files. Chromium-only files skip
-  # themselves in the other legs. Firefox is the slowest engine even with one
-  # shared browser per file (tests/browser.js), so it runs in two shards.
+  # themselves in the other legs. Every engine still took 5-8 minutes in one
+  # leg even with one shared browser per file (tests/browser.js), so each runs
+  # in two shards.
   browser:
-    name: browser (${{ matrix.engine }} ${{ matrix.shard }}/${{ matrix.shards }})
+    name: browser (${{ matrix.engine }} ${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { engine: chromium, shard: 1, shards: 1 }
-          - { engine: firefox, shard: 1, shards: 2 }
-          - { engine: firefox, shard: 2, shards: 2 }
-          - { engine: webkit, shard: 1, shards: 1 }
+        engine: [chromium, firefox, webkit]
+        shard: [1, 2]
     env:
       EXPRESSIVECSS_TEST_BROWSER: ${{ matrix.engine }}
-      EXPRESSIVECSS_TEST_SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
+      EXPRESSIVECSS_TEST_SHARD: ${{ matrix.shard }}/2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
