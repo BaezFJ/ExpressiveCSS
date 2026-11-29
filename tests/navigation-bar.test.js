@@ -21,6 +21,23 @@ describe('Navigation bar', () => {
     assert.match(css, /\.navigation-bar\s*>\s*:is\(a,\s*button\)\.active/);
   });
 
+  test('the current label is secondary and bold, as on the flexible bar', () => {
+    assert.match(css, /--md-comp-nav-bar-active-label-color:\s*var\(--md-sys-color-secondary\)/);
+    assert.match(
+      css,
+      /\.navigation-bar > :is\(a, button\)\.active, \.navigation-bar > :is\(a, button\)\[aria-current\] \{\s*color: var\(--md-comp-nav-bar-active-label-color\);\s*font-weight: var\(--md-sys-typescale-emphasized-label-medium-font-weight\);/
+    );
+    // Horizontal: the label inside the pill is secondary, the icon on-secondary-container.
+    assert.match(
+      css,
+      /\.navigation-bar\.horizontal > :is\(a, button\)\.active, \.navigation-bar\.horizontal > :is\(a, button\)\[aria-current\] \{\s*color: var\(--md-comp-nav-bar-active-label-color\);\s*\}\s*\.navigation-bar\.horizontal > :is\(a, button\)\.active > [^{]+\{\s*color: var\(--md-comp-nav-bar-active-color\);/
+    );
+  });
+
+  test('horizontal items put 4dp between icon and label', () => {
+    assert.match(css, /\.navigation-bar\.horizontal > :is\(a, button\) \{[^}]*gap: 4px;/);
+  });
+
   test('the top app bar does not claim nav.navigation-bar', () => {
     // The bar host is now :is(nav:not(...), .bar) - a bar with no destinations
     // is a .bar div rather than an empty <nav> landmark. What must not change

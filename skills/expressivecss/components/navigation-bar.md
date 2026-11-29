@@ -9,7 +9,7 @@ Component ID: `navigation-bar`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `ce738c744909d3bd58931ba23f2ee24a6b565c29b1d23d0cd5ff0d6a3a19733b`
+Contract SHA-256: `9e46404173a8e3014318bf77dfdb559dafaa356d8206a50434232513e90bb4bb`
 
 #### Selection and adaptation
 
@@ -17,25 +17,26 @@ Runtime ownership: `css-only`. [Google guidance](https://m3.material.io/componen
 
 Example: Overview/Activity within an account page should not displace Home/Search/Profile in app navigation. Use tabs for those local panels and preserve the app destinations across widths.
 
+- medium window: variant. Use horizontal items, or a navigation rail when vertical space matters more.
 - expanded window: replace-with [navigation-rail](./navigation-rail.md). Use persistent peer navigation at wider widths.
 
 #### Material mapping
 
-Relationship: component. Google replaces the baseline bar with the flexible bar. The documented stacked/horizontal navigation-bar layouts remain current; do not exclude the family by its name.
+Relationship: component. Google replaces the baseline bar with the flexible bar: 64dp instead of 80dp, with horizontal items in medium windows. ExpressiveCSS navigation-bar is the flexible bar; do not exclude the family by its name.
 
-Support: Stacked and horizontal destination layouts.
+Support: The 64dp flexible bar with stacked and horizontal destination layouts.
 
-Web adaptation: Links navigate; the application marks the current destination.
+Web adaptation: Links navigate; the application marks the current destination. The bar stays shown on scroll: Material hides it only while no screen reader runs, and a page cannot detect one.
 
 Full parity remains unassessed. Review provenance and specification links: [capability evidence](../references/capability-roadmap.md#navigation-bar).
 
 #### Contract
 
-Switch between UI views on compact and medium screens. A `nav.navigation-bar` holds 3–5 destinations of equal importance. Destinations do not change from screen to screen. There is no JavaScript — mark the current view with `aria-current="page"` (or `active`).
+Switch between UI views on compact and medium screens. A `nav.navigation-bar` sits at the bottom of the window, spans its full width and holds 3–5 destinations of equal importance. Each destination is an icon and a label, and one destination is always the current one. Destinations do not change from screen to screen. There is no JavaScript — mark the current view with `aria-current="page"` (or `active`). This is Material's 64dp flexible navigation bar; the taller baseline bar is no longer recommended.
 
-This is not the app bar. The app bar names the current page and holds 1–2 actions. Use a navigation bar in compact windows, a bar or rail in medium windows, and an expanded navigation rail in wider windows.
+This is not the app bar. The app bar names the current page and holds 1–2 actions. Use stacked items in compact windows and horizontal items, or a navigation rail, in medium windows. In expanded and wider windows, and on desktop layouts, use a navigation rail. With fewer than three destinations use tabs; with more than five, put them in a modal expanded navigation rail behind a menu button.
 
-Default. Icon above the label. The selected destination puts a pill behind the icon and fills the glyph.
+Default. Icon above the label. The selected destination puts a 56dp pill behind the icon, fills the glyph and turns its label bold in `secondary`.
 
 #### Syntax
 
@@ -59,6 +60,16 @@ Default. Icon above the label. The selected destination puts a pill behind the i
   </a>
 </nav>
 ```
+
+#### App behavior
+
+- **Destinations.** The 3–5 top-level pages of the product, never a single task such as reading one email. Keep their positions fixed: never scroll, reorder, add or drop destinations from one screen to the next.
+- **Labels.** Every destination keeps a visible label of 1–2 words. Never remove labels, shrink their text or truncate them. When people enlarge text, labels may wrap and the bar grows taller; keep the full label visible up to 200% text size.
+- **Icons.** Use icons that symbolize each page, outlined when unselected. The bar fills the current destination's glyph; an icon without a filled form needs a heavier weight instead. Keep every icon at 3:1 contrast or more against the container, and do not give destinations their own colors.
+- **Current destination.** Exactly one destination carries `aria-current="page"`, and only that one shows the indicator. Selecting another destination opens its page with a top-level transition and either restores where people left off (scroll position, selected tab, in-page search) or resets it; restore it when people switch sections often. Selecting the current destination again scrolls its page to the top. Never switch destinations on swipe.
+- **Placement.** Bottom of the window, full width; `fixed` keeps it there. A FAB sits above the bar at the trailing end and never covers it. A dialog, a sheet or the on-screen keyboard may cover the bar during a flow, never permanently.
+- **Scrolling.** Material lets the bar hide on scroll, but never while a screen reader runs. A web page cannot detect a screen reader, so keep the bar shown.
+- **Keyboard and screen readers.** Make each destination a link in DOM order, so Tab moves between destinations, focus starts on the first one and Enter opens it. A `<button>` destination, for a view without its own URL, also takes Space. The accessible name is the visible label; when the label is ambiguous, extend it and keep the visible words, such as `aria-label="Music library"` on a destination labelled Library. A badge's count goes in the name too, such as `aria-label="Inbox, 3 unread"`.
 
 #### Also documented
 

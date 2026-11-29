@@ -32,6 +32,8 @@ const COMPACT = '(width < 600px)';
 // The menu toggle: a first-child button that isn't the FAB or a panel trigger. The CSS
 // doesn't style a first-child .icon-button as the toggle, but it still toggles.
 const TOGGLE = ':scope > button:first-child:not(.button, [popovertarget])';
+// Destinations, as in the CSS: not the FAB (.button) or the menu toggle.
+const DESTINATION = ':scope > a:not(.button, .icon-button), :scope > button:not(.button, .icon-button):is(:not(:first-child), [popovertarget])';
 
 // Rendered: checkVisibility also sees display:none and visibility:hidden from a stylesheet; jsdom lacks it.
 const shown = (el: Element) => el.checkVisibility?.({ visibilityProperty: true }) ?? !el.closest('[hidden]');
@@ -52,7 +54,8 @@ const HOVER_DELAY = 200;
  * rail whose aria-controls names it, closes an overlay on Escape or a
  * scrim tap, and keeps aria-expanded in sync on every toggle. A destination's
  * .navigation-rail-panel is a native popover; this class also opens it on
- * mouse hover. Under nav-rail="hover" it adds .peek while the mouse rests on
+ * mouse hover. The Up and Down arrow keys move focus between destinations.
+ * Under nav-rail="hover" it adds .peek while the mouse rests on
  * the collapsed rail or keyboard focus is in it; that is a preview, so
  * isExpanded stays false.
  */
@@ -78,6 +81,7 @@ export class NavigationRail extends Component<NavigationRailOptions> {
     this.el.addEventListener('pointerleave', this._onPointerLeave, { signal });
     this.el.addEventListener('focusin', this._onFocusIn, { signal });
     this.el.addEventListener('focusout', this._onFocusOut, { signal });
+    this.el.addEventListener('keydown', this._onArrowKey, { signal });
     document.addEventListener('keydown', this._onKeyDown, { signal });
     // A closed shadow root hides its buttons from a document listener.
     // Only a ShadowRoot has a host; a Document or a detached subtree does not.
@@ -342,6 +346,19 @@ export class NavigationRail extends Component<NavigationRailOptions> {
     if (!button || !this._controls(button)) return;
     e.preventDefault();
     this._toggleFrom(button);
+  };
+
+  // Material: Tab or the arrow keys move between destinations. Arrows only add a
+  // way to move, so every destination stays a Tab stop. They stop at the ends.
+  private _onArrowKey = (e: KeyboardEvent) => {
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const destinations = Array.from(this.el.querySelectorAll<HTMLElement>(DESTINATION)).filter(
+      (el) => shown(el) && !el.matches(':disabled, [aria-disabled="true"]')
+    );
+    const index = destinations.indexOf(e.target as HTMLElement);
+    if (index < 0) return;
+    e.preventDefault();
+    destinations[index + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
   };
 
   private _onKeyDown = (e: KeyboardEvent) => {

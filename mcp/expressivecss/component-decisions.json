@@ -134,16 +134,23 @@
         "Switch between UI views on compact and medium screens."
       ],
       "useWhen": [
-        "Persistent peer destinations on compact screens."
+        "3–5 top-level destinations of equal importance on compact or medium windows."
       ],
       "avoidWhen": [
-        "Commands need buttons; local panels need tabs."
+        "Fewer than 3 destinations or local panels need tabs; 6+ need a modal expanded rail; commands need buttons."
       ],
       "alternatives": [
         "navigation-rail",
+        "tabs",
         "toolbars"
       ],
       "adaptive": [
+        {
+          "window": "medium",
+          "basis": "window",
+          "kind": "variant",
+          "reason": "Use horizontal items, or a navigation rail when vertical space matters more."
+        },
         {
           "window": "expanded",
           "basis": "window",
@@ -159,39 +166,48 @@
         "href": "https://m3.material.io/components/navigation-bar/overview",
         "implementation": {
           "source": "llm.md#navigation-bar",
-          "reviewedOn": "2026-09-07",
-          "documentedSupport": "Stacked and horizontal destination layouts.",
-          "webAdaptation": "Links navigate; the application marks the current destination.",
+          "reviewedOn": "2026-11-29",
+          "documentedSupport": "The 64dp flexible bar with stacked and horizontal destination layouts.",
+          "webAdaptation": "Links navigate; the application marks the current destination. The bar stays shown on scroll: Material hides it only while no screen reader runs, and a page cannot detect one.",
           "limitations": []
         },
         "relationship": "component",
         "upstreamReview": {
           "source": "https://m3.material.io/components/navigation-bar/overview",
-          "reviewedOn": "2026-09-13",
+          "reviewedOn": "2026-11-29",
           "scope": "overview-specs-guidelines-accessibility-prose-reviewed",
-          "note": "Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.",
+          "note": "Rendered prose and the flexible nav-bar token values reviewed; image-only measurements, motion, spoken output and full parity unverified.",
           "sections": [
-            "Overview/M3 Expressive update: replacement guidance"
+            "Overview/M3 Expressive update: replacement guidance",
+            "Specs/Flexible navigation bar: configurations, tokens, color, states, measurements",
+            "Guidelines/Usage, anatomy, placement, adaptive design, behavior",
+            "Accessibility/Use cases, interaction, text scaling, initial focus, visual indicators, keyboard, labeling"
           ],
           "sources": [
-            "https://m3.material.io/components/navigation-bar/overview"
-          ]
+            "https://m3.material.io/components/navigation-bar/overview",
+            "https://m3.material.io/components/navigation-bar/specs",
+            "https://m3.material.io/components/navigation-bar/guidelines",
+            "https://m3.material.io/components/navigation-bar/accessibility"
+          ],
+          "requirements": "Use the bar for 3–5 top-level destinations on compact and medium windows: vertical items in compact, horizontal in medium, a rail in expanded and wider windows. Each destination has an icon and a 1–2 word label, never removed or truncated, and exactly one is current, with a filled icon and the active indicator. Keep destinations fixed, the bar at the bottom at full width, and a FAB above it. Selecting the current destination scrolls to the top; swiping never switches destinations; never hide the bar while a screen reader runs. Assistive technology must move between destinations, select one, and get feedback for each input type: Tab moves, Space or Enter selects, and labels grow and stay whole at up to 200% text size."
         },
-        "reason": "Google replaces the baseline bar with the flexible bar. The documented stacked/horizontal navigation-bar layouts remain current; do not exclude the family by its name."
+        "specHref": "https://m3.material.io/components/navigation-bar/specs",
+        "guidelinesHref": "https://m3.material.io/components/navigation-bar/guidelines",
+        "reason": "Google replaces the baseline bar with the flexible bar: 64dp instead of 80dp, with horizontal items in medium windows. ExpressiveCSS navigation-bar is the flexible bar; do not exclude the family by its name."
       },
       "selectionExample": "Overview/Activity within an account page should not displace Home/Search/Profile in app navigation. Use tabs for those local panels and preserve the app destinations across widths.",
       "capabilityReview": {
-        "reviewedOn": "2026-09-12",
+        "reviewedOn": "2026-11-29",
         "support": "implemented",
         "sources": [
           {
             "path": "src/sass/components/_navigation-bar.scss",
-            "sha256": "cfc192f6284aeeffd5ba0cbaba968d68108bf60343c7278752ae7424e777db5d"
+            "sha256": "f9bb9fb55999c6b2716cff2241309add33a5abd600234cbeacfb8f38fbda19e1"
           }
         ],
         "gaps": [],
         "browserChecks": [],
-        "inventorySha256": "e5c204f237fac5230a627d290306cb010616d7413f369b5e10ff18708179a0bd"
+        "inventorySha256": "d048327e2687822d13263b4b284fb322b63aa20d1790316b20dd8ae6b6718e0a"
       }
     },
     {
@@ -212,10 +228,10 @@
         "Switch between UI views on mid-sized devices."
       ],
       "useWhen": [
-        "Collapsed, expanded, or modal peer navigation; the Expressive drawer replacement."
+        "3–7 top-level destinations on medium, expanded, large or extra-large windows; the expanded rail replaces the navigation drawer."
       ],
       "avoidWhen": [
-        "Compact peers fit a navigation bar; verify nesting support."
+        "Compact windows always use a navigation bar, and medium windows with few destinations can too; never show both or hide the collapsed rail."
       ],
       "alternatives": [
         "navigation-bar"
@@ -226,13 +242,19 @@
           "basis": "window",
           "kind": "replace-with",
           "component": "navigation-bar",
-          "reason": "Compact peer destinations fit the bottom edge."
+          "reason": "Compact windows always use a navigation bar; open a modal expanded rail from a menu button for more destinations."
+        },
+        {
+          "window": "medium",
+          "basis": "window",
+          "kind": "variant",
+          "reason": "Use the collapsed rail, or a navigation bar when there are few destinations."
         },
         {
           "window": "expanded",
           "basis": "window",
           "kind": "variant",
-          "reason": "Use the expanded rail when labels should remain visible."
+          "reason": "Use the standard expanded rail beside the body when there is room, or the modal rail over it in dense layouts or with many destinations."
         }
       ],
       "runtime": "auto-init",
@@ -242,38 +264,46 @@
         "href": "https://m3.material.io/components/navigation-rail/overview",
         "implementation": {
           "source": "llm.md#navigation-rail",
-          "reviewedOn": "2026-09-07",
-          "documentedSupport": "Collapsed, expanded, and modal rails.",
-          "webAdaptation": "The compact expanded rail uses a scrim and dismissal behavior.",
+          "reviewedOn": "2026-11-29",
+          "documentedSupport": "Collapsed rails, and standard and modal expanded rails, with Material's nav-rail sizes and colors.",
+          "webAdaptation": "An expanded rail on a compact window is modal, with a scrim and Escape or scrim-tap dismissal. An expanded rail's indicator fills the row, as Material allows. The Up and Down arrow keys move between destinations while each stays a Tab stop. The application swaps the menu glyph and marks the current destination.",
           "limitations": []
         },
         "relationship": "component",
         "upstreamReview": {
           "source": "https://m3.material.io/components/navigation-rail/overview",
-          "reviewedOn": "2026-09-13",
+          "reviewedOn": "2026-11-29",
           "scope": "overview-specs-guidelines-accessibility-prose-reviewed",
-          "note": "Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.",
+          "note": "Rendered prose and the nav-rail token values reviewed; image-only measurements, motion, spoken output and full parity unverified.",
           "sections": [
-            "Overview/M3 Expressive update: replacement guidance"
+            "Overview/M3 Expressive update: replacement guidance",
+            "Specs/Collapsed and expanded rails: variants, configurations, tokens, color, states, measurements",
+            "Guidelines/Usage, anatomy, placement, adaptive design, behavior",
+            "Accessibility/Use cases, interaction, text scaling, initial focus, visual indicators, keyboard, labeling"
           ],
           "sources": [
-            "https://m3.material.io/components/navigation-rail/overview"
-          ]
+            "https://m3.material.io/components/navigation-rail/overview",
+            "https://m3.material.io/components/navigation-rail/specs",
+            "https://m3.material.io/components/navigation-rail/guidelines",
+            "https://m3.material.io/components/navigation-rail/accessibility"
+          ],
+          "requirements": "Use the rail for 3–7 top-level destinations, plus an optional menu button and FAB, on medium, expanded, large and extra-large windows; compact windows always use a navigation bar, and medium windows with few destinations may. Keep it vertical on the leading edge, in the same place on every screen, as the only visible navigation, and never hide the collapsed rail. The expanded rail is standard beside the body on large windows or modal over it for dense layouts and many destinations, opens only from a menu icon, and may hide entirely in immersive views. Each destination has an icon and a one-word label, never truncated or shrunk; exactly one is current. Assistive technology must move between destinations, select one, and get feedback for each input type: Tab or arrows move, Space or Enter selects, and labels stay whole at up to 200% text size."
         },
         "specHref": "https://m3.material.io/components/navigation-rail/specs",
-        "reason": "Google replaces the baseline rail with the collapsed rail and the drawer with the expanded rail. The documented collapsed, expanded and modal variants remain current. Retain a drawer only for compatibility, an explicit request or a verified target-version nesting gap."
+        "reason": "Google replaces the baseline rail with the collapsed rail and the navigation drawer with the expanded rail. ExpressiveCSS navigation-rail is the collapsed and expanded rail; retain a drawer only for compatibility, an explicit request or a verified target-version nesting gap.",
+        "guidelinesHref": "https://m3.material.io/components/navigation-rail/guidelines"
       },
       "capabilityReview": {
-        "reviewedOn": "2026-09-12",
+        "reviewedOn": "2026-11-29",
         "support": "implemented",
         "sources": [
           {
             "path": "src/sass/components/_navigation-rail.scss",
-            "sha256": "1928870f453b486f8ee86a0f1e386b7fba24dc4a1acd06292ac210d701f809bd"
+            "sha256": "6569ec9e5c37459250d6a06dbd16dd4be9fb1d0c11d11fbad9363b01996ef8d5"
           },
           {
             "path": "src/ts/components/navigationRail.ts",
-            "sha256": "3e6c8f71742235994c3533a56033903765eecbfa1d3ae4d10e7e6dd565800940"
+            "sha256": "5d00896bd363148829fa947c8389cb3317aa117b6eb1bcacdf07355805378f55"
           }
         ],
         "gaps": [],
@@ -284,7 +314,7 @@
             "scope": "Rail shell ownership; enhanced select interaction; generated Menu registry/resource cleanup; tooltip ownership across route replacement."
           }
         ],
-        "inventorySha256": "e5c204f237fac5230a627d290306cb010616d7413f369b5e10ff18708179a0bd"
+        "inventorySha256": "c6df4bead8c895be1b966eb511d6cfcde8da7527900e706e6bb252f8bfae32e3"
       }
     },
     {
@@ -1204,10 +1234,10 @@
         "Related action or toggle buttons that grow and reshape together, in two variants and five sizes."
       ],
       "useWhen": [
-        "Cluster commands or aria-pressed toggle buttons."
+        "Cluster related commands, or select, switch or sort with connected toggle buttons."
       ],
       "avoidWhen": [
-        "Submitted values need segmented or other native inputs."
+        "Submitted form values need native radio or checkbox inputs."
       ],
       "alternatives": [
         "split-button",

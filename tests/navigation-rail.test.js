@@ -35,6 +35,51 @@ describe('Navigation rail CSS', () => {
       /--md-comp-nav-rail-active-indicator-color:\s*var\(--md-sys-color-secondary-container\)/
     );
   });
+
+  test('a collapsed rail\'s current label is secondary (md.comp.nav-rail.item.active.label-text.color)', () => {
+    assert.match(css, /--md-comp-nav-rail-active-label-color:\s*var\(--md-sys-color-secondary\)/);
+    assert.match(css, /\[aria-current\] \{\s*color: var\(--md-comp-nav-rail-active-label-color\);\s*\}/);
+  });
+
+  test('expanded rows follow md.comp.nav-rail.item.horizontal and the expanded item spacing', () => {
+    assert.match(css, /\.navigation-rail\.expanded \{[^}]*gap: 0;/);
+    const row = css.match(/\.navigation-rail:is\(\.expanded, \.peek\) > a:not\(\.button, \.icon-button\),[^{]*\{([^}]*)\}/);
+    assert.ok(row, 'no expanded destination row rule');
+    assert.match(row[1], /gap: 8px;/);
+    assert.match(row[1], /font-size: var\(--md-sys-typescale-label-large-font-size\);/);
+  });
+
+  test('the container is surface by default and a modal rail keeps surface-container', () => {
+    assert.match(css, /--md-comp-nav-rail-container-color:\s*var\(--md-sys-color-surface\);/);
+    assert.match(css, /\.navigation-rail \{[^}]*background-color: var\(--md-comp-nav-rail-container-color\);/);
+    assert.match(css, /\.navigation-rail\.expanded\.modal \{[^}]*background-color: var\(--md-sys-color-surface-container\);/);
+  });
+
+  test('destinations take on-secondary-container hover, focus and press layers, the current one too', () => {
+    assert.match(css, /--md-comp-nav-rail-state-layer-color:\s*var\(--md-sys-color-on-secondary-container\);/);
+    for (const state of [':hover', ':focus-visible', ':active']) {
+      for (const layout of ['.navigation-rail > a:not(.button, .icon-button)', '.navigation-rail:is(.expanded, .peek) > a:not(.button, .icon-button)']) {
+        assert.ok(css.includes(`${layout}${state}:not(.active, [aria-current])`), `${layout}${state}`);
+        assert.ok(css.includes(`${layout}${state}:is(.active, [aria-current])`), `${layout}${state} current`);
+      }
+    }
+    assert.match(css, /color-mix\(in oklab, var\(--md-comp-nav-rail-state-layer-color\) calc\(var\(--md-sys-state-pressed-state-layer-opacity\) \* 100%\), var\(--md-comp-nav-rail-active-indicator-color\)\)/);
+  });
+
+  test('an expanded rail puts a sibling badge beside the label', () => {
+    const badge = css.match(/\.navigation-rail:is\(\.expanded, \.peek\) > a:not\(\.button, \.icon-button\) > \.badge,[^{]*\{([^}]*)\}/);
+    assert.ok(badge, 'no expanded sibling badge rule');
+    assert.match(badge[1], /position: static;/);
+    assert.match(badge[1], /transform: none;/);
+  });
+
+  test('a modal rail has level 2 elevation and rounded trailing corners', () => {
+    const modal = css.match(/\.navigation-rail\.expanded\.modal \{([^}]*)\}/);
+    assert.ok(modal, 'no modal rail rule');
+    assert.match(modal[1], /border-start-end-radius: var\(--md-sys-shape-corner-large\);/);
+    assert.match(modal[1], /border-end-end-radius: var\(--md-sys-shape-corner-large\);/);
+    assert.match(modal[1], /box-shadow: var\(--md-sys-elevation-level2\);/);
+  });
 });
 
 describe('NavigationRail', () => {
@@ -166,6 +211,41 @@ describe('NavigationRail', () => {
       fire(el.querySelector('button'), 'click');
       assert.equal(instance.isExpanded, false);
       assert.equal(el.classList.contains('expanded'), false);
+    } finally {
+      instance.destroy();
+    }
+  });
+
+  test('the Up and Down arrow keys move between destinations and stop at the ends', () => {
+    document.body.innerHTML = `<nav class="navigation-rail" aria-label="Main">
+      <button type="button" aria-label="Menu"><i class="material-symbols">menu</i></button>
+      <a class="button" href="#!"><i class="material-symbols">edit</i><span>Compose</span></a>
+      <a href="#one" aria-current="page"><i class="material-symbols">star</i>One</a>
+      <button type="button" disabled><i class="material-symbols">star</i>Off</button>
+      <a href="#two"><i class="material-symbols">star</i>Two</a>
+    </nav>`;
+    const el = document.querySelector('.navigation-rail');
+    const instance = Expressive.NavigationRail.init(el);
+    const [one, two] = el.querySelectorAll('a:not(.button)');
+    const press = (key, init = {}) => {
+      const event = new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+      document.activeElement.dispatchEvent(event);
+      return event;
+    };
+    try {
+      one.focus();
+      assert.equal(press('ArrowDown').defaultPrevented, true);
+      assert.equal(document.activeElement, two, 'skips the disabled destination');
+      press('ArrowDown');
+      assert.equal(document.activeElement, two, 'stops at the last destination');
+      press('ArrowUp');
+      assert.equal(document.activeElement, one);
+      press('ArrowUp');
+      assert.equal(document.activeElement, one, 'never moves to the FAB or menu button');
+      assert.equal(press('ArrowDown', { shiftKey: true }).defaultPrevented, false);
+      el.querySelector('.button').focus();
+      assert.equal(press('ArrowDown').defaultPrevented, false, 'the FAB is not a destination');
+      assert.equal(one.tabIndex, 0, 'every destination stays a Tab stop');
     } finally {
       instance.destroy();
     }

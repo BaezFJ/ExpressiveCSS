@@ -7,8 +7,8 @@ Core components of `@expressivecss/expressive`. Alternatives marked (extras) shi
 | Component | Use when | Avoid when | Alternatives | Runtime |
 | --- | --- | --- | --- | --- |
 | [App bar](../components/app-bar.md) | Page title, Back or Menu, and 1–2 essential page actions. | Peer destinations need navigation; categories need tabs; more page actions need a toolbar. | navigation-bar, tabs, breadcrumbs, toolbars | auto-init |
-| [Navigation bar](../components/navigation-bar.md) | Persistent peer destinations on compact screens. | Commands need buttons; local panels need tabs. | navigation-rail, toolbars | css-only |
-| [Navigation rail](../components/navigation-rail.md) | Collapsed, expanded, or modal peer navigation; the Expressive drawer replacement. | Compact peers fit a navigation bar; verify nesting support. | navigation-bar | auto-init |
+| [Navigation bar](../components/navigation-bar.md) | 3–5 top-level destinations of equal importance on compact or medium windows. | Fewer than 3 destinations or local panels need tabs; 6+ need a modal expanded rail; commands need buttons. | navigation-rail, tabs, toolbars | css-only |
+| [Navigation rail](../components/navigation-rail.md) | 3–7 top-level destinations on medium, expanded, large or extra-large windows; the expanded rail replaces the navigation drawer. | Compact windows always use a navigation bar, and medium windows with few destinations can too; never show both or hide the collapsed rail. | navigation-bar | auto-init |
 | [Panes](../components/panes.md) | Responsive list-detail or supporting layouts. | A single collection needs a list, not multiple panes. | lists | css-only |
 | [Scaffold](../components/scaffold.md) | An app shell needs a top app bar, a navigation rail, one scrolling content area and optionally a trailing vertical toolbar, without page CSS. | A document page that scrolls as a whole needs no scaffold; columns inside the content belong to panes or the grid. | panes, navigation-rail, app-bar | css-only |
 | [Tabs](../components/tabs.md) | Switch related content panels within one page. | App destinations need navigation; values need inputs. | navigation-bar, button-groups | auto-init |
@@ -17,7 +17,7 @@ Core components of `@expressivecss/expressive`. Alternatives marked (extras) shi
 | [Menu](../components/menu.md) | Pick one action or option from a list opened by a control. | The choices need persistent layout space, blocking interaction, or peer navigation. | bottom-sheet, side-sheet, navigation-rail | auto-init |
 | [Buttons](../components/buttons.md) | Run an action with a visible label. | Stored choices need inputs; destinations need links. | button-groups, icon-buttons | css-only |
 | [Icon buttons](../components/icon-buttons.md) | Compact actions with recognizable icons. | An unfamiliar action needs a visible button label. | buttons, tooltips | css-only |
-| [Button groups](../components/button-groups.md) | Cluster commands or aria-pressed toggle buttons. | Submitted values need segmented or other native inputs. | split-button, radio-buttons | auto-init |
+| [Button groups](../components/button-groups.md) | Cluster related commands, or select, switch or sort with connected toggle buttons. | Submitted form values need native radio or checkbox inputs. | split-button, radio-buttons | auto-init |
 | [Split button](../components/split-button.md) | Default action plus related menu actions. | Equal actions need a group; values need inputs. | button-groups, menu | auto-init |
 | [Floating action button](../components/fab.md) | One primary action or a FAB menu of related labelled actions.; Replace removed speed dials with fab-menu and labelled actions. | The action is not the single highest-priority screen action. | buttons, toolbars | auto-init |
 | [Cards](../components/cards.md) | Distinct items with their own content or actions. | Dense comparable rows need a list. | lists, carousel, badges | auto-init |

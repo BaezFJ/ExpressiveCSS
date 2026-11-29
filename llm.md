@@ -2440,6 +2440,8 @@ A `<button>` is a filled common button. An `<a class="button">` is the same thin
 
 Two independent axes dress it: a style (`filled`, `tonal`, `outlined`, `elevated`, `text`) and a size (`xsmall` through `xlarge`). Any style combines with any size — nine classes, not twenty-five, because the size sets the geometry and the style sets the color.
 
+Pick the style by the emphasis the action deserves. A screen has one high-emphasis button, filled, for its primary action. `tonal` and `outlined` are medium emphasis (`elevated` only to separate a button from a patterned background), and `text` is low emphasis for optional actions. Pair a higher-emphasis button with a lower one — filled next to outlined or text, outlined next to text — and set them side by side rather than stacked.
+
 Tokens follow the [M3 button spec](https://m3.material.io/components/buttons/specs). The default is the small size: 40dp tall, label `label-large`, fully round corners, a 20dp icon on an 8dp gap, and a symmetric 16dp inset. State layers are 8% hover and 10% focus or press. Disabled is `on-surface` at 38% on a 12% container.
 
 A label that does not fit wraps between words and the button grows taller, so enlarged text, 200% zoom and narrow columns keep the label inside the button and the button inside its parent. The size's height is the minimum, so a label that fits looks the same. Keep the label in its own `<span>` so a single word longer than the parent can break as well. `circle` buttons, FABs, extended FABs, Timepicker AM/PM controls, and buttons in button groups, split buttons, toolbars, top app bars, dialog and sheet headers, navigation bars and rails, tabs, pagination and snackbars stay on one line at a fixed height. A rule that gives a button a smaller `height` must set `min-height` too, or set `--md-comp-filled-button-container-height` instead.
@@ -2706,6 +2708,8 @@ Any button copies to the clipboard with `data-copy-for`, naming the id of a fiel
 ## Button groups
 
 A Material 3 Expressive button group places related commands or toggle buttons in one visual cluster. The root is a `<div class="button-group">`; direct children can be common buttons or `.icon-button` controls. `ButtonGroup` is initialized by `Expressive.AutoInit()` to coordinate standard press widths. Selection management is opt-in through `data-selection`.
+
+Choose the variant by what the buttons do. A standard group makes adjacent buttons respond to each other: the pressed item changes shape and widens while its neighbors move and narrow until release, and a selected toggle also changes color. A connected group helps people select options, switch views, or sort what a page shows, using toggle buttons whose content is related; its items reshape without moving their neighbors. It replaces the segmented button, which Material no longer recommends. When none of the buttons can be toggled, use a standard group. Keep every item at the group's size and shape, and emphasize the important ones through style, color, or width. Mix sizes only for a hero moment, and give one item a different shape only when it is selected or the contrast carries meaning.
 
 Common buttons and icon buttons both inherit group sizing and participate in standard growth and connected shape morphing. Standard press growth is 15% of the item's measured width and is taken from its immediate neighbors, keeping the group's total width stable. An explicit size class on a child overrides the group size. Use a visible container style: filled, tonal, outlined, or elevated for common buttons; filled, tonal, or outlined for icon buttons. Material warns against text buttons and standard icon buttons in groups because their transparent containers hide the shape interaction.
 
@@ -4975,13 +4979,13 @@ Hide wide text destinations below the Expanded breakpoint. Use a separate naviga
 
 ## Navigation bar
 
-Switch between UI views on compact and medium screens. A `nav.navigation-bar` holds 3–5 destinations of equal importance. Destinations do not change from screen to screen. There is no JavaScript — mark the current view with `aria-current="page"` (or `active`).
+Switch between UI views on compact and medium screens. A `nav.navigation-bar` sits at the bottom of the window, spans its full width and holds 3–5 destinations of equal importance. Each destination is an icon and a label, and one destination is always the current one. Destinations do not change from screen to screen. There is no JavaScript — mark the current view with `aria-current="page"` (or `active`). This is Material's 64dp flexible navigation bar; the taller baseline bar is no longer recommended.
 
-This is not the app bar. The app bar names the current page and holds 1–2 actions. Use a navigation bar in compact windows, a bar or rail in medium windows, and an expanded navigation rail in wider windows.
+This is not the app bar. The app bar names the current page and holds 1–2 actions. Use stacked items in compact windows and horizontal items, or a navigation rail, in medium windows. In expanded and wider windows, and on desktop layouts, use a navigation rail. With fewer than three destinations use tabs; with more than five, put them in a modal expanded navigation rail behind a menu button.
 
 ### Stacked
 
-Default. Icon above the label. The selected destination puts a pill behind the icon and fills the glyph.
+Default. Icon above the label. The selected destination puts a 56dp pill behind the icon, fills the glyph and turns its label bold in `secondary`.
 
 ```html
 <nav class="navigation-bar" aria-label="Main">
@@ -5006,7 +5010,7 @@ Default. Icon above the label. The selected destination puts a pill behind the i
 
 ### Horizontal
 
-Add `horizontal`. Icon and label sit on one row, and the selected pill wraps both. Use this in medium windows.
+Add `horizontal`. Icon and label sit on one row, 4dp apart, and the selected 40dp pill wraps both. Use this in medium windows.
 
 ```html
 <nav class="navigation-bar horizontal" aria-label="Main">
@@ -5026,13 +5030,23 @@ Add `fixed` to stick the bar to the bottom of the viewport. Padding includes `sa
 <nav class="navigation-bar fixed" aria-label="Main">…</nav>
 ```
 
+### App behavior
+
+- **Destinations.** The 3–5 top-level pages of the product, never a single task such as reading one email. Keep their positions fixed: never scroll, reorder, add or drop destinations from one screen to the next.
+- **Labels.** Every destination keeps a visible label of 1–2 words. Never remove labels, shrink their text or truncate them. When people enlarge text, labels may wrap and the bar grows taller; keep the full label visible up to 200% text size.
+- **Icons.** Use icons that symbolize each page, outlined when unselected. The bar fills the current destination's glyph; an icon without a filled form needs a heavier weight instead. Keep every icon at 3:1 contrast or more against the container, and do not give destinations their own colors.
+- **Current destination.** Exactly one destination carries `aria-current="page"`, and only that one shows the indicator. Selecting another destination opens its page with a top-level transition and either restores where people left off (scroll position, selected tab, in-page search) or resets it; restore it when people switch sections often. Selecting the current destination again scrolls its page to the top. Never switch destinations on swipe.
+- **Placement.** Bottom of the window, full width; `fixed` keeps it there. A FAB sits above the bar at the trailing end and never covers it. A dialog, a sheet or the on-screen keyboard may cover the bar during a flow, never permanently.
+- **Scrolling.** Material lets the bar hide on scroll, but never while a screen reader runs. A web page cannot detect a screen reader, so keep the bar shown.
+- **Keyboard and screen readers.** Make each destination a link in DOM order, so Tab moves between destinations, focus starts on the first one and Enter opens it. A `<button>` destination, for a view without its own URL, also takes Space. The accessible name is the visible label; when the label is ambiguous, extend it and keep the visible words, such as `aria-label="Music library"` on a destination labelled Library. A badge's count goes in the name too, such as `aria-label="Inbox, 3 unread"`.
+
 ---
 
 ## Navigation rail
 
-Switch between UI views on mid-sized devices. A `nav.navigation-rail` holds 3–7 destinations plus an optional FAB. Put it in the same place on every screen.
+Switch between UI views on mid-sized devices. A `nav.navigation-rail` runs along the leading edge of the window and holds 3–7 destinations plus an optional menu button and FAB. Put it in the same place on every screen. Use it in medium, expanded, large and extra-large windows; compact windows always use a navigation bar, and a medium window with few destinations can use a bar instead. This is Material's collapsed and expanded rail; the baseline rail is no longer recommended, and the expanded rail replaces the navigation drawer.
 
-Collapsed is 96dp with the icon above the label. Add `expanded` for 220–360dp, icon and label on one row, and an extended FAB. The menu button toggles that class (`AutoInit()` starts it). On compact windows an expanded rail is modal — a scrim, and Escape or a scrim tap collapses it. A rail that is a direct child of a `scaffold` is modal from 600px to 839px as well. Add `modal` to keep that overlay at every breakpoint. Expanding and collapsing run on the default spatial spring (`--md-comp-nav-rail-motion` and `--md-comp-nav-rail-motion-duration`), so `motion="expressive"` lets the rail overshoot its width slightly before it settles.
+The rail sits on `surface`, Material's default; set `--md-comp-nav-rail-container-color` to `surface-container` for the optional container fill. Collapsed is 96dp with the icon above the label; the current destination fills its glyph, puts a 56dp pill behind it and turns its label `secondary`. Hover, focus and press tint destinations with `on-secondary-container` (`--md-comp-nav-rail-state-layer-color`), the current one included. Add `expanded` for 220–360dp, icon and label-large text on one row 8dp apart, no space between rows, and an extended FAB. The expanded rail can reveal secondary destinations that the collapsed rail leaves out. Put a destination's `.badge` after its label: collapsed, it sits on the icon's upper trailing corner; expanded, it moves beside the label, as Material places it. A badge nested in the icon stays on the icon. The menu button toggles that class (`AutoInit()` starts it). An expanded rail is standard, beside the body content, or modal, over it. On compact windows an expanded rail is modal — a scrim, rounded trailing corners and level 2 elevation, and Escape or a scrim tap collapses it. A rail that is a direct child of a `scaffold` is modal from 600px to 839px as well. Add `modal` to keep that overlay at every breakpoint; use it for dense layouts with little room and for products with many destinations. Keep the standard expanded rail for large windows with room to spare. Expanding and collapsing run on the default spatial spring (`--md-comp-nav-rail-motion` and `--md-comp-nav-rail-motion-duration`), so `motion="expressive"` lets the rail overshoot its width slightly before it settles.
 
 Escape closes an open nested menu first. A second Escape collapses the modal rail and returns focus from inside it to the toggle that opened it, unless a close callback moves focus elsewhere.
 
@@ -5052,8 +5066,9 @@ A destination can open a side panel of more links. Make it a `<button popovertar
     Label
   </a>
   <a href="/two" aria-label="Starred, 3 unread">
-    <span class="material-symbols" aria-hidden="true">star<span class="badge">3</span></span>
+    <span class="material-symbols" aria-hidden="true">star</span>
     Label
+    <span class="badge">3</span>
   </a>
 </nav>
 ```
@@ -5111,6 +5126,16 @@ Offset the rest of the page:
   }
 }
 ```
+
+### App behavior
+
+- **Window sizes.** Show a rail from the medium window up and a navigation bar below it, never both at once. A medium window with few destinations can use the bar instead. On compact windows, reach more than five destinations through a modal expanded rail opened from a menu button.
+- **Destinations.** 3–7 top-level destinations, each an icon that symbolizes its page and a one-word label. Keep the rail on the leading edge, outside any pane, and vertical; use a navigation bar for horizontal navigation. Keep destinations in place while the page scrolls vertically.
+- **Labels.** Never truncate labels or shrink their text to fit; break a long label between words instead. When people enlarge text, rows grow taller and labels may wrap; keep the full label visible up to 200% text size.
+- **Current destination.** Exactly one destination carries `aria-current="page"`, and only that one shows the indicator. Selecting another destination opens its page with a top-level transition. Keep icons outlined when unselected; an icon without a filled form needs a heavier weight when selected. Keep every icon at 3:1 contrast or more against the container, and use no more than two colors across destinations.
+- **Collapsed and expanded.** Never hide the collapsed rail. The expanded rail opens only from a menu button, which stays at the top with the FAB; change its glyph when the rail is open, such as `menu` to `menu_open` on `expressive:opened`, and back on `expressive:closed`. When the standard rail expands, reflow the page to fit. In an immersive view a modal expanded rail may be the only navigation, opened from a menu button that stays reachable.
+- **Top of the rail.** The FAB sits above the destinations, never below them. A logo can go at the top, but must not look like a button, and never use it as the menu button.
+- **Keyboard and screen readers.** Make each destination a link in DOM order, so focus starts on the first control (menu button, FAB or destination), and Tab moves between destinations. The rail adds the Up and Down arrow keys, which move between destinations and stop at the first and last; every destination stays a Tab stop. Enter opens a destination. A `<button>` destination, for a view without its own URL, also takes Space. The accessible name is the visible label; when the label is ambiguous, extend it and keep the visible word, such as `aria-label="Recent images"` on a destination labelled Recent. A badge's count goes in the name too, such as `aria-label="Inbox, 3 unread"`.
 
 ---
 

@@ -18,9 +18,9 @@
       "slug": "app-bar",
       "title": "App bar",
       "kind": "component",
-      "support": "implemented",
+      "support": "unassessed",
       "lastReviewedSupport": "implemented",
-      "sourceReview": "source-reviewed",
+      "sourceReview": "needs-review",
       "reviewedOn": "2026-11-28",
       "scope": "Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.",
       "adaptation": "Native header/nav composition; AppBar owns scroll collapse, hiding on scroll and search expansion.",
@@ -112,30 +112,46 @@
       "support": "unassessed",
       "lastReviewedSupport": "implemented",
       "sourceReview": "needs-review",
-      "reviewedOn": "2026-09-12",
-      "scope": "Stacked and horizontal destination layouts.",
-      "adaptation": "Links navigate; the application marks the current destination.",
+      "reviewedOn": "2026-11-29",
+      "scope": "The 64dp flexible bar with stacked and horizontal destination layouts.",
+      "adaptation": "Links navigate; the application marks the current destination. The bar stays shown on scroll: Material hides it only while no screen reader runs, and a page cannot detect one.",
       "upstream": {
         "source": "https://m3.material.io/components/navigation-bar/overview",
-        "reviewedOn": "2026-09-13",
+        "reviewedOn": "2026-11-29",
         "scope": "overview-specs-guidelines-accessibility-prose-reviewed",
-        "note": "Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.",
+        "note": "Rendered prose and the flexible nav-bar token values reviewed; image-only measurements, motion, spoken output and full parity unverified.",
         "sections": [
-          "Overview/M3 Expressive update: replacement guidance"
+          "Overview/M3 Expressive update: replacement guidance",
+          "Specs/Flexible navigation bar: configurations, tokens, color, states, measurements",
+          "Guidelines/Usage, anatomy, placement, adaptive design, behavior",
+          "Accessibility/Use cases, interaction, text scaling, initial focus, visual indicators, keyboard, labeling"
         ],
         "sources": [
-          "https://m3.material.io/components/navigation-bar/overview"
-        ]
+          "https://m3.material.io/components/navigation-bar/overview",
+          "https://m3.material.io/components/navigation-bar/specs",
+          "https://m3.material.io/components/navigation-bar/guidelines",
+          "https://m3.material.io/components/navigation-bar/accessibility"
+        ],
+        "requirements": "Use the bar for 3–5 top-level destinations on compact and medium windows: vertical items in compact, horizontal in medium, a rail in expanded and wider windows. Each destination has an icon and a 1–2 word label, never removed or truncated, and exactly one is current, with a filled icon and the active indicator. Keep destinations fixed, the bar at the bottom at full width, and a FAB above it. Selecting the current destination scrolls to the top; swiping never switches destinations; never hide the bar while a screen reader runs. Assistive technology must move between destinations, select one, and get feedback for each input type: Tab moves, Space or Enter selects, and labels grow and stay whole at up to 200% text size."
       },
       "relationship": "component",
       "limitations": [],
       "supportSource": "llm.md#navigation-bar",
-      "supportReviewedOn": "2026-09-07",
-      "googleLinks": [],
+      "supportReviewedOn": "2026-11-29",
+      "googleLinks": [
+        {
+          "label": "Specification (full specs unreviewed)",
+          "href": "https://m3.material.io/components/navigation-bar/specs"
+        },
+        {
+          "label": "Guidelines",
+          "href": "https://m3.material.io/components/navigation-bar/guidelines"
+        }
+      ],
       "sources": [
         {
           "path": "src/sass/components/_navigation-bar.scss",
-          "sha256": "cfc192f6284aeeffd5ba0cbaba968d68108bf60343c7278752ae7424e777db5d"
+          "sha256": "f9bb9fb55999c6b2716cff2241309add33a5abd600234cbeacfb8f38fbda19e1"
         }
       ],
       "gaps": [],
@@ -151,42 +167,53 @@
       "slug": "navigation-rail",
       "title": "Navigation rail",
       "kind": "component",
-      "support": "unassessed",
+      "support": "implemented",
       "lastReviewedSupport": "implemented",
-      "sourceReview": "needs-review",
-      "reviewedOn": "2026-09-12",
-      "scope": "Collapsed, expanded, and modal rails.",
-      "adaptation": "The compact expanded rail uses a scrim and dismissal behavior.",
+      "sourceReview": "source-reviewed",
+      "reviewedOn": "2026-11-29",
+      "scope": "Collapsed rails, and standard and modal expanded rails, with Material's nav-rail sizes and colors.",
+      "adaptation": "An expanded rail on a compact window is modal, with a scrim and Escape or scrim-tap dismissal. An expanded rail's indicator fills the row, as Material allows. The Up and Down arrow keys move between destinations while each stays a Tab stop. The application swaps the menu glyph and marks the current destination.",
       "upstream": {
         "source": "https://m3.material.io/components/navigation-rail/overview",
-        "reviewedOn": "2026-09-13",
+        "reviewedOn": "2026-11-29",
         "scope": "overview-specs-guidelines-accessibility-prose-reviewed",
-        "note": "Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.",
+        "note": "Rendered prose and the nav-rail token values reviewed; image-only measurements, motion, spoken output and full parity unverified.",
         "sections": [
-          "Overview/M3 Expressive update: replacement guidance"
+          "Overview/M3 Expressive update: replacement guidance",
+          "Specs/Collapsed and expanded rails: variants, configurations, tokens, color, states, measurements",
+          "Guidelines/Usage, anatomy, placement, adaptive design, behavior",
+          "Accessibility/Use cases, interaction, text scaling, initial focus, visual indicators, keyboard, labeling"
         ],
         "sources": [
-          "https://m3.material.io/components/navigation-rail/overview"
-        ]
+          "https://m3.material.io/components/navigation-rail/overview",
+          "https://m3.material.io/components/navigation-rail/specs",
+          "https://m3.material.io/components/navigation-rail/guidelines",
+          "https://m3.material.io/components/navigation-rail/accessibility"
+        ],
+        "requirements": "Use the rail for 3–7 top-level destinations, plus an optional menu button and FAB, on medium, expanded, large and extra-large windows; compact windows always use a navigation bar, and medium windows with few destinations may. Keep it vertical on the leading edge, in the same place on every screen, as the only visible navigation, and never hide the collapsed rail. The expanded rail is standard beside the body on large windows or modal over it for dense layouts and many destinations, opens only from a menu icon, and may hide entirely in immersive views. Each destination has an icon and a one-word label, never truncated or shrunk; exactly one is current. Assistive technology must move between destinations, select one, and get feedback for each input type: Tab or arrows move, Space or Enter selects, and labels stay whole at up to 200% text size."
       },
       "relationship": "component",
       "limitations": [],
       "supportSource": "llm.md#navigation-rail",
-      "supportReviewedOn": "2026-09-07",
+      "supportReviewedOn": "2026-11-29",
       "googleLinks": [
         {
           "label": "Specification (full specs unreviewed)",
           "href": "https://m3.material.io/components/navigation-rail/specs"
+        },
+        {
+          "label": "Guidelines",
+          "href": "https://m3.material.io/components/navigation-rail/guidelines"
         }
       ],
       "sources": [
         {
           "path": "src/sass/components/_navigation-rail.scss",
-          "sha256": "1928870f453b486f8ee86a0f1e386b7fba24dc4a1acd06292ac210d701f809bd"
+          "sha256": "6569ec9e5c37459250d6a06dbd16dd4be9fb1d0c11d11fbad9363b01996ef8d5"
         },
         {
           "path": "src/ts/components/navigationRail.ts",
-          "sha256": "3e6c8f71742235994c3533a56033903765eecbfa1d3ae4d10e7e6dd565800940"
+          "sha256": "5d00896bd363148829fa947c8389cb3317aa117b6eb1bcacdf07355805378f55"
         }
       ],
       "gaps": [],

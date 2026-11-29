@@ -26,7 +26,14 @@
 // collapsed rail or keyboard focus is in it: the expanded layout, drawn over
 // the page while the rail keeps its collapsed footprint.
 //
+// Material's collapsed and expanded rails (md.comp.nav-rail.*), not the
+// baseline rail (md.comp.navigation-rail.*), which is no longer recommended.
+// The container is surface, Material's default; set
+// --md-comp-nav-rail-container-color to surface-container for the optional
+// fill. A modal rail is always surface-container.
+//
 // Tokens:
+//   --md-comp-nav-rail-container-color     surface
 //   --md-comp-nav-rail-collapsed-width     96px
 //   --md-comp-nav-rail-compact-width       72px
 //   --md-comp-nav-rail-expanded-width      280px (clamped 220–360)
@@ -34,6 +41,9 @@
 //   --md-comp-nav-rail-indicator-width     56px
 //   --md-comp-nav-rail-indicator-height    32px / 56px expanded
 //   --md-comp-nav-rail-fab-size            56px
+//   --md-comp-nav-rail-active-color        on-secondary-container
+//   --md-comp-nav-rail-active-label-color  secondary (collapsed label)
+//   --md-comp-nav-rail-state-layer-color   on-secondary-container
 //   --md-comp-nav-rail-panel-width         256px
 //
 // Nest descendants inside this block.
@@ -64,7 +74,10 @@
   inset-block: 0;
   inset-inline: 0 auto;
   z-index: var(--expressive-z-modal-rail);
-  @include z-depth("1");
+  // md.comp.nav-rail.expanded.modal.container: level 2, corner.large.
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+  @include z-depth("2");
 
   // A blurred rail would become the containing block of the fixed scrim
   // below and clip it to the rail, so a modal rail stays solid.
@@ -105,6 +118,9 @@
   --md-comp-nav-rail-fab-size: 56px;
   --md-comp-nav-rail-active-indicator-color: var(--md-sys-color-secondary-container);
   --md-comp-nav-rail-active-color: var(--md-sys-color-on-secondary-container);
+  --md-comp-nav-rail-active-label-color: var(--md-sys-color-secondary);
+  --md-comp-nav-rail-container-color: var(--md-sys-color-surface);
+  --md-comp-nav-rail-state-layer-color: var(--md-sys-color-on-secondary-container);
   --md-comp-nav-rail-duration: var(--md-sys-motion-duration-medium1);
   // Expanding and collapsing resize the rail, so they run on the default
   // spatial spring and follow the motion="expressive" switch. The rail grows
@@ -129,14 +145,14 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--md-comp-nav-rail-container-color);
   color: var(--md-sys-color-on-surface);
   transition: width var(--md-comp-nav-rail-motion-duration) var(--md-comp-nav-rail-motion),
     min-width var(--md-comp-nav-rail-motion-duration) var(--md-comp-nav-rail-motion),
     padding var(--md-comp-nav-rail-motion-duration) var(--md-comp-nav-rail-motion),
     margin-inline-end var(--md-comp-nav-rail-motion-duration) var(--md-comp-nav-rail-motion),
     z-index var(--md-comp-nav-rail-motion-duration) var(--_nav-rail-z-timing, step-end);
-  @include glass(var(--md-sys-color-surface-container));
+  @include glass(var(--md-comp-nav-rail-container-color));
 
   // Menu toggle.
   > button:not(.button, .icon-button, [popovertarget]):first-child {
@@ -220,7 +236,17 @@
 
     // Sibling badge (icon + label + .badge). Child-of-icon is handled
     // in _badges.scss.
-    @include nav-destination("nav-rail", 6px, background-color var(--md-comp-nav-rail-duration) ease);
+    // md.comp.nav-rail.item.*.state-layer: hover, focus and press, on the
+    // current destination too.
+    @include nav-destination("nav-rail", 6px, background-color var(--md-comp-nav-rail-duration) ease,
+      var(--md-comp-nav-rail-state-layer-color), ("hover", "focus", "pressed"), true);
+
+    // md.comp.nav-rail.item.active.label-text.color: the collapsed label is
+    // secondary; an expanded row keeps on-secondary-container.
+    &.active,
+    &[aria-current] {
+      color: var(--md-comp-nav-rail-active-label-color);
+    }
   }
 
   > :is(h1, h2, h3, h4, h5, h6) {
@@ -284,8 +310,12 @@
     @include z-depth("1");
   }
 
+  // md.comp.nav-rail.expanded.between-item-space is 0. Not on a peek, whose
+  // rows keep the collapsed spacing so nothing moves under the pointer.
   &.expanded {
     --md-comp-nav-rail-indicator-height: 56px;
+
+    gap: 0;
   }
 
   &:is(.expanded, .peek) {
@@ -327,17 +357,21 @@
     > button:not(.button, .icon-button):is(:not(:first-child), [popovertarget]) {
       flex-direction: row;
       justify-content: flex-start;
-      gap: 12px;
+      // md.comp.nav-rail.item.horizontal: 8dp icon-label space, label-large.
+      gap: 8px;
       min-height: var(--_nav-rail-row, var(--md-comp-nav-rail-indicator-height));
       padding: 0 16px;
       border-radius: var(--md-comp-nav-rail-indicator-shape);
       text-align: start;
+      @include typescale("label-large");
 
-      @include nav-destination-row("nav-rail");
+      @include nav-destination-row("nav-rail", var(--md-comp-nav-rail-state-layer-color), ("hover", "focus", "pressed"), true);
 
+      // Material puts the badge beside the label in an expanded rail, so a
+      // sibling badge joins the row after the label.
       > .badge {
-        top: calc((var(--_nav-rail-row, var(--md-comp-nav-rail-indicator-height)) - 24px) / 2);
-        inset-inline-start: calc(16px + 24px);
+        position: static;
+        transform: none;
       }
     }
 
@@ -376,7 +410,7 @@
 // A destination whose panel is open keeps its hover state layer.
 .navigation-rail:not(.expanded, .peek) > button:has(+ .navigation-rail-panel:popover-open):not(.active, [aria-current]) > #{$icon},
 .navigation-rail:is(.expanded, .peek) > button:has(+ .navigation-rail-panel:popover-open):not(.active, [aria-current]) {
-  background-color: state-layer(var(--md-sys-color-on-surface), "hover");
+  background-color: state-layer(var(--md-comp-nav-rail-state-layer-color), "hover");
 }
 
 // Docks against the trigger's inline end; the offset clears the rail's

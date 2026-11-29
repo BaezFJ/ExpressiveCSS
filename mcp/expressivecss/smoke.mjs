@@ -1791,7 +1791,11 @@ try {
   assert.equal(navigationDecision.structuredContent.suggestions.length, 1);
   assert.equal(navigationDecision.structuredContent.suggestions[0].slug, 'navigation-bar');
   assert.ok(Array.isArray(navigationDecision.structuredContent.suggestions[0].adaptive));
-  assert.equal(navigationDecision.structuredContent.suggestions[0].adaptive.length, 1);
+  // Medium windows use horizontal items; expanded windows replace the bar with a rail.
+  assert.deepEqual(
+    navigationDecision.structuredContent.suggestions[0].adaptive.map((item) => [item.window, item.kind, item.component ?? null]),
+    [['medium', 'variant', null], ['expanded', 'replace-with', 'navigation-rail']],
+  );
   assert.equal(navigationDecision.structuredContent.truncated, true);
   assert.ok(navigationDecision.structuredContent.omittedCount > 0);
 

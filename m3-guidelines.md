@@ -95,7 +95,8 @@ Top-level destinations (Home, Library, Settings) are **peer destinations**. They
 
 | Destinations | Compact | Medium | Expanded+ |
 | --- | --- | --- | --- |
-| 2–5 peers | Navigation bar (stacked) | Navigation bar (horizontal) **or** collapsed rail | Collapsed or expanded rail |
+| 2 peers | Tabs, not a navigation bar | Tabs | Tabs |
+| 3–5 peers | Navigation bar (stacked) | Navigation bar (horizontal) **or** collapsed rail | Collapsed or expanded rail |
 | 6–7 peers | Modal expanded rail (opened from the app-bar menu button) | Collapsed rail, expand for labels | Expanded rail |
 | Nested / many | Split into peer categories and page lists | Collapsed rail plus page list | Expanded rail plus page list |
 
@@ -136,9 +137,9 @@ Material uses **containment** (fill, outline, shadow, or none) to group related 
 | Emphasis | Typical containment | Use for |
 | --- | --- | --- |
 | Highest | FAB / extended FAB (elevated, unique shape) | The single most common action on the page |
-| High | Filled button (`primary`) | The primary action in a region |
+| High | Filled button (`primary`), filled split button, standard button group | The primary action in a region |
 | Medium | Tonal, outlined, elevated button; filled card | Secondary actions, grouping |
-| Low | Text button, standard icon button, text list | Actions inside a card, dialog, or sheet |
+| Low | Text button, standard icon button, connected button group, text list | Actions inside a card, dialog, or sheet; optional actions |
 
 Elevation is a last resort. Prefer tonal fill or an outline before a shadow. Dialogs, menus, snackbars, and FABs do use elevation because they sit above the page. Cards default to elevation 1; filled and outlined cards use 0.
 
@@ -214,11 +215,35 @@ Material Symbols, outlined by default. The compiled sheet ships the variable fon
 
 ## 3.2 “How does the user take an action?”
 
+Choose a button by the emphasis the action deserves first, then by its job. Each screen has a single high-emphasis button for its primary action, and the arrangement makes every other button read as less important. Other buttons take lower-emphasis styles, so the color styles themselves show the order of importance.
+
+| Emphasis | Component | Use for | Example actions |
+| --- | --- | --- | --- |
+| High | **FAB**, **extended FAB**, **FAB menu** | The page's primary action. The largest, most prominent buttons; the extended FAB is best on large windows, and the FAB menu offers several options | Create, Compose, New thread, New file |
+| High | **Filled button** | Final or unblocking actions in a flow. The most prominent button after the FAB | Save, Confirm, Done |
+| High | **Split button** (filled) | Key actions with several options in its menu | Send, Add, Create |
+| High | **Standard button group** | Several key actions shown together | Back, Pause, Next |
+| Medium | **Tonal button** | Final or unblocking actions that should not outrank the filled button, or supporting actions | Save, Confirm, Done |
+| Medium | **Elevated button** | Only when a button needs visual separation from a patterned background | Reply, View all, Add to cart |
+| Medium | **Outlined button** | Actions that need attention but are not the primary one, and the way to change one's mind or leave a flow | See all, Add to cart, Take out of trash |
+| Low | **Connected button group** | Related options that change the content shown on the page | Walk, Bike, Drive |
+| Low | **Text button** | Actions not essential to the user journey | Learn more, View all, Change account |
+| Low | **Icon button** | Optional supplementary actions; the most compact and subtle button | Bookmark, Star, Add to favorites, Print |
+
+Combine styles on one screen to focus attention on the primary action while still offering alternatives:
+
+- A single important action is a filled button on its own.
+- For two actions, give the more important one the higher-emphasis style: a filled button next to a text button, an outlined button (medium) next to a filled button (high), or a text button (low) next to an outlined button (medium).
+- Never put two filled buttons side by side. Demote all but one to tonal, outlined, or text.
+- Place buttons side by side. Stack one below another only when the row has no room for both.
+
+Then match the job:
+
 | Situation | Use |
 | --- | --- |
 | The single most common action on the page (Create, Compose) | **FAB** or **extended FAB** (extended on large windows) |
 | Primary action in a form, dialog, or card | **Filled button** |
-| Secondary action next to a filled button | **Tonal** or **outlined** button |
+| Secondary action next to a filled button | **Tonal**, **outlined**, or **text** button |
 | Action inside a dialog, card, or snackbar | **Text button** |
 | Minor action, no room for a label | **Icon button** (`.icon-button`) + tooltip |
 | One usual action plus a few related ones | **Split button** (`.split-button`), not a button beside a separate icon button |
@@ -323,79 +348,87 @@ DOM order is layout: the headline grows; everything after it sits on the end.
 
 ## 4.3 Navigation bar
 
-**M3:** Navigation bar. **ExpressiveCSS:** `nav.navigation-bar`. CSS-only.
+**M3:** Navigation bar (the flexible navigation bar; the baseline bar is no longer recommended). **ExpressiveCSS:** `nav.navigation-bar`. CSS-only.
 
-**Use when** the product has **3–5** peer destinations of equal importance, on **compact or medium** windows.
+**Use when** the product has **3–5** top-level destinations of equal importance, on **compact or medium** windows (mobile or tablet).
 
-**Don't use when** there are more than five destinations, when destinations change per screen, or on expanded+ windows (use a rail). Don't use it to open a single email or a settings subpage.
+**Don't use when** there are fewer than three destinations (use tabs) or more than five (use a modal expanded rail behind a menu button, or tabs for related content within a page), when destinations change per screen, or on expanded+ windows and desktop layouts (use a rail). Don't use it for a single task, such as opening one email or a settings subpage.
 
 **Variants**
 
 | Variant | Window | Layout |
 | --- | --- | --- |
-| Stacked (default) | Compact | Icon above label, selected pill behind the icon |
-| Horizontal | Medium | Icon and label on one row |
+| Stacked (default) | Compact | Icon above label, selected pill behind the icon; items share the width equally |
+| Horizontal | Medium | Icon and label in one pill; fixed-width items centered, extra space at the ends |
 
 **Anatomy**
 
-0. Container — full width, bottom of the window, required
-1. Icon — required
-2. Label — required (do not ship icon-only destinations unless every destination is icon-only *and* the icons are universal)
-3. Active indicator — required, driven by `aria-current="page"`
+0. Container — 64 dp, full width, bottom of the window, `surface-container` fill, required
+1. Icon — required; outlined, filled when selected (or heavier when no filled form exists)
+2. Label — required, 1–2 words; never removed, shrunk or truncated
+3. Active indicator — required, on exactly one destination, driven by `aria-current="page"`
 4. Badge (small or large) — optional, nested in the icon
 
-**Placement.** Bottom of the window, above nothing except a snackbar (snackbars sit in front and may shift up). A FAB sits **above** the bar, trailing, and must not cover it. Do not combine it with a docked toolbar, which holds commands where this bar holds destinations.
+**Placement.** Bottom of the window, above nothing except a snackbar (snackbars sit in front and may shift up). A FAB sits **above** the bar, trailing, and must not cover it. Dialogs, sheets and the on-screen keyboard may cover the bar during a flow, never permanently. Do not combine it with a docked toolbar, which holds commands where this bar holds destinations.
 
-**Adaptive.** Compact: stacked. Medium: horizontal. Expanded+: **replace** the bar with a rail; do not show both.
+**Adaptive.** Compact: stacked. Medium: horizontal, or a rail when vertical space matters more. Expanded+: **replace** the bar with a rail; do not show both.
 
-**Behavior.** Destinations do not scroll and do not reorder. The selected icon fills. Badges hide once the destination is opened if they meant “unread”.
+**Behavior.** Destinations do not scroll and do not reorder. The selected icon fills. Selecting a destination opens its page with a top-level transition that restores or resets the page's state; restore it when people switch sections often. Selecting the current destination again scrolls to the top. Swiping never switches destinations. Material lets the bar hide on scroll except while a screen reader runs; a web page cannot detect one, so keep the bar shown. Badges hide once the destination is opened if they meant "unread".
+
+**Accessibility.** Tab moves between destinations and Enter opens one. The visible label is the accessible name; extend an ambiguous one while keeping its words ("Music library" for Library). Icons keep 3:1 contrast with the container. At up to 200% text size labels may wrap but stay whole, and the bar grows taller.
 
 **Don't**
 
 - Don't use 2 destinations or 6+.
-- Don't mix labelled and icon-only items.
+- Don't remove labels, or wrap, truncate or shrink them at the default text size.
+- Don't show the active indicator on more than one destination.
 - Don't put a FAB on top of the bar.
-- Don't use `nav.navigation-bar` as a site footer.
+- Don't use it on desktop layouts, or as a site footer.
 
 ---
 
 ## 4.4 Navigation rail
 
-**M3:** Navigation rail (collapsed / expanded; expanded replaces the drawer in M3 Expressive). **ExpressiveCSS:** `nav.navigation-rail`. `AutoInit()` toggles `.expanded` from the menu button.
+**M3:** Navigation rail — collapsed and expanded (the baseline rail is no longer recommended; the expanded rail replaces the navigation drawer). **ExpressiveCSS:** `nav.navigation-rail`. `AutoInit()` toggles `.expanded` from the menu button.
 
-**Use when** the window is **medium or larger** and there are **3–7** destinations. Put the rail in the **same place on every screen**.
+**Use when** the window is **medium, expanded, large or extra-large** and there are **3–7** top-level destinations. Put the rail in the **same place on every screen**, and make it the only visible navigation element.
 
-**Don't use when** the window is compact (use a navigation bar; an expanded rail may be *modal* as overflow). Don't use it horizontally.
+**Don't use when** the window is compact (always use a navigation bar; an expanded rail may open there as a *modal* overlay from a menu button). In medium windows with few destinations, consider a navigation bar. Don't use it horizontally.
 
 **Variants**
 
 | Variant | Width | FAB | When |
 | --- | --- | --- | --- |
-| Collapsed (default) | 96 dp | Icon-only | Medium+ persistent nav |
-| Expanded (`.expanded`) | 220–360 dp | Extended FAB | Labels needed, or as the drawer replacement |
-| Modal (`.modal`, or expanded on compact) | Overlay + scrim | — | Overflow menu on small windows |
+| Collapsed (default) | 96 dp | Icon-only | Medium+ persistent nav; never hidden |
+| Expanded (`.expanded`, standard) | 220–360 dp | Extended FAB | Beside the body on large windows with room to spare; can reveal secondary destinations |
+| Modal (`.modal`, or expanded on compact) | 220–360 dp, over a scrim | Extended FAB | Dense layouts with little room, many destinations, compact windows, immersive views |
 
 **Anatomy**
 
-0. Container — leading edge, required
-1. Menu button — toggles expanded; required if expansion exists
-2. Optional FAB / extended FAB
-3. 3–7 destinations (icon + label)
-4. Active indicator + optional badges
-5. Optional alignment spacer / trailing cluster
+0. Container — leading edge, full height, required; `surface` by default, with an optional `surface-container` fill (`--md-comp-nav-rail-container-color`); keep 3:1 contrast for every item either way
+1. Menu button — optional; required when the rail expands; top-aligned; its glyph changes when the rail is open
+2. FAB / extended FAB — optional; top-aligned, above the destinations, resting elevation level 0
+3. 3–7 destinations — icon plus a one-word label; target spans the full rail width
+4. Active indicator — exactly one, driven by `aria-current="page"`; 56 × 32 dp collapsed, 56 dp tall row expanded
+5. Badges (small or large) — optional; a `.badge` after the label sits on the icon when collapsed and beside the label when expanded
 
-**Placement.** Start (leading) edge of the window. Offset the rest of the page by `--md-comp-nav-rail-collapsed-width` (or the expanded width). It is the only persistent navigation element.
+**Placement.** Leading edge of the window (left in LTR, right in RTL), outside any pane, never inside body content. Offset the rest of the page by `--md-comp-nav-rail-collapsed-width` (or the expanded width). Destinations stay fixed while content scrolls vertically. Tabs may sit in the body alongside the rail.
 
-**Adaptive.** Compact: do not persist a collapsed rail; use a bar, and optionally a modal expanded rail from the app-bar menu. Medium+: collapsed by default. Expanded+ / large: expanded is appropriate, especially with an extended FAB.
+**Adaptive.** Compact: no persistent rail; use a bar, and optionally a modal expanded rail from the app-bar menu button. Medium: collapsed rail, especially when persistent vertical navigation matters more than vertical space, or a bar with few destinations. Expanded to extra-large: a rail, never a bar; choose standard or modal by horizontal space and destination count.
 
-**Behavior.** Menu button expands/collapses. On compact, expanded is modal: scrim, Escape, scrim tap. `modal` keeps that overlay at every breakpoint.
+**Behavior.** The menu button expands and collapses; the expanded rail opens only from it. A standard expansion reflows the page; a modal one adds a scrim, Escape and a scrim tap close it. `modal` keeps that overlay at every breakpoint. Selecting a destination uses a top-level transition; the icon fills and the indicator appears.
+
+**Accessibility.** Assistive technology must move between destinations, select one, and get feedback for each input type. Focus starts on the first control (menu, FAB or first destination); Tab or the Up and Down arrow keys move between destinations, and Enter opens one (a `<button>` destination also takes Space). The visible label is the accessible name; extend an ambiguous one ("Recent images" for Recent). Icons keep 3:1 contrast with the container; at up to 200% text size rows grow and labels may wrap but stay whole.
 
 **Don't**
 
 - Don't show a rail and a navigation bar together.
 - Don't hide the collapsed rail.
 - Don't put more than seven destinations; split the hierarchy into peer categories and page lists, using a full-screen dialog or expanded modal rail on compact layouts.
-- Don't build a horizontal “rail”.
+- Don't truncate labels or shrink their text to fit.
+- Don't show the active indicator on more than one destination.
+- Don't put the FAB below the destinations, or use a logo as the menu button.
+- Don't build a horizontal "rail".
 
 ---
 
@@ -533,15 +566,15 @@ Covered in [§1.3](#13-canonical-pane-layouts). Semantic aliases: `.list-pane`, 
 
 | Style | Class | Roles | Use |
 | --- | --- | --- | --- |
-| Filled | `filled`, or nothing | `primary` / `on-primary` | The one primary action in the region |
-| Elevated | `elevated` | `surface` / `primary`, elevation 1 | When the filled button would clash with a busy background |
-| Tonal | `tonal` | `secondary-container` / `on-secondary-container` | Secondary, still visible |
-| Outlined | `outlined` | transparent + `outline` | Secondary, low fill |
-| Text | `text` | no container | Dialogs, cards, snackbars, inline |
+| Filled | `filled`, or nothing | `primary` / `on-primary` | High: the one primary action in the region |
+| Tonal | `tonal` | `secondary-container` / `on-secondary-container` | Medium: final or supporting actions that should not outrank the filled one |
+| Elevated | `elevated` | `surface` / `primary`, elevation 1 | Medium: only when the button needs separation from a patterned background |
+| Outlined | `outlined` | transparent + `outline` | Medium: needs attention but is not primary; leaving or undoing a flow |
+| Text | `text` | no container | Low: optional actions; dialogs, cards, snackbars, inline |
 
 **Anatomy.** Label (required) + container + optional icon. Put the icon in `<span class="material-symbols" aria-hidden="true">` and wrap the label in its own `<span>` — there is no `icon-left` class; the order of the two spans is the placement. `disabled` on the element.
 
-**Placement.** In the action region of the parent (dialog end-aligned row, card `<nav>`, form end). Don't scatter filled buttons down a scrolling page.
+**Placement.** In the action region of the parent (dialog end-aligned row, card `<nav>`, form end). Don't scatter filled buttons down a scrolling page. A single important action is a filled button on its own. Pair buttons a step apart in emphasis: filled with outlined or text, outlined with text. Set them side by side; stack them only when the row has no room.
 
 **Adaptive.** Five sizes — `xsmall` (32 dp), `small` (40 dp, the default), `medium` (56 dp), `large` (96 dp), `xlarge` (136 dp) — and each composes with any style, so `class="tonal medium"` needs no rule of its own. The label's type role grows with the size: `label-large` up to small, then `title-medium`, `headline-small`, `headline-large`. On large windows, a larger filled button may pair with an extended FAB elsewhere — still only one high-emphasis action per region.
 
@@ -1089,7 +1122,7 @@ Three **selection controls**. They are not interchangeable.
 
 **M3:** Button group (standard, connected), five sizes each. **ExpressiveCSS:** `div.button-group` holding direct common-button or icon-button children. `ButtonGroup` initializes through `AutoInit()` to redistribute standard press widths; toggle-state management remains opt-in through `data-selection`.
 
-**Use when** two or more related actions or toggle buttons belong together as one visual unit — a formatting row, a set of view actions, a player's transport.
+**Use when** two or more related actions or toggle buttons belong together as one visual unit — a formatting row, a set of view actions, a player's transport. Use the connected variant when related toggle buttons select options, switch views, or sort the page; it replaces the segmented button.
 
 | Variant | Markup | Job |
 | --- | --- | --- |
@@ -1102,6 +1135,8 @@ Three **selection controls**. They are not interchangeable.
 
 - Don't use a selection group as a form field. When two to five options should submit a value, use native radio or checkbox inputs. Use Button Group selection for toggle-button commands whose state is exposed through `aria-pressed`.
 - Don't use the connected treatment for one-shot actions. Current M3 guidance reserves connected groups for single- or multiple-selection toggle buttons.
+- Don't mix sizes in one group except for a hero moment. Every item shares the group's size and shape by default; emphasize an item through its style, color, or width.
+- Don't give one item a different shape unless it is selected or the contrast carries meaning.
 - Don't put a composite role on the group. Its buttons are independent commands reached with Tab, so `toolbar` and its siblings are rejected. `role="group"` with an `aria-label` is the role that fits when the group needs a name.
 - Don't wrap the items in anything. The gap and the connected corners are written against direct children, so a nested `<div>` loses both.
 - Don't leave an icon-only item unnamed. The icon is `aria-hidden`, so the button needs its own `aria-label`.

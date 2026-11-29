@@ -390,8 +390,12 @@ $_state-layers: ("hover", "focus", "pressed", "dragged");
 // behind the icon, its hover layer, the active state, and a sibling badge on
 // the upper trailing corner of the 24dp glyph. $prefix names the component
 // tokens (nav-bar, nav-rail); $inset is the destination's top padding. Rules
-// passed as content land between the active state and the badge.
-@mixin nav-destination($prefix, $inset, $transition) {
+// passed as content land between the active state and the badge. $layer is
+// the state layer color and $states the layers drawn; with $on-active the
+// current destination layers them over its indicator as well.
+$_nav-states: (hover: ":hover", focus: ":focus-visible", pressed: ":active");
+
+@mixin nav-destination($prefix, $inset, $transition, $layer: var(--md-sys-color-on-surface), $states: ("hover"), $on-active: false) {
   > #{$icon} {
     display: flex;
     flex-shrink: 0;
@@ -406,8 +410,10 @@ $_state-layers: ("hover", "focus", "pressed", "dragged");
     transition: $transition;
   }
 
-  &:hover:not(.active, [aria-current]) > #{$icon} {
-    background-color: state-layer(var(--md-sys-color-on-surface), "hover");
+  @each $state in $states {
+    &#{map.get($_nav-states, $state)}:not(.active, [aria-current]) > #{$icon} {
+      background-color: state-layer($layer, $state);
+    }
   }
 
   &.active,
@@ -419,6 +425,14 @@ $_state-layers: ("hover", "focus", "pressed", "dragged");
       color: var(--md-comp-#{$prefix}-active-color);
       --md-icon-fill: 1;
       @include forced-colors-selected;
+    }
+  }
+
+  @if $on-active {
+    @each $state in $states {
+      &#{map.get($_nav-states, $state)}:is(.active, [aria-current]) > #{$icon} {
+        background-color: state-layer($layer, $state, var(--md-comp-#{$prefix}-active-indicator-color));
+      }
     }
   }
 
@@ -439,18 +453,21 @@ $_state-layers: ("hover", "focus", "pressed", "dragged");
 
 // The same destination laid out as a row (bar .horizontal, rail .expanded):
 // the indicator moves from the icon to the whole destination.
-@mixin nav-destination-row($prefix) {
+// Takes nav-destination's $layer, $states and $on-active.
+@mixin nav-destination-row($prefix, $layer: var(--md-sys-color-on-surface), $states: ("hover"), $on-active: false) {
   > #{$icon} {
     width: var(--md-comp-#{$prefix}-icon-size);
     height: var(--md-comp-#{$prefix}-icon-size);
     border-radius: 0;
   }
 
-  &:hover:not(.active, [aria-current]) {
-    background-color: state-layer(var(--md-sys-color-on-surface), "hover");
+  @each $state in $states {
+    &#{map.get($_nav-states, $state)}:not(.active, [aria-current]) {
+      background-color: state-layer($layer, $state);
 
-    > #{$icon} {
-      background-color: transparent;
+      > #{$icon} {
+        background-color: transparent;
+      }
     }
   }
 
@@ -464,6 +481,14 @@ $_state-layers: ("hover", "focus", "pressed", "dragged");
       background-color: transparent;
       color: inherit;
       outline: none;
+    }
+  }
+
+  @if $on-active {
+    @each $state in $states {
+      &#{map.get($_nav-states, $state)}:is(.active, [aria-current]) {
+        background-color: state-layer($layer, $state, var(--md-comp-#{$prefix}-active-indicator-color));
+      }
     }
   }
 }

@@ -9,7 +9,7 @@ Component ID: `dialogs`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `ce738c744909d3bd58931ba23f2ee24a6b565c29b1d23d0cd5ff0d6a3a19733b`
+Contract SHA-256: `9e46404173a8e3014318bf77dfdb559dafaa356d8206a50434232513e90bb4bb`
 
 #### Selection and adaptation
 

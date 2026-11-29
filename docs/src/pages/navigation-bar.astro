@@ -127,13 +127,15 @@ const S = defineSections([
   <Section {...S.tokens}>
         <p>Set these on the bar (or on <code>:root</code>):</p>
         <TokenTable>
-            <tr><td><code>--md-comp-nav-bar-container-color</code></td><td>on-surface 8% on surface</td></tr>
+            <tr><td><code>--md-comp-nav-bar-container-color</code></td><td><code>--md-sys-color-surface-container</code></td></tr>
             <tr><td><code>--md-comp-nav-bar-container-height</code></td><td>64px</td></tr>
             <tr><td><code>--md-comp-nav-bar-icon-size</code></td><td>24px</td></tr>
             <tr><td><code>--md-comp-nav-bar-indicator-width</code></td><td>56px</td></tr>
             <tr><td><code>--md-comp-nav-bar-indicator-height</code></td><td>32px</td></tr>
             <tr><td><code>--md-comp-nav-bar-indicator-shape</code></td><td>16px (100px horizontal)</td></tr>
             <tr><td><code>--md-comp-nav-bar-active-indicator-color</code></td><td><code>--md-sys-color-secondary-container</code></td></tr>
+            <tr><td><code>--md-comp-nav-bar-active-color</code></td><td><code>--md-sys-color-on-secondary-container</code> (selected icon)</td></tr>
+            <tr><td><code>--md-comp-nav-bar-active-label-color</code></td><td><code>--md-sys-color-secondary</code> (selected label)</td></tr>
         </TokenTable>
   </Section>
 </DocsLayout>
