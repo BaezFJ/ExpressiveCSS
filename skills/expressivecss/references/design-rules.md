@@ -2,7 +2,7 @@
 
 # ExpressiveCSS design rules
 
-Copied from `m3-guidelines.md` (SHA-256 `49fdf1d4a4efd03f23ef040de89d86310dc7c63dd01ecd04cf981454c9c17020`), the design contract for generating Material 3 interfaces with ExpressiveCSS. Read it before choosing components for a new surface; the [component decision index](./component-decisions.md) and each component guide give the shipped contract. Where this file and the live Material specification disagree, the specification wins on design intent and the installed version wins on what exists.
+Copied from `m3-guidelines.md` (SHA-256 `25865f0f4d96ec8e3b55ee613ad997893ac5dfb4697b6afd7733374a4f8b2b7c`), the design contract for generating Material 3 interfaces with ExpressiveCSS. Read it before choosing components for a new surface; the [component decision index](./component-decisions.md) and each component guide give the shipped contract. Where this file and the live Material specification disagree, the specification wins on design intent and the installed version wins on what exists.
 
 Contents: Hard rules · 1.2 What changes with window size · 1.4 Navigation by window size · 3. Component chooser · 12. Screen recipes · 13. Quick anatomy cheat sheet · 14. Name map (retired names → ExpressiveCSS).
 
@@ -70,11 +70,35 @@ The **app bar** is not navigation between app views. It names the current page a
 
 ### 3.2 “How does the user take an action?”
 
+Choose a button by the emphasis the action deserves first, then by its job. Each screen has a single high-emphasis button for its primary action, and the arrangement makes every other button read as less important. Other buttons take lower-emphasis styles, so the color styles themselves show the order of importance.
+
+| Emphasis | Component | Use for | Example actions |
+| --- | --- | --- | --- |
+| High | **FAB**, **extended FAB**, **FAB menu** | The page's primary action. The largest, most prominent buttons; the extended FAB is best on large windows, and the FAB menu offers several options | Create, Compose, New thread, New file |
+| High | **Filled button** | Final or unblocking actions in a flow. The most prominent button after the FAB | Save, Confirm, Done |
+| High | **Split button** (filled) | Key actions with several options in its menu | Send, Add, Create |
+| High | **Standard button group** | Several key actions shown together | Back, Pause, Next |
+| Medium | **Tonal button** | Final or unblocking actions that should not outrank the filled button, or supporting actions | Save, Confirm, Done |
+| Medium | **Elevated button** | Only when a button needs visual separation from a patterned background | Reply, View all, Add to cart |
+| Medium | **Outlined button** | Actions that need attention but are not the primary one, and the way to change one's mind or leave a flow | See all, Add to cart, Take out of trash |
+| Low | **Connected button group** | Related options that change the content shown on the page | Walk, Bike, Drive |
+| Low | **Text button** | Actions not essential to the user journey | Learn more, View all, Change account |
+| Low | **Icon button** | Optional supplementary actions; the most compact and subtle button | Bookmark, Star, Add to favorites, Print |
+
+Combine styles on one screen to focus attention on the primary action while still offering alternatives:
+
+- A single important action is a filled button on its own.
+- For two actions, give the more important one the higher-emphasis style: a filled button next to a text button, an outlined button (medium) next to a filled button (high), or a text button (low) next to an outlined button (medium).
+- Never put two filled buttons side by side. Demote all but one to tonal, outlined, or text.
+- Place buttons side by side. Stack one below another only when the row has no room for both.
+
+Then match the job:
+
 | Situation | Use |
 | --- | --- |
 | The single most common action on the page (Create, Compose) | **FAB** or **extended FAB** (extended on large windows) |
 | Primary action in a form, dialog, or card | **Filled button** |
-| Secondary action next to a filled button | **Tonal** or **outlined** button |
+| Secondary action next to a filled button | **Tonal**, **outlined**, or **text** button |
 | Action inside a dialog, card, or snackbar | **Text button** |
 | Minor action, no room for a label | **Icon button** (`.icon-button`) + tooltip |
 | One usual action plus a few related ones | **Split button** (`.split-button`), not a button beside a separate icon button |

@@ -137,9 +137,9 @@ Material uses **containment** (fill, outline, shadow, or none) to group related 
 | Emphasis | Typical containment | Use for |
 | --- | --- | --- |
 | Highest | FAB / extended FAB (elevated, unique shape) | The single most common action on the page |
-| High | Filled button (`primary`) | The primary action in a region |
+| High | Filled button (`primary`), filled split button, standard button group | The primary action in a region |
 | Medium | Tonal, outlined, elevated button; filled card | Secondary actions, grouping |
-| Low | Text button, standard icon button, text list | Actions inside a card, dialog, or sheet |
+| Low | Text button, standard icon button, connected button group, text list | Actions inside a card, dialog, or sheet; optional actions |
 
 Elevation is a last resort. Prefer tonal fill or an outline before a shadow. Dialogs, menus, snackbars, and FABs do use elevation because they sit above the page. Cards default to elevation 1; filled and outlined cards use 0.
 
@@ -215,11 +215,35 @@ Material Symbols, outlined by default. The compiled sheet ships the variable fon
 
 ## 3.2 “How does the user take an action?”
 
+Choose a button by the emphasis the action deserves first, then by its job. Each screen has a single high-emphasis button for its primary action, and the arrangement makes every other button read as less important. Other buttons take lower-emphasis styles, so the color styles themselves show the order of importance.
+
+| Emphasis | Component | Use for | Example actions |
+| --- | --- | --- | --- |
+| High | **FAB**, **extended FAB**, **FAB menu** | The page's primary action. The largest, most prominent buttons; the extended FAB is best on large windows, and the FAB menu offers several options | Create, Compose, New thread, New file |
+| High | **Filled button** | Final or unblocking actions in a flow. The most prominent button after the FAB | Save, Confirm, Done |
+| High | **Split button** (filled) | Key actions with several options in its menu | Send, Add, Create |
+| High | **Standard button group** | Several key actions shown together | Back, Pause, Next |
+| Medium | **Tonal button** | Final or unblocking actions that should not outrank the filled button, or supporting actions | Save, Confirm, Done |
+| Medium | **Elevated button** | Only when a button needs visual separation from a patterned background | Reply, View all, Add to cart |
+| Medium | **Outlined button** | Actions that need attention but are not the primary one, and the way to change one's mind or leave a flow | See all, Add to cart, Take out of trash |
+| Low | **Connected button group** | Related options that change the content shown on the page | Walk, Bike, Drive |
+| Low | **Text button** | Actions not essential to the user journey | Learn more, View all, Change account |
+| Low | **Icon button** | Optional supplementary actions; the most compact and subtle button | Bookmark, Star, Add to favorites, Print |
+
+Combine styles on one screen to focus attention on the primary action while still offering alternatives:
+
+- A single important action is a filled button on its own.
+- For two actions, give the more important one the higher-emphasis style: a filled button next to a text button, an outlined button (medium) next to a filled button (high), or a text button (low) next to an outlined button (medium).
+- Never put two filled buttons side by side. Demote all but one to tonal, outlined, or text.
+- Place buttons side by side. Stack one below another only when the row has no room for both.
+
+Then match the job:
+
 | Situation | Use |
 | --- | --- |
 | The single most common action on the page (Create, Compose) | **FAB** or **extended FAB** (extended on large windows) |
 | Primary action in a form, dialog, or card | **Filled button** |
-| Secondary action next to a filled button | **Tonal** or **outlined** button |
+| Secondary action next to a filled button | **Tonal**, **outlined**, or **text** button |
 | Action inside a dialog, card, or snackbar | **Text button** |
 | Minor action, no room for a label | **Icon button** (`.icon-button`) + tooltip |
 | One usual action plus a few related ones | **Split button** (`.split-button`), not a button beside a separate icon button |
@@ -542,15 +566,15 @@ Covered in [§1.3](#13-canonical-pane-layouts). Semantic aliases: `.list-pane`, 
 
 | Style | Class | Roles | Use |
 | --- | --- | --- | --- |
-| Filled | `filled`, or nothing | `primary` / `on-primary` | The one primary action in the region |
-| Elevated | `elevated` | `surface` / `primary`, elevation 1 | When the filled button would clash with a busy background |
-| Tonal | `tonal` | `secondary-container` / `on-secondary-container` | Secondary, still visible |
-| Outlined | `outlined` | transparent + `outline` | Secondary, low fill |
-| Text | `text` | no container | Dialogs, cards, snackbars, inline |
+| Filled | `filled`, or nothing | `primary` / `on-primary` | High: the one primary action in the region |
+| Tonal | `tonal` | `secondary-container` / `on-secondary-container` | Medium: final or supporting actions that should not outrank the filled one |
+| Elevated | `elevated` | `surface` / `primary`, elevation 1 | Medium: only when the button needs separation from a patterned background |
+| Outlined | `outlined` | transparent + `outline` | Medium: needs attention but is not primary; leaving or undoing a flow |
+| Text | `text` | no container | Low: optional actions; dialogs, cards, snackbars, inline |
 
 **Anatomy.** Label (required) + container + optional icon. Put the icon in `<span class="material-symbols" aria-hidden="true">` and wrap the label in its own `<span>` — there is no `icon-left` class; the order of the two spans is the placement. `disabled` on the element.
 
-**Placement.** In the action region of the parent (dialog end-aligned row, card `<nav>`, form end). Don't scatter filled buttons down a scrolling page.
+**Placement.** In the action region of the parent (dialog end-aligned row, card `<nav>`, form end). Don't scatter filled buttons down a scrolling page. A single important action is a filled button on its own. Pair buttons a step apart in emphasis: filled with outlined or text, outlined with text. Set them side by side; stack them only when the row has no room.
 
 **Adaptive.** Five sizes — `xsmall` (32 dp), `small` (40 dp, the default), `medium` (56 dp), `large` (96 dp), `xlarge` (136 dp) — and each composes with any style, so `class="tonal medium"` needs no rule of its own. The label's type role grows with the size: `label-large` up to small, then `title-medium`, `headline-small`, `headline-large`. On large windows, a larger filled button may pair with an extended FAB elsewhere — still only one high-emphasis action per region.
 

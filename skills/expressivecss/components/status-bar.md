@@ -9,7 +9,7 @@ Component ID: `status-bar`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `b9fe0edc4d6c9fe28adc21dca32de8583c6d4ead515e7086b157aba064f55abf`
+Contract SHA-256: `d5740076a86de3ebb0ef3bf5526e9a8ee3215400dca7878ff81137614655290c`
 
 #### Selection and adaptation
 
