@@ -1234,10 +1234,10 @@
         "Related action or toggle buttons that grow and reshape together, in two variants and five sizes."
       ],
       "useWhen": [
-        "Cluster commands or aria-pressed toggle buttons."
+        "Cluster related commands, or select, switch or sort with connected toggle buttons."
       ],
       "avoidWhen": [
-        "Submitted values need segmented or other native inputs."
+        "Submitted form values need native radio or checkbox inputs."
       ],
       "alternatives": [
         "split-button",

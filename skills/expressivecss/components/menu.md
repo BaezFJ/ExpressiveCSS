@@ -9,7 +9,7 @@ Component ID: `menu`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `d5740076a86de3ebb0ef3bf5526e9a8ee3215400dca7878ff81137614655290c`
+Contract SHA-256: `9e46404173a8e3014318bf77dfdb559dafaa356d8206a50434232513e90bb4bb`
 
 #### Selection and adaptation
 
