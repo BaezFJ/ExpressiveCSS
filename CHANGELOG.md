@@ -13,6 +13,13 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The agent skill chooses buttons by emphasis, following Material's button
+  hierarchy guidance. The component chooser ranks each button type as high
+  (FAB, filled, split button, standard button group), medium (tonal, elevated,
+  outlined) or low (connected button group, text, icon button). Each screen has
+  one high-emphasis button; a lone important action is a filled button on its
+  own, paired buttons sit a step apart in emphasis, and buttons go side by side
+  rather than stacked when there is room.
 - The agent skill's navigation bar guidance follows Material's navigation bar
   pages, reviewed 2026-11-29. The bar holds 3–5 top-level destinations on
   compact and medium windows, each an icon and a 1–2 word label that is never
