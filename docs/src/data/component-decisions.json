@@ -133,16 +133,23 @@
         "Switch between UI views on compact and medium screens."
       ],
       "useWhen": [
-        "Persistent peer destinations on compact screens."
+        "3–5 top-level destinations of equal importance on compact or medium windows."
       ],
       "avoidWhen": [
-        "Commands need buttons; local panels need tabs."
+        "Fewer than 3 destinations or local panels need tabs; 6+ need a modal expanded rail; commands need buttons."
       ],
       "alternatives": [
         "navigation-rail",
+        "tabs",
         "toolbars"
       ],
       "adaptive": [
+        {
+          "window": "medium",
+          "basis": "window",
+          "kind": "variant",
+          "reason": "Use horizontal items, or a navigation rail when vertical space matters more."
+        },
         {
           "window": "expanded",
           "basis": "window",
@@ -158,39 +165,48 @@
         "href": "https://m3.material.io/components/navigation-bar/overview",
         "implementation": {
           "source": "llm.md#navigation-bar",
-          "reviewedOn": "2026-09-07",
-          "documentedSupport": "Stacked and horizontal destination layouts.",
-          "webAdaptation": "Links navigate; the application marks the current destination.",
+          "reviewedOn": "2026-11-29",
+          "documentedSupport": "The 64dp flexible bar with stacked and horizontal destination layouts.",
+          "webAdaptation": "Links navigate; the application marks the current destination. The bar stays shown on scroll: Material hides it only while no screen reader runs, and a page cannot detect one.",
           "limitations": []
         },
         "relationship": "component",
         "upstreamReview": {
           "source": "https://m3.material.io/components/navigation-bar/overview",
-          "reviewedOn": "2026-09-13",
+          "reviewedOn": "2026-11-29",
           "scope": "overview-specs-guidelines-accessibility-prose-reviewed",
-          "note": "Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.",
+          "note": "Rendered prose and the flexible nav-bar token values reviewed; image-only measurements, motion, spoken output and full parity unverified.",
           "sections": [
-            "Overview/M3 Expressive update: replacement guidance"
+            "Overview/M3 Expressive update: replacement guidance",
+            "Specs/Flexible navigation bar: configurations, tokens, color, states, measurements",
+            "Guidelines/Usage, anatomy, placement, adaptive design, behavior",
+            "Accessibility/Use cases, interaction, text scaling, initial focus, visual indicators, keyboard, labeling"
           ],
           "sources": [
-            "https://m3.material.io/components/navigation-bar/overview"
-          ]
+            "https://m3.material.io/components/navigation-bar/overview",
+            "https://m3.material.io/components/navigation-bar/specs",
+            "https://m3.material.io/components/navigation-bar/guidelines",
+            "https://m3.material.io/components/navigation-bar/accessibility"
+          ],
+          "requirements": "Use the bar for 3–5 top-level destinations on compact and medium windows: vertical items in compact, horizontal in medium, a rail in expanded and wider windows. Each destination has an icon and a 1–2 word label, never removed or truncated, and exactly one is current, with a filled icon and the active indicator. Keep destinations fixed, the bar at the bottom at full width, and a FAB above it. Selecting the current destination scrolls to the top; swiping never switches destinations; never hide the bar while a screen reader runs. Assistive technology must move between destinations, select one, and get feedback for each input type: Tab moves, Space or Enter selects, and labels grow and stay whole at up to 200% text size."
         },
-        "reason": "Google replaces the baseline bar with the flexible bar. The documented stacked/horizontal navigation-bar layouts remain current; do not exclude the family by its name."
+        "specHref": "https://m3.material.io/components/navigation-bar/specs",
+        "guidelinesHref": "https://m3.material.io/components/navigation-bar/guidelines",
+        "reason": "Google replaces the baseline bar with the flexible bar: 64dp instead of 80dp, with horizontal items in medium windows. ExpressiveCSS navigation-bar is the flexible bar; do not exclude the family by its name."
       },
       "selectionExample": "Overview/Activity within an account page should not displace Home/Search/Profile in app navigation. Use tabs for those local panels and preserve the app destinations across widths.",
       "capabilityReview": {
-        "reviewedOn": "2026-09-12",
+        "reviewedOn": "2026-11-29",
         "support": "implemented",
         "sources": [
           {
             "path": "src/sass/components/_navigation-bar.scss",
-            "sha256": "cfc192f6284aeeffd5ba0cbaba968d68108bf60343c7278752ae7424e777db5d"
+            "sha256": "f9bb9fb55999c6b2716cff2241309add33a5abd600234cbeacfb8f38fbda19e1"
           }
         ],
         "gaps": [],
         "browserChecks": [],
-        "inventorySha256": "e5c204f237fac5230a627d290306cb010616d7413f369b5e10ff18708179a0bd"
+        "inventorySha256": "d048327e2687822d13263b4b284fb322b63aa20d1790316b20dd8ae6b6718e0a"
       }
     },
     {

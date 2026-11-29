@@ -14,8 +14,8 @@ Last operator collection: 2026-10-10, Chromium 153.0.8010.12, passed; inputs cha
 
 | Capability | Scoped support | Source evidence | Browser evidence | Feature/integration gaps |
 | --- | --- | --- | --- | ---: |
-| [App bar](#app-bar) | implemented | source-reviewed | needs-rerun | 0 |
-| [Navigation bar](#navigation-bar) | unassessed | needs-review | no-mapped-checks | 0 |
+| [App bar](#app-bar) | unassessed | needs-review | needs-rerun | 0 |
+| [Navigation bar](#navigation-bar) | implemented | source-reviewed | no-mapped-checks | 0 |
 | [Navigation rail](#navigation-rail) | unassessed | needs-review | needs-rerun | 0 |
 | [Panes](#panes) | unassessed | needs-review | needs-rerun | 1 |
 | [Scaffold](#scaffold) | implemented | source-reviewed | incomplete | 0 |
@@ -66,9 +66,9 @@ Last operator collection: 2026-10-10, Chromium 153.0.8010.12, passed; inputs cha
 
 ## App bar
 
-**implemented within the stated scope.** Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.
+**unassessed within the stated scope.** Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.
 
-Source review: source-reviewed, 2026-11-28. [src/sass/components/_navbar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navbar.scss), [src/ts/components/appBar.ts](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/ts/components/appBar.ts).
+Source review: needs-review, 2026-11-28. [src/sass/components/_navbar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navbar.scss), [src/ts/components/appBar.ts](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/ts/components/appBar.ts).
 
 Google relationship: component. Upstream review: requirements-prose-reviewed (2026-11-28); [reviewed source](https://m3.material.io/components/app-bars/overview). Requirements and boundaries: design reference layout-material-review. Full visual parity and spoken output unverified.
 
@@ -89,13 +89,15 @@ Web adaptation: Native header/nav composition; AppBar owns scroll collapse, hidi
 
 ## Navigation bar
 
-**unassessed within the stated scope.** Stacked and horizontal destination layouts.
+**implemented within the stated scope.** The 64dp flexible bar with stacked and horizontal destination layouts.
 
-Source review: needs-review, 2026-09-12. [src/sass/components/_navigation-bar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navigation-bar.scss).
+Source review: source-reviewed, 2026-11-29. [src/sass/components/_navigation-bar.scss](https://github.com/BaezFJ/ExpressiveCSS/blob/fdb42ddae5f823b62e117d9a6523634373d40f24/src/sass/components/_navigation-bar.scss).
 
-Google relationship: component. Upstream review: overview-specs-guidelines-accessibility-prose-reviewed (2026-09-13); [reviewed source](https://m3.material.io/components/navigation-bar/overview). Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.
+Google relationship: component. Upstream review: overview-specs-guidelines-accessibility-prose-reviewed (2026-11-29); [reviewed source](https://m3.material.io/components/navigation-bar/overview). Rendered prose and the flexible nav-bar token values reviewed; image-only measurements, motion, spoken output and full parity unverified.
 
-Web adaptation: Links navigate; the application marks the current destination. Documented support reviewed 2026-09-07 against `llm.md#navigation-bar`.
+[Specification (full specs unreviewed)](https://m3.material.io/components/navigation-bar/specs) · [Guidelines](https://m3.material.io/components/navigation-bar/guidelines)
+
+Web adaptation: Links navigate; the application marks the current destination. The bar stays shown on scroll: Material hides it only while no screen reader runs, and a page cannot detect one. Documented support reviewed 2026-11-29 against `llm.md#navigation-bar`.
 
 No gap identified within the stated scope; broader upstream parity remains unassessed.
 

@@ -4975,13 +4975,13 @@ Hide wide text destinations below the Expanded breakpoint. Use a separate naviga
 
 ## Navigation bar
 
-Switch between UI views on compact and medium screens. A `nav.navigation-bar` holds 3–5 destinations of equal importance. Destinations do not change from screen to screen. There is no JavaScript — mark the current view with `aria-current="page"` (or `active`).
+Switch between UI views on compact and medium screens. A `nav.navigation-bar` sits at the bottom of the window, spans its full width and holds 3–5 destinations of equal importance. Each destination is an icon and a label, and one destination is always the current one. Destinations do not change from screen to screen. There is no JavaScript — mark the current view with `aria-current="page"` (or `active`). This is Material's 64dp flexible navigation bar; the taller baseline bar is no longer recommended.
 
-This is not the app bar. The app bar names the current page and holds 1–2 actions. Use a navigation bar in compact windows, a bar or rail in medium windows, and an expanded navigation rail in wider windows.
+This is not the app bar. The app bar names the current page and holds 1–2 actions. Use stacked items in compact windows and horizontal items, or a navigation rail, in medium windows. In expanded and wider windows, and on desktop layouts, use a navigation rail. With fewer than three destinations use tabs; with more than five, put them in a modal expanded navigation rail behind a menu button.
 
 ### Stacked
 
-Default. Icon above the label. The selected destination puts a pill behind the icon and fills the glyph.
+Default. Icon above the label. The selected destination puts a 56dp pill behind the icon, fills the glyph and turns its label bold in `secondary`.
 
 ```html
 <nav class="navigation-bar" aria-label="Main">
@@ -5006,7 +5006,7 @@ Default. Icon above the label. The selected destination puts a pill behind the i
 
 ### Horizontal
 
-Add `horizontal`. Icon and label sit on one row, and the selected pill wraps both. Use this in medium windows.
+Add `horizontal`. Icon and label sit on one row, 4dp apart, and the selected 40dp pill wraps both. Use this in medium windows.
 
 ```html
 <nav class="navigation-bar horizontal" aria-label="Main">
@@ -5025,6 +5025,16 @@ Add `fixed` to stick the bar to the bottom of the viewport. Padding includes `sa
 ```html
 <nav class="navigation-bar fixed" aria-label="Main">…</nav>
 ```
+
+### App behavior
+
+- **Destinations.** The 3–5 top-level pages of the product, never a single task such as reading one email. Keep their positions fixed: never scroll, reorder, add or drop destinations from one screen to the next.
+- **Labels.** Every destination keeps a visible label of 1–2 words. Never remove labels, shrink their text or truncate them. When people enlarge text, labels may wrap and the bar grows taller; keep the full label visible up to 200% text size.
+- **Icons.** Use icons that symbolize each page, outlined when unselected. The bar fills the current destination's glyph; an icon without a filled form needs a heavier weight instead. Keep every icon at 3:1 contrast or more against the container, and do not give destinations their own colors.
+- **Current destination.** Exactly one destination carries `aria-current="page"`, and only that one shows the indicator. Selecting another destination opens its page with a top-level transition and either restores where people left off (scroll position, selected tab, in-page search) or resets it; restore it when people switch sections often. Selecting the current destination again scrolls its page to the top. Never switch destinations on swipe.
+- **Placement.** Bottom of the window, full width; `fixed` keeps it there. A FAB sits above the bar at the trailing end and never covers it. A dialog, a sheet or the on-screen keyboard may cover the bar during a flow, never permanently.
+- **Scrolling.** Material lets the bar hide on scroll, but never while a screen reader runs. A web page cannot detect a screen reader, so keep the bar shown.
+- **Keyboard and screen readers.** Make each destination a link in DOM order, so Tab moves between destinations, focus starts on the first one and Enter opens it. A `<button>` destination, for a view without its own URL, also takes Space. The accessible name is the visible label; when the label is ambiguous, extend it and keep the visible words, such as `aria-label="Music library"` on a destination labelled Library. A badge's count goes in the name too, such as `aria-label="Inbox, 3 unread"`.
 
 ---
 

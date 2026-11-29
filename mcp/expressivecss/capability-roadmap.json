@@ -18,9 +18,9 @@
       "slug": "app-bar",
       "title": "App bar",
       "kind": "component",
-      "support": "implemented",
+      "support": "unassessed",
       "lastReviewedSupport": "implemented",
-      "sourceReview": "source-reviewed",
+      "sourceReview": "needs-review",
       "reviewedOn": "2026-11-28",
       "scope": "Small, medium flexible, large flexible, and search app bars, with images, hiding on scroll and a transparent bar.",
       "adaptation": "Native header/nav composition; AppBar owns scroll collapse, hiding on scroll and search expansion.",
@@ -109,33 +109,49 @@
       "slug": "navigation-bar",
       "title": "Navigation bar",
       "kind": "component",
-      "support": "unassessed",
+      "support": "implemented",
       "lastReviewedSupport": "implemented",
-      "sourceReview": "needs-review",
-      "reviewedOn": "2026-09-12",
-      "scope": "Stacked and horizontal destination layouts.",
-      "adaptation": "Links navigate; the application marks the current destination.",
+      "sourceReview": "source-reviewed",
+      "reviewedOn": "2026-11-29",
+      "scope": "The 64dp flexible bar with stacked and horizontal destination layouts.",
+      "adaptation": "Links navigate; the application marks the current destination. The bar stays shown on scroll: Material hides it only while no screen reader runs, and a page cannot detect one.",
       "upstream": {
         "source": "https://m3.material.io/components/navigation-bar/overview",
-        "reviewedOn": "2026-09-13",
+        "reviewedOn": "2026-11-29",
         "scope": "overview-specs-guidelines-accessibility-prose-reviewed",
-        "note": "Rendered prose reviewed; collapsed token tables, image-only measurements, runtime and full parity unverified. See the design priority component review for requirement-level findings.",
+        "note": "Rendered prose and the flexible nav-bar token values reviewed; image-only measurements, motion, spoken output and full parity unverified.",
         "sections": [
-          "Overview/M3 Expressive update: replacement guidance"
+          "Overview/M3 Expressive update: replacement guidance",
+          "Specs/Flexible navigation bar: configurations, tokens, color, states, measurements",
+          "Guidelines/Usage, anatomy, placement, adaptive design, behavior",
+          "Accessibility/Use cases, interaction, text scaling, initial focus, visual indicators, keyboard, labeling"
         ],
         "sources": [
-          "https://m3.material.io/components/navigation-bar/overview"
-        ]
+          "https://m3.material.io/components/navigation-bar/overview",
+          "https://m3.material.io/components/navigation-bar/specs",
+          "https://m3.material.io/components/navigation-bar/guidelines",
+          "https://m3.material.io/components/navigation-bar/accessibility"
+        ],
+        "requirements": "Use the bar for 3–5 top-level destinations on compact and medium windows: vertical items in compact, horizontal in medium, a rail in expanded and wider windows. Each destination has an icon and a 1–2 word label, never removed or truncated, and exactly one is current, with a filled icon and the active indicator. Keep destinations fixed, the bar at the bottom at full width, and a FAB above it. Selecting the current destination scrolls to the top; swiping never switches destinations; never hide the bar while a screen reader runs. Assistive technology must move between destinations, select one, and get feedback for each input type: Tab moves, Space or Enter selects, and labels grow and stay whole at up to 200% text size."
       },
       "relationship": "component",
       "limitations": [],
       "supportSource": "llm.md#navigation-bar",
-      "supportReviewedOn": "2026-09-07",
-      "googleLinks": [],
+      "supportReviewedOn": "2026-11-29",
+      "googleLinks": [
+        {
+          "label": "Specification (full specs unreviewed)",
+          "href": "https://m3.material.io/components/navigation-bar/specs"
+        },
+        {
+          "label": "Guidelines",
+          "href": "https://m3.material.io/components/navigation-bar/guidelines"
+        }
+      ],
       "sources": [
         {
           "path": "src/sass/components/_navigation-bar.scss",
-          "sha256": "cfc192f6284aeeffd5ba0cbaba968d68108bf60343c7278752ae7424e777db5d"
+          "sha256": "f9bb9fb55999c6b2716cff2241309add33a5abd600234cbeacfb8f38fbda19e1"
         }
       ],
       "gaps": [],

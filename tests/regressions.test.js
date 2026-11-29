@@ -2664,10 +2664,10 @@ describe('Icon-only header actions and the indicator width', () => {
     }
   });
 
-  test('the navigation bar active indicator is 64dp wide, not the rail 56dp', () => {
-    // md.comp.navigation-bar.active-indicator.width is 64;
-    // md.comp.navigation-rail.active-indicator.width is 56. Both were 56 here.
-    assert.match(css, /--md-comp-nav-bar-indicator-width:\s*64px/);
+  test('the navigation bar active indicator is the flexible bar 56dp, not the baseline 64dp', () => {
+    // md.comp.nav-bar.item.vertical.active-indicator.width (flexible bar) is 56;
+    // the 64 of md.comp.navigation-bar.active-indicator.width is the baseline bar's.
+    assert.match(css, /--md-comp-nav-bar-indicator-width:\s*56px/);
     assert.match(css, /--md-comp-nav-bar-indicator-height:\s*32px/);
     assert.match(css, /--md-comp-nav-rail-indicator-width:\s*56px/);
   });

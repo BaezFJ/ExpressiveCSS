@@ -95,7 +95,8 @@ Top-level destinations (Home, Library, Settings) are **peer destinations**. They
 
 | Destinations | Compact | Medium | Expanded+ |
 | --- | --- | --- | --- |
-| 2–5 peers | Navigation bar (stacked) | Navigation bar (horizontal) **or** collapsed rail | Collapsed or expanded rail |
+| 2 peers | Tabs, not a navigation bar | Tabs | Tabs |
+| 3–5 peers | Navigation bar (stacked) | Navigation bar (horizontal) **or** collapsed rail | Collapsed or expanded rail |
 | 6–7 peers | Modal expanded rail (opened from the app-bar menu button) | Collapsed rail, expand for labels | Expanded rail |
 | Nested / many | Split into peer categories and page lists | Collapsed rail plus page list | Expanded rail plus page list |
 
@@ -323,39 +324,42 @@ DOM order is layout: the headline grows; everything after it sits on the end.
 
 ## 4.3 Navigation bar
 
-**M3:** Navigation bar. **ExpressiveCSS:** `nav.navigation-bar`. CSS-only.
+**M3:** Navigation bar (the flexible navigation bar; the baseline bar is no longer recommended). **ExpressiveCSS:** `nav.navigation-bar`. CSS-only.
 
-**Use when** the product has **3–5** peer destinations of equal importance, on **compact or medium** windows.
+**Use when** the product has **3–5** top-level destinations of equal importance, on **compact or medium** windows (mobile or tablet).
 
-**Don't use when** there are more than five destinations, when destinations change per screen, or on expanded+ windows (use a rail). Don't use it to open a single email or a settings subpage.
+**Don't use when** there are fewer than three destinations (use tabs) or more than five (use a modal expanded rail behind a menu button, or tabs for related content within a page), when destinations change per screen, or on expanded+ windows and desktop layouts (use a rail). Don't use it for a single task, such as opening one email or a settings subpage.
 
 **Variants**
 
 | Variant | Window | Layout |
 | --- | --- | --- |
-| Stacked (default) | Compact | Icon above label, selected pill behind the icon |
-| Horizontal | Medium | Icon and label on one row |
+| Stacked (default) | Compact | Icon above label, selected pill behind the icon; items share the width equally |
+| Horizontal | Medium | Icon and label in one pill; fixed-width items centered, extra space at the ends |
 
 **Anatomy**
 
-0. Container — full width, bottom of the window, required
-1. Icon — required
-2. Label — required (do not ship icon-only destinations unless every destination is icon-only *and* the icons are universal)
-3. Active indicator — required, driven by `aria-current="page"`
+0. Container — 64 dp, full width, bottom of the window, `surface-container` fill, required
+1. Icon — required; outlined, filled when selected (or heavier when no filled form exists)
+2. Label — required, 1–2 words; never removed, shrunk or truncated
+3. Active indicator — required, on exactly one destination, driven by `aria-current="page"`
 4. Badge (small or large) — optional, nested in the icon
 
-**Placement.** Bottom of the window, above nothing except a snackbar (snackbars sit in front and may shift up). A FAB sits **above** the bar, trailing, and must not cover it. Do not combine it with a docked toolbar, which holds commands where this bar holds destinations.
+**Placement.** Bottom of the window, above nothing except a snackbar (snackbars sit in front and may shift up). A FAB sits **above** the bar, trailing, and must not cover it. Dialogs, sheets and the on-screen keyboard may cover the bar during a flow, never permanently. Do not combine it with a docked toolbar, which holds commands where this bar holds destinations.
 
-**Adaptive.** Compact: stacked. Medium: horizontal. Expanded+: **replace** the bar with a rail; do not show both.
+**Adaptive.** Compact: stacked. Medium: horizontal, or a rail when vertical space matters more. Expanded+: **replace** the bar with a rail; do not show both.
 
-**Behavior.** Destinations do not scroll and do not reorder. The selected icon fills. Badges hide once the destination is opened if they meant “unread”.
+**Behavior.** Destinations do not scroll and do not reorder. The selected icon fills. Selecting a destination opens its page with a top-level transition that restores or resets the page's state; restore it when people switch sections often. Selecting the current destination again scrolls to the top. Swiping never switches destinations. Material lets the bar hide on scroll except while a screen reader runs; a web page cannot detect one, so keep the bar shown. Badges hide once the destination is opened if they meant "unread".
+
+**Accessibility.** Tab moves between destinations and Enter opens one. The visible label is the accessible name; extend an ambiguous one while keeping its words ("Music library" for Library). Icons keep 3:1 contrast with the container. At up to 200% text size labels may wrap but stay whole, and the bar grows taller.
 
 **Don't**
 
 - Don't use 2 destinations or 6+.
-- Don't mix labelled and icon-only items.
+- Don't remove labels, or wrap, truncate or shrink them at the default text size.
+- Don't show the active indicator on more than one destination.
 - Don't put a FAB on top of the bar.
-- Don't use `nav.navigation-bar` as a site footer.
+- Don't use it on desktop layouts, or as a site footer.
 
 ---
 
