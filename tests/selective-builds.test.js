@@ -379,7 +379,8 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed moving the interactive components, Tour and ImageCompare to @expressivecss/extras: 82,240 gzip bytes (-17,873).
   // Reviewed moving the form extras, TransferList and the drop zone behavior to @expressivecss/extras: 67,095 gzip bytes (-15,145).
   // Reviewed AppBar hiding on scroll for header.hide-on-scroll: 67,215 gzip bytes (+120).
-  assert.ok(sizes(js).gzip <= 67215, `JavaScript gzip: ${sizes(js).gzip}`);
+  // Reviewed arrow keys moving between navigation rail destinations: 67,343 gzip bytes (+128).
+  assert.ok(sizes(js).gzip <= 67343, `JavaScript gzip: ${sizes(js).gzip}`);
   const extrasJs = readFileSync(`${root}/extras/dist/js/extras.min.js`, 'utf8').replace(/^\/\/# sourceMappingURL=.*\n?/m, '');
   // Reviewed the charts moved from core, registered with core's AutoInit: 16,457 gzip bytes.
   // Reviewed the interactive components, Tour and ImageCompare moved from core, with Menu read from core's modular entry: 35,318 gzip bytes (+18,861).
@@ -633,7 +634,9 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed moving the form extras, the drop zone and the tree select rules to @expressivecss/extras: 68,727 gzip bytes (-3,921).
   // Reviewed app bar images, hiding on scroll, the transparent bar and the search app bar's width and scroll color: 69,278 gzip bytes (+551).
   // Reviewed the navigation bar's flexible-bar label color and weight, indicator width and horizontal gap: 69,322 gzip bytes (+44).
-  assert.ok(sizes(css).gzip <= 69322, `CSS gzip: ${sizes(css).gzip}`);
+  // Reviewed the navigation rail's collapsed label color, expanded row type and spacing, and modal corners and elevation: 69,371 gzip bytes (+49).
+  // Reviewed the navigation rail's surface container, hover, focus and press layers on every destination, and the expanded rail's badge beside the label: 69,681 gzip bytes (+310).
+  assert.ok(sizes(css).gzip <= 69681, `CSS gzip: ${sizes(css).gzip}`);
   const extrasCss = readFileSync(`${root}/extras/dist/css/extras.min.css`, 'utf8').replace(/\/\*# sourceMappingURL=.*?\*\//, '').trimEnd();
   // Reviewed the CSS-only components moved from core, with the footer grid at the base rule's weight: 9,385 gzip bytes.
   // Reviewed the charts and their mixins moved from core: 20,263 gzip bytes (+10,878).

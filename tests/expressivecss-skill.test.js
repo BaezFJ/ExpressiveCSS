@@ -486,6 +486,15 @@ describe('the ExpressiveCSS agent skill', () => {
     assert.match(navigationBar, /#### App behavior[\s\S]*1–2 words[\s\S]*Exactly one destination carries `aria-current="page"`[\s\S]*scrolls its page to the top[\s\S]*cannot detect a screen reader, so keep the bar shown[\s\S]*Tab moves between destinations/);
     assert.match(navigationBar, /56dp pill behind the icon, fills the glyph and turns its label bold in `secondary`/);
     assert.doesNotMatch(navigationBar, /Known boundary/);
+    const navigationRail = guide('navigation-rail.md');
+    assert.match(navigationRail, /compact windows always use a navigation bar/);
+    assert.match(navigationRail, /medium window: variant\. Use the collapsed rail, or a navigation bar/);
+    assert.match(navigationRail, /turns its label `secondary`.*label-large text on one row 8dp apart/s);
+    assert.match(navigationRail, /#### App behavior[\s\S]*never both at once[\s\S]*one-word label[\s\S]*Never truncate labels[\s\S]*Exactly one destination carries `aria-current="page"`[\s\S]*Never hide the collapsed rail[\s\S]*`menu_open`[\s\S]*Tab moves between destinations/);
+    assert.match(navigationRail, /`--md-comp-nav-rail-container-color` to `surface-container`/);
+    assert.match(navigationRail, /expanded, it moves beside the label/);
+    assert.match(navigationRail, /Up and Down arrow keys, which move between destinations/);
+    assert.doesNotMatch(navigationRail, /Known boundary/);
   });
 
   test('keeps the generated Cards guide load-bearing contract complete', () => {

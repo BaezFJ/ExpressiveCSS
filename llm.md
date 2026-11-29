@@ -5040,9 +5040,9 @@ Add `fixed` to stick the bar to the bottom of the viewport. Padding includes `sa
 
 ## Navigation rail
 
-Switch between UI views on mid-sized devices. A `nav.navigation-rail` holds 3–7 destinations plus an optional FAB. Put it in the same place on every screen.
+Switch between UI views on mid-sized devices. A `nav.navigation-rail` runs along the leading edge of the window and holds 3–7 destinations plus an optional menu button and FAB. Put it in the same place on every screen. Use it in medium, expanded, large and extra-large windows; compact windows always use a navigation bar, and a medium window with few destinations can use a bar instead. This is Material's collapsed and expanded rail; the baseline rail is no longer recommended, and the expanded rail replaces the navigation drawer.
 
-Collapsed is 96dp with the icon above the label. Add `expanded` for 220–360dp, icon and label on one row, and an extended FAB. The menu button toggles that class (`AutoInit()` starts it). On compact windows an expanded rail is modal — a scrim, and Escape or a scrim tap collapses it. A rail that is a direct child of a `scaffold` is modal from 600px to 839px as well. Add `modal` to keep that overlay at every breakpoint. Expanding and collapsing run on the default spatial spring (`--md-comp-nav-rail-motion` and `--md-comp-nav-rail-motion-duration`), so `motion="expressive"` lets the rail overshoot its width slightly before it settles.
+The rail sits on `surface`, Material's default; set `--md-comp-nav-rail-container-color` to `surface-container` for the optional container fill. Collapsed is 96dp with the icon above the label; the current destination fills its glyph, puts a 56dp pill behind it and turns its label `secondary`. Hover, focus and press tint destinations with `on-secondary-container` (`--md-comp-nav-rail-state-layer-color`), the current one included. Add `expanded` for 220–360dp, icon and label-large text on one row 8dp apart, no space between rows, and an extended FAB. The expanded rail can reveal secondary destinations that the collapsed rail leaves out. Put a destination's `.badge` after its label: collapsed, it sits on the icon's upper trailing corner; expanded, it moves beside the label, as Material places it. A badge nested in the icon stays on the icon. The menu button toggles that class (`AutoInit()` starts it). An expanded rail is standard, beside the body content, or modal, over it. On compact windows an expanded rail is modal — a scrim, rounded trailing corners and level 2 elevation, and Escape or a scrim tap collapses it. A rail that is a direct child of a `scaffold` is modal from 600px to 839px as well. Add `modal` to keep that overlay at every breakpoint; use it for dense layouts with little room and for products with many destinations. Keep the standard expanded rail for large windows with room to spare. Expanding and collapsing run on the default spatial spring (`--md-comp-nav-rail-motion` and `--md-comp-nav-rail-motion-duration`), so `motion="expressive"` lets the rail overshoot its width slightly before it settles.
 
 Escape closes an open nested menu first. A second Escape collapses the modal rail and returns focus from inside it to the toggle that opened it, unless a close callback moves focus elsewhere.
 
@@ -5062,8 +5062,9 @@ A destination can open a side panel of more links. Make it a `<button popovertar
     Label
   </a>
   <a href="/two" aria-label="Starred, 3 unread">
-    <span class="material-symbols" aria-hidden="true">star<span class="badge">3</span></span>
+    <span class="material-symbols" aria-hidden="true">star</span>
     Label
+    <span class="badge">3</span>
   </a>
 </nav>
 ```
@@ -5121,6 +5122,16 @@ Offset the rest of the page:
   }
 }
 ```
+
+### App behavior
+
+- **Window sizes.** Show a rail from the medium window up and a navigation bar below it, never both at once. A medium window with few destinations can use the bar instead. On compact windows, reach more than five destinations through a modal expanded rail opened from a menu button.
+- **Destinations.** 3–7 top-level destinations, each an icon that symbolizes its page and a one-word label. Keep the rail on the leading edge, outside any pane, and vertical; use a navigation bar for horizontal navigation. Keep destinations in place while the page scrolls vertically.
+- **Labels.** Never truncate labels or shrink their text to fit; break a long label between words instead. When people enlarge text, rows grow taller and labels may wrap; keep the full label visible up to 200% text size.
+- **Current destination.** Exactly one destination carries `aria-current="page"`, and only that one shows the indicator. Selecting another destination opens its page with a top-level transition. Keep icons outlined when unselected; an icon without a filled form needs a heavier weight when selected. Keep every icon at 3:1 contrast or more against the container, and use no more than two colors across destinations.
+- **Collapsed and expanded.** Never hide the collapsed rail. The expanded rail opens only from a menu button, which stays at the top with the FAB; change its glyph when the rail is open, such as `menu` to `menu_open` on `expressive:opened`, and back on `expressive:closed`. When the standard rail expands, reflow the page to fit. In an immersive view a modal expanded rail may be the only navigation, opened from a menu button that stays reachable.
+- **Top of the rail.** The FAB sits above the destinations, never below them. A logo can go at the top, but must not look like a button, and never use it as the menu button.
+- **Keyboard and screen readers.** Make each destination a link in DOM order, so focus starts on the first control (menu button, FAB or destination), and Tab moves between destinations. The rail adds the Up and Down arrow keys, which move between destinations and stop at the first and last; every destination stays a Tab stop. Enter opens a destination. A `<button>` destination, for a view without its own URL, also takes Space. The accessible name is the visible label; when the label is ambiguous, extend it and keep the visible word, such as `aria-label="Recent images"` on a destination labelled Recent. A badge's count goes in the name too, such as `aria-label="Inbox, 3 unread"`.
 
 ---
 

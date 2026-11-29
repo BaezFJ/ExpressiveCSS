@@ -365,41 +365,46 @@ DOM order is layout: the headline grows; everything after it sits on the end.
 
 ## 4.4 Navigation rail
 
-**M3:** Navigation rail (collapsed / expanded; expanded replaces the drawer in M3 Expressive). **ExpressiveCSS:** `nav.navigation-rail`. `AutoInit()` toggles `.expanded` from the menu button.
+**M3:** Navigation rail — collapsed and expanded (the baseline rail is no longer recommended; the expanded rail replaces the navigation drawer). **ExpressiveCSS:** `nav.navigation-rail`. `AutoInit()` toggles `.expanded` from the menu button.
 
-**Use when** the window is **medium or larger** and there are **3–7** destinations. Put the rail in the **same place on every screen**.
+**Use when** the window is **medium, expanded, large or extra-large** and there are **3–7** top-level destinations. Put the rail in the **same place on every screen**, and make it the only visible navigation element.
 
-**Don't use when** the window is compact (use a navigation bar; an expanded rail may be *modal* as overflow). Don't use it horizontally.
+**Don't use when** the window is compact (always use a navigation bar; an expanded rail may open there as a *modal* overlay from a menu button). In medium windows with few destinations, consider a navigation bar. Don't use it horizontally.
 
 **Variants**
 
 | Variant | Width | FAB | When |
 | --- | --- | --- | --- |
-| Collapsed (default) | 96 dp | Icon-only | Medium+ persistent nav |
-| Expanded (`.expanded`) | 220–360 dp | Extended FAB | Labels needed, or as the drawer replacement |
-| Modal (`.modal`, or expanded on compact) | Overlay + scrim | — | Overflow menu on small windows |
+| Collapsed (default) | 96 dp | Icon-only | Medium+ persistent nav; never hidden |
+| Expanded (`.expanded`, standard) | 220–360 dp | Extended FAB | Beside the body on large windows with room to spare; can reveal secondary destinations |
+| Modal (`.modal`, or expanded on compact) | 220–360 dp, over a scrim | Extended FAB | Dense layouts with little room, many destinations, compact windows, immersive views |
 
 **Anatomy**
 
-0. Container — leading edge, required
-1. Menu button — toggles expanded; required if expansion exists
-2. Optional FAB / extended FAB
-3. 3–7 destinations (icon + label)
-4. Active indicator + optional badges
-5. Optional alignment spacer / trailing cluster
+0. Container — leading edge, full height, required; `surface` by default, with an optional `surface-container` fill (`--md-comp-nav-rail-container-color`); keep 3:1 contrast for every item either way
+1. Menu button — optional; required when the rail expands; top-aligned; its glyph changes when the rail is open
+2. FAB / extended FAB — optional; top-aligned, above the destinations, resting elevation level 0
+3. 3–7 destinations — icon plus a one-word label; target spans the full rail width
+4. Active indicator — exactly one, driven by `aria-current="page"`; 56 × 32 dp collapsed, 56 dp tall row expanded
+5. Badges (small or large) — optional; a `.badge` after the label sits on the icon when collapsed and beside the label when expanded
 
-**Placement.** Start (leading) edge of the window. Offset the rest of the page by `--md-comp-nav-rail-collapsed-width` (or the expanded width). It is the only persistent navigation element.
+**Placement.** Leading edge of the window (left in LTR, right in RTL), outside any pane, never inside body content. Offset the rest of the page by `--md-comp-nav-rail-collapsed-width` (or the expanded width). Destinations stay fixed while content scrolls vertically. Tabs may sit in the body alongside the rail.
 
-**Adaptive.** Compact: do not persist a collapsed rail; use a bar, and optionally a modal expanded rail from the app-bar menu. Medium+: collapsed by default. Expanded+ / large: expanded is appropriate, especially with an extended FAB.
+**Adaptive.** Compact: no persistent rail; use a bar, and optionally a modal expanded rail from the app-bar menu button. Medium: collapsed rail, especially when persistent vertical navigation matters more than vertical space, or a bar with few destinations. Expanded to extra-large: a rail, never a bar; choose standard or modal by horizontal space and destination count.
 
-**Behavior.** Menu button expands/collapses. On compact, expanded is modal: scrim, Escape, scrim tap. `modal` keeps that overlay at every breakpoint.
+**Behavior.** The menu button expands and collapses; the expanded rail opens only from it. A standard expansion reflows the page; a modal one adds a scrim, Escape and a scrim tap close it. `modal` keeps that overlay at every breakpoint. Selecting a destination uses a top-level transition; the icon fills and the indicator appears.
+
+**Accessibility.** Assistive technology must move between destinations, select one, and get feedback for each input type. Focus starts on the first control (menu, FAB or first destination); Tab or the Up and Down arrow keys move between destinations, and Enter opens one (a `<button>` destination also takes Space). The visible label is the accessible name; extend an ambiguous one ("Recent images" for Recent). Icons keep 3:1 contrast with the container; at up to 200% text size rows grow and labels may wrap but stay whole.
 
 **Don't**
 
 - Don't show a rail and a navigation bar together.
 - Don't hide the collapsed rail.
 - Don't put more than seven destinations; split the hierarchy into peer categories and page lists, using a full-screen dialog or expanded modal rail on compact layouts.
-- Don't build a horizontal “rail”.
+- Don't truncate labels or shrink their text to fit.
+- Don't show the active indicator on more than one destination.
+- Don't put the FAB below the destinations, or use a logo as the menu button.
+- Don't build a horizontal "rail".
 
 ---
 
