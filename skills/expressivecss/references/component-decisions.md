@@ -17,7 +17,7 @@ Core components of `@expressivecss/expressive`. Alternatives marked (extras) shi
 | [Menu](../components/menu.md) | Pick one action or option from a list opened by a control. | The choices need persistent layout space, blocking interaction, or peer navigation. | bottom-sheet, side-sheet, navigation-rail | auto-init |
 | [Buttons](../components/buttons.md) | Run an action with a visible label. | Stored choices need inputs; destinations need links. | button-groups, icon-buttons | css-only |
 | [Icon buttons](../components/icon-buttons.md) | Compact actions with recognizable icons. | An unfamiliar action needs a visible button label. | buttons, tooltips | css-only |
-| [Button groups](../components/button-groups.md) | Cluster commands or aria-pressed toggle buttons. | Submitted values need segmented or other native inputs. | split-button, radio-buttons | auto-init |
+| [Button groups](../components/button-groups.md) | Cluster related commands, or select, switch or sort with connected toggle buttons. | Submitted form values need native radio or checkbox inputs. | split-button, radio-buttons | auto-init |
 | [Split button](../components/split-button.md) | Default action plus related menu actions. | Equal actions need a group; values need inputs. | button-groups, menu | auto-init |
 | [Floating action button](../components/fab.md) | One primary action or a FAB menu of related labelled actions.; Replace removed speed dials with fab-menu and labelled actions. | The action is not the single highest-priority screen action. | buttons, toolbars | auto-init |
 | [Cards](../components/cards.md) | Distinct items with their own content or actions. | Dense comparable rows need a list. | lists, carousel, badges | auto-init |

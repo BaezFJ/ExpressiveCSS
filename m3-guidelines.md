@@ -1122,7 +1122,7 @@ Three **selection controls**. They are not interchangeable.
 
 **M3:** Button group (standard, connected), five sizes each. **ExpressiveCSS:** `div.button-group` holding direct common-button or icon-button children. `ButtonGroup` initializes through `AutoInit()` to redistribute standard press widths; toggle-state management remains opt-in through `data-selection`.
 
-**Use when** two or more related actions or toggle buttons belong together as one visual unit — a formatting row, a set of view actions, a player's transport.
+**Use when** two or more related actions or toggle buttons belong together as one visual unit — a formatting row, a set of view actions, a player's transport. Use the connected variant when related toggle buttons select options, switch views, or sort the page; it replaces the segmented button.
 
 | Variant | Markup | Job |
 | --- | --- | --- |
@@ -1135,6 +1135,8 @@ Three **selection controls**. They are not interchangeable.
 
 - Don't use a selection group as a form field. When two to five options should submit a value, use native radio or checkbox inputs. Use Button Group selection for toggle-button commands whose state is exposed through `aria-pressed`.
 - Don't use the connected treatment for one-shot actions. Current M3 guidance reserves connected groups for single- or multiple-selection toggle buttons.
+- Don't mix sizes in one group except for a hero moment. Every item shares the group's size and shape by default; emphasize an item through its style, color, or width.
+- Don't give one item a different shape unless it is selected or the contrast carries meaning.
 - Don't put a composite role on the group. Its buttons are independent commands reached with Tab, so `toolbar` and its siblings are rejected. `role="group"` with an `aria-label` is the role that fits when the group needs a name.
 - Don't wrap the items in anything. The gap and the connected corners are written against direct children, so a nested `<div>` loses both.
 - Don't leave an icon-only item unnamed. The icon is `aria-hidden`, so the button needs its own `aria-label`.
