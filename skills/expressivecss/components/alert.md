@@ -9,7 +9,7 @@ Component ID: `alert`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `ce738c744909d3bd58931ba23f2ee24a6b565c29b1d23d0cd5ff0d6a3a19733b`
+Contract SHA-256: `e97c869b72d234db168652cc72f4b99cee1101cd392d18e068ce61b7ede7a4b1`
 
 #### Selection and adaptation
 

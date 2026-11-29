@@ -632,7 +632,8 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed moving the interactive components, the table of contents and the carousel's lightbox rule to @expressivecss/extras: 72,648 gzip bytes (-3,156).
   // Reviewed moving the form extras, the drop zone and the tree select rules to @expressivecss/extras: 68,727 gzip bytes (-3,921).
   // Reviewed app bar images, hiding on scroll, the transparent bar and the search app bar's width and scroll color: 69,278 gzip bytes (+551).
-  assert.ok(sizes(css).gzip <= 69278, `CSS gzip: ${sizes(css).gzip}`);
+  // Reviewed the navigation bar's flexible-bar label color and weight, indicator width and horizontal gap: 69,322 gzip bytes (+44).
+  assert.ok(sizes(css).gzip <= 69322, `CSS gzip: ${sizes(css).gzip}`);
   const extrasCss = readFileSync(`${root}/extras/dist/css/extras.min.css`, 'utf8').replace(/\/\*# sourceMappingURL=.*?\*\//, '').trimEnd();
   // Reviewed the CSS-only components moved from core, with the footer grid at the base rule's weight: 9,385 gzip bytes.
   // Reviewed the charts and their mixins moved from core: 20,263 gzip bytes (+10,878).

@@ -11,7 +11,27 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   to link them into `.agents/skills` and `.claude/skills`. The links point into
   `node_modules`, so `npm update` updates the skills with the framework.
 
+### Changed
+
+- The agent skill's navigation bar guidance follows Material's navigation bar
+  pages, reviewed 2026-11-29. The bar holds 3–5 top-level destinations on
+  compact and medium windows, each an icon and a 1–2 word label that is never
+  removed or truncated, with exactly one current. Fewer than three destinations
+  use tabs, and more than five use a modal expanded rail. The design rules no
+  longer offer a navigation bar for two destinations. A new App behavior section
+  covers fixed destinations, restoring or resetting a page's state,
+  scrolling to the top when the current destination is selected again, FAB
+  placement, keeping the bar shown on scroll, Tab and Enter, and extended
+  accessible names.
+
 ### Fixed
+
+- `nav.navigation-bar` now matches Material's flexible navigation bar tokens.
+  The current destination's label is bold and `secondary`
+  (`--md-comp-nav-bar-active-label-color`), and in a horizontal bar the
+  icon keeps `on-secondary-container`. The stacked indicator is 56dp wide,
+  not the baseline bar's 64dp. Horizontal items put 4dp between icon and
+  label instead of 8dp.
 
 - The skill's version resolver and consumer verifier now run when the skill
   folder is a symlink.

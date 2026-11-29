@@ -7,7 +7,7 @@ Core components of `@expressivecss/expressive`. Alternatives marked (extras) shi
 | Component | Use when | Avoid when | Alternatives | Runtime |
 | --- | --- | --- | --- | --- |
 | [App bar](../components/app-bar.md) | Page title, Back or Menu, and 1–2 essential page actions. | Peer destinations need navigation; categories need tabs; more page actions need a toolbar. | navigation-bar, tabs, breadcrumbs, toolbars | auto-init |
-| [Navigation bar](../components/navigation-bar.md) | Persistent peer destinations on compact screens. | Commands need buttons; local panels need tabs. | navigation-rail, toolbars | css-only |
+| [Navigation bar](../components/navigation-bar.md) | 3–5 top-level destinations of equal importance on compact or medium windows. | Fewer than 3 destinations or local panels need tabs; 6+ need a modal expanded rail; commands need buttons. | navigation-rail, tabs, toolbars | css-only |
 | [Navigation rail](../components/navigation-rail.md) | Collapsed, expanded, or modal peer navigation; the Expressive drawer replacement. | Compact peers fit a navigation bar; verify nesting support. | navigation-bar | auto-init |
 | [Panes](../components/panes.md) | Responsive list-detail or supporting layouts. | A single collection needs a list, not multiple panes. | lists | css-only |
 | [Scaffold](../components/scaffold.md) | An app shell needs a top app bar, a navigation rail, one scrolling content area and optionally a trailing vertical toolbar, without page CSS. | A document page that scrolls as a whole needs no scaffold; columns inside the content belong to panes or the grid. | panes, navigation-rail, app-bar | css-only |
