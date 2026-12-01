@@ -9,7 +9,7 @@ Component ID: `radio-buttons`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `9e46404173a8e3014318bf77dfdb559dafaa356d8206a50434232513e90bb4bb`
+Contract SHA-256: `e41e60e03fd35e30abd772400a3381b8037a7df83c46eb60d667bece5a1dfd9b`
 
 #### Selection and adaptation
 
