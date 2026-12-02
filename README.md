@@ -80,6 +80,12 @@ command palette, rich text editor, map and tour, ship in a separate package,
 `@expressivecss/extras`. Install it next to core and load it after core; see
 [extras/README.md](extras/README.md).
 
+## Jinja macros
+
+`templates/jinja/expressive.html.jinja` renders dialogs, sheets, menus, tabs,
+form controls, navigation and accordions from Jinja2 templates. Copy it into your app; see
+[templates/jinja/README.md](templates/jinja/README.md).
+
 ## MCP server for AI tools
 
 `mcp/expressivecss/` holds a local MCP server that walks an AI assistant from
