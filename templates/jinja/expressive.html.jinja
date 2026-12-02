@@ -1036,3 +1036,281 @@
   {%- endfor %}
 </dl>
 {%- endmacro %}
+
+{#
+  Textarea that grows with its content.
+  @param id             {string}
+  @param label          {string}
+  @param name           {string}
+  @param value          {string}
+  @param help           {string} supporting text, linked with aria-describedby
+  @param outlined       {bool}
+  @param textarea_attrs {dict}   on the <textarea>, e.g. {'required': true}
+  @param attrs          {dict}   on the .field
+#}
+{% macro textarea(id, label, name=none, value=none, help=none, outlined=false, textarea_attrs={}, attrs={}) -%}
+<div{{ _attrs(attrs, 'field outlined' if outlined else 'field') }}>
+  <textarea id="{{ id | e }}" placeholder=" "{{ _attrs({'name': name, 'aria-describedby': id ~ '-help' if help else none}) }}{{ _attrs(textarea_attrs, 'expressive-textarea') }}>{% if value is not none %}{{ value | e }}{% endif %}</textarea>
+  <label for="{{ id | e }}">{{ label | e }}</label>
+  {%- if help %}
+  <small id="{{ id | e }}-help">{{ help | e }}</small>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{%- macro _action(item, cls='', icon_only=false) -%}
+{%- set only = icon_only or item.icon_only -%}
+{%- set own = {'class': cls or none, 'aria-label': item.label if only else none} -%}
+{%- if item.href -%}
+<a{{ _attrs({'href': none if item.disabled else item.href, 'aria-disabled': 'true' if item.disabled else none}) }}{{ _attrs(own) }}>
+{%- else -%}
+<button type="button"{{ _attrs(own) }}{{ _attrs({'disabled': item.disabled}) }}>
+{%- endif -%}
+{%- if item.icon %}<span class="material-symbols" aria-hidden="true">{{ item.icon | e }}</span>{% endif -%}
+{%- if not only %}<span>{{ item.label | e }}</span>{% endif -%}
+{%- if item.href %}</a>{% else %}</button>{% endif -%}
+{%- endmacro -%}
+
+{#
+  Top app bar. Size and alignment go in attrs.class, e.g. {'class':
+  'medium center'}.
+  @param title        {string} names the page
+  @param leading      {dict}   {icon, label, href} - Back or Menu
+  @param actions      {list}   [{icon, label, href}] - one or two icon actions
+  @param destinations {list}   [{label, href, active}] - text links
+  @param subtitle     {string}
+  @param label        {string} the <nav> landmark's name
+  @param level        {int}    the title's heading level
+  @param attrs        {dict}   on the <header>
+#}
+{% macro app_bar(title, leading=none, actions=[], destinations=[], subtitle=none, label='Main', level=2, attrs={}) -%}
+<header{{ _attrs(attrs) }}>
+  <nav aria-label="{{ label | e }}">
+    {%- if leading %}
+    {{ _action(leading, icon_only=true) }}
+    {%- endif %}
+    {%- if subtitle %}
+    <hgroup>
+      <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+      <p>{{ subtitle | e }}</p>
+    </hgroup>
+    {%- else %}
+    <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+    {%- endif %}
+    {%- if destinations %}
+    <menu>
+      {%- for item in destinations %}
+      <li><a href="{{ item.href | e }}"{{ _attrs({'class': 'active' if item.active else none, 'aria-current': 'page' if item.active else none}) }}>{{ item.label | e }}</a></li>
+      {%- endfor %}
+    </menu>
+    {%- endif %}
+    {%- for item in actions %}
+    {{ _action(item, icon_only=true) }}
+    {%- endfor %}
+  </nav>
+</header>
+{%- endmacro %}
+
+{#
+  Toolbar of commands. Variants go in attrs.class, e.g. {'class': 'docked
+  vibrant'}.
+  @param items {list} [{label, icon, icon_only, active, href, disabled}];
+                      active marks the selected action
+  @param attrs {dict}
+#}
+{% macro toolbar(items, attrs={}) -%}
+<div{{ _attrs(attrs, 'toolbar') }}>
+  {%- for item in items %}
+  {{ _action(item, cls=(('circle' if item.icon_only else '') ~ (' active' if item.active else '')) | trim) }}
+  {%- endfor %}
+</div>
+{%- endmacro %}
+
+{#
+  Page footer. Needs @expressivecss/extras.
+  @param columns {list}   [{title, links, text}]; a column with links
+                          [{label, href}] is a <nav>, one without is a
+                          <section> with its text
+  @param notice  {string} the copyright notice in the bottom bar
+  @param links   {list}   [{label, href}] after the notice
+  @param id      {string} prefix for the column heading ids
+  @param level   {int}    the column headings' level
+  @param attrs   {dict}
+#}
+{% macro footer(columns=[], notice=none, links=[], id='footer', level=2, attrs={}) -%}
+<footer{{ _attrs(attrs) }}>
+  {%- for col in columns %}
+  {%- if col.links %}
+  <nav aria-labelledby="{{ id | e }}-{{ loop.index }}">
+    <h{{ level | int }} id="{{ id | e }}-{{ loop.index }}">{{ col.title | e }}</h{{ level | int }}>
+    {%- for link in col.links %}
+    <a href="{{ link.href | e }}">{{ link.label | e }}</a>
+    {%- endfor %}
+  </nav>
+  {%- else %}
+  <section>
+    <h{{ level | int }}>{{ col.title | e }}</h{{ level | int }}>
+    {%- if col.text %}
+    <p>{{ col.text | e }}</p>
+    {%- endif %}
+  </section>
+  {%- endif %}
+  {%- endfor %}
+  {%- if notice or links %}
+  <small>
+    {%- if notice %}
+    <span>{{ notice | e }}</span>
+    {%- endif %}
+    {%- for link in links %}
+    <a href="{{ link.href | e }}">{{ link.label | e }}</a>
+    {%- endfor %}
+  </small>
+  {%- endif %}
+</footer>
+{%- endmacro %}
+
+{#
+  Star rating input on native radios. Needs @expressivecss/extras.
+  @param legend      {string}
+  @param name        {string}
+  @param value       {int}    the checked star
+  @param max         {int}
+  @param required    {bool}
+  @param star_label  {string} the first star's hidden text
+  @param stars_label {string} the other stars' text; {} becomes the count
+  @param attrs       {dict}   on the fieldset
+#}
+{% macro rating(legend, name, value=none, max=5, required=false, star_label='1 star', stars_label='{} stars', attrs={}) -%}
+<fieldset{{ _attrs(attrs, 'rating') }}>
+  <legend>{{ legend | e }}</legend>
+  {%- for n in range(1, max + 1) %}
+  <label><span class="visually-hidden">{{ (star_label if n == 1 else stars_label | replace('{}', n | string)) | e }}</span><input type="radio" name="{{ name | e }}" value="{{ n }}"{{ _attrs({'checked': value is not none and value | int == n, 'required': required}) }}></label>
+  {%- endfor %}
+</fieldset>
+{%- endmacro %}
+
+{#
+  Star rating display. Needs @expressivecss/extras.
+  @param label {string} says the score, e.g. "Rated 4.5 out of 5"
+  @param value {number} halves fill half a star
+  @param max   {int}
+  @param attrs {dict}
+#}
+{% macro rating_display(label, value, max=5, attrs={}) -%}
+<span role="img" aria-label="{{ label | e }}" style="--md-comp-rating-value: {{ value | float }}{% if max != 5 %}; --md-comp-rating-max: {{ max | int }}{% endif %}"{{ _attrs(attrs, 'rating') }}></span>
+{%- endmacro %}
+
+{#
+  Drop zone for files. Needs @expressivecss/extras. The form needs
+  enctype="multipart/form-data". Limits go in input_attrs:
+  data-validate-types, data-max-size, data-max-files.
+  @param prompt      {string} e.g. "Drop files here or browse"
+  @param name        {string}
+  @param hint        {string} what files fit, e.g. "PDF or PNG files"
+  @param icon        {string}
+  @param accept      {string}
+  @param multiple    {bool}
+  @param required    {bool}
+  @param error       {string} adds the status the limits write into; this
+                              text replaces the type message, "" keeps the
+                              default
+  @param input_attrs {dict}   on the <input>
+  @param attrs       {dict}   on the .drop-zone
+#}
+{% macro drop_zone(prompt, name=none, hint=none, icon='upload_file', accept=none, multiple=false, required=false, error=none, input_attrs={}, attrs={}) -%}
+<div{{ _attrs(attrs, 'drop-zone') }}>
+  <label>
+    {%- if icon %}
+    <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+    {%- endif %}
+    {{ prompt | e }}
+    {%- if hint %}
+    <small>{{ hint | e }}</small>
+    {%- endif %}
+    <input type="file"{{ _attrs({'name': name, 'multiple': multiple, 'accept': accept, 'required': required}) }}{{ _attrs(input_attrs) }}>
+  </label>
+  {%- if error is not none %}
+  <p class="supporting-text" data-error="{{ error | e }}" role="status" aria-live="polite" hidden></p>
+  {%- endif %}
+  <ul class="drop-zone-files" aria-live="polite"></ul>
+</div>
+{%- endmacro %}
+
+{%- macro _tree_items(items) -%}
+{%- for item in items %}
+<li>
+  {%- if item.children %}
+  <details{{ _attrs({'open': item.open}) }}>
+    <summary>{{ item.label | e }}</summary>
+    <ul>
+      {{- _tree_items(item.children) | indent(6) }}
+    </ul>
+  </details>
+  {%- elif item.href %}
+  <a href="{{ item.href | e }}"{{ _attrs({'aria-current': 'page' if item.current else none}) }}>{{ item.label | e }}</a>
+  {%- else %}
+  <span{{ _attrs({'aria-current': 'true' if item.current else none}) }}>{{ item.label | e }}</span>
+  {%- endif %}
+</li>
+{%- endfor %}
+{%- endmacro -%}
+
+{#
+  Tree of nested disclosures and links. Needs @expressivecss/extras.
+  @param items {list}   [{label, href, current, open, children}]; an item
+                        with children is a branch
+  @param label {string} wraps the tree in a <nav> with this name; give one
+                        for a tree of links
+  @param attrs {dict}   on the <ul>
+#}
+{% macro tree(items, label=none, attrs={}) -%}
+{%- if label %}<nav aria-label="{{ label | e }}">{% endif %}
+<ul{{ _attrs(attrs, 'tree') }}>
+  {{- _tree_items(items) | indent(2) }}
+</ul>
+{%- if label %}</nav>{% endif %}
+{%- endmacro %}
+
+{#
+  Popover: a button and the panel it toggles. Needs @expressivecss/extras.
+  @param id            {string} the panel's id
+  @param label         {string} the button's label, or its name with `icon`
+  @param title         {string}
+  @param text          {string}
+  @param icon          {string} makes the trigger an icon button
+  @param level         {int}    the title's heading level
+  @param trigger_attrs {dict}
+  @param attrs         {dict}   on the panel; {'class': 'top'}, 'start' or
+                                'end' places it
+  call block: buttons for the .popover-actions row
+#}
+{% macro popover(id, label, title=none, text=none, icon=none, level=3, trigger_attrs={}, attrs={}) -%}
+<button type="button" popovertarget="{{ id | e }}"{{ _attrs({'aria-label': label if icon else none}) }}{{ _attrs(trigger_attrs, 'icon-button' if icon else '') }}>
+  {%- if icon %}<span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>{% else %}<span>{{ label | e }}</span>{% endif -%}
+</button>
+<div id="{{ id | e }}" popover{{ _attrs(attrs, 'popover') }}>
+  {%- if title %}
+  <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+  {%- endif %}
+  {%- if text %}
+  <p>{{ text | e }}</p>
+  {%- endif %}
+  {%- if caller is defined %}
+  <div class="popover-actions">{{ caller() }}</div>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Back-to-top link, shown once the page scrolls. Needs
+  @expressivecss/extras.
+  @param href  {string} the main content, which takes focus
+  @param label {string}
+  @param icon  {string}
+  @param attrs {dict}
+#}
+{% macro back_to_top(href='#main', label='Back to top', icon='arrow_upward', attrs={}) -%}
+<a href="{{ href | e }}" aria-label="{{ label | e }}"{{ _attrs(attrs, 'back-to-top button circle extra') }}>
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+</a>
+{%- endmacro %}

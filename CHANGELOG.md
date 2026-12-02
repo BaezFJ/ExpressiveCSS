@@ -20,6 +20,9 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Jinja macros for button groups, split buttons, FAB menus, range sliders,
   data tables, loading indicators, and the extras empty state, stepper,
   timeline, stat tiles and description list.
+- Jinja macros for textareas, top app bars and toolbars, and the extras
+  footer, rating input and display, drop zone, tree, popover and back-to-top
+  link.
 
 ### Changed
 

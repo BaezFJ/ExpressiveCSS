@@ -9,7 +9,7 @@ Component ID: `toolbars`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `45b844dc777bf69d2ed646abf0201a46f778ac6e4367873623adbc6fcb99d495`
+Contract SHA-256: `602de328d4f19b315b55017ad541f0b939277d7736ad6a56a53359a48a8e2161`
 
 #### Selection and adaptation
 

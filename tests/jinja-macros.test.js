@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -90,7 +90,20 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {{ stepper([{"label": "Profile", "current": true, "content": "Add a photo."}], vertical=true) }}
 {{ timeline([{"title": "Order placed", "time": "9:12 AM", "datetime": "2026-10-06T09:12", "text": "Two items."}, {"title": "Ada commented", "icon": "chat"}]) }}
 {{ stats([{"label": "Revenue", "value": "$48.2k", "change": "+12% from last month", "trend": "up"}, {"label": "Churn", "value": "3.1%", "change": "+0.4 points", "trend": "up", "negative": true}]) }}
-{{ description_list([{"label": "Status", "value": "Shipped"}, {"label": "Phones", "value": ["555-1234", "555-9876"]}]) }}`;
+{{ description_list([{"label": "Status", "value": "Shipped"}, {"label": "Phones", "value": ["555-1234", "555-9876"]}]) }}
+{{ textarea("bio", "Bio", name="bio", value="Hi <there>", help="Short", textarea_attrs={"required": true}) }}
+{{ app_bar("Inbox", leading={"icon": "menu", "label": "Menu"}, actions=[{"icon": "search", "label": "Search"}, {"icon": "settings", "label": "Settings", "href": "/settings"}]) }}
+{{ app_bar("Docs", subtitle="v1", destinations=[{"label": "Sass", "href": "/sass"}, {"label": "JS", "href": "/js", "active": true}], label="Docs", attrs={"class": "medium center"}) }}
+{{ toolbar([{"label": "Undo", "icon": "undo", "icon_only": true}, {"label": "Bold", "icon": "format_bold", "icon_only": true, "active": true}, {"label": "Edit", "icon": "edit"}, {"label": "Help", "href": "/help", "disabled": true}], attrs={"class": "docked"}) }}
+{{ footer([{"title": "Product", "text": "About us."}, {"title": "Links", "links": [{"label": "About", "href": "/about"}]}], notice="© 2026 Acme", links=[{"label": "Privacy", "href": "/privacy"}]) }}
+{{ rating("Rate this recipe", "score", value="3", required=true) }}
+{{ rating_display("Rated 4.5 out of 5", 4.5) }}
+{{ rating_display("Rated 7 out of 10", 7, max=10) }}
+{{ drop_zone("Drop files here or browse", name="docs", hint="PDF or PNG files", accept=".pdf,.png", multiple=true, error="", input_attrs={"data-validate-types": true}) }}
+{{ tree([{"label": "src", "open": true, "children": [{"label": "index.ts", "href": "/src/index.ts", "current": true}, {"label": "components", "children": [{"label": "menu.ts", "href": "/m"}]}]}, {"label": "notes"}], label="Files") }}
+{% call popover("storage-help", "About storage", title="Storage", text="Trash counts.", icon="info") %}{{ button("Empty trash", attrs={"class": "text"}) }}{% endcall %}
+{{ popover("p2", "Details", text="More.", attrs={"class": "top"}) }}
+{{ back_to_top() }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -159,4 +172,19 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<time datetime="2026-10-06T09:12">9:12 AM<\/time>\s*<h3>Order placed<\/h3>/);
   assert.match(escaped, /<dd class="stat-change up negative">\+0.4 points<\/dd>/);
   assert.match(escaped, /<dt>Phones<\/dt>\s*<dd>555-1234<\/dd>\s*<dd>555-9876<\/dd>/, 'a list value gives one dd each');
+  assert.match(escaped, /<textarea id="bio" placeholder=" " name="bio" aria-describedby="bio-help" class="expressive-textarea" required>Hi &lt;there&gt;<\/textarea>/);
+  assert.match(escaped, /<nav aria-label="Main">\s*<button type="button" aria-label="Menu"><span[^>]*>menu<\/span><\/button>\s*<h2>Inbox<\/h2>\s*<button type="button" aria-label="Search">[\s\S]*?<a href="\/settings" aria-label="Settings">/, 'app bar actions are plain icon-only controls');
+  assert.match(escaped, /<header class="medium center">\s*<nav aria-label="Docs">\s*<hgroup>\s*<h2>Docs<\/h2>\s*<p>v1<\/p>\s*<\/hgroup>\s*<menu>[\s\S]*?<a href="\/js" class="active" aria-current="page">JS<\/a>/);
+  assert.match(escaped, /<div class="toolbar docked">\s*<button type="button" class="circle" aria-label="Undo">[\s\S]*?class="circle active" aria-label="Bold">[\s\S]*?<button type="button"><span[^>]*>edit<\/span><span>Edit<\/span><\/button>\s*<a aria-disabled="true"><span>Help<\/span><\/a>/, 'a disabled link drops its href');
+  assert.match(escaped, /<section>\s*<h2>Product<\/h2>\s*<p>About us.<\/p>\s*<\/section>\s*<nav aria-labelledby="footer-2">\s*<h2 id="footer-2">Links<\/h2>/);
+  assert.match(escaped, /<small>\s*<span>© 2026 Acme<\/span>\s*<a href="\/privacy">Privacy<\/a>\s*<\/small>/);
+  assert.match(escaped, /<label><span class="visually-hidden">1 star<\/span><input type="radio" name="score" value="1" required><\/label>[\s\S]*?3 stars<\/span><input type="radio" name="score" value="3" checked required>/, 'a string value checks the matching star');
+  assert.match(escaped, /<span role="img" aria-label="Rated 4.5 out of 5" style="--md-comp-rating-value: 4.5" class="rating"><\/span>/);
+  assert.match(escaped, /style="--md-comp-rating-value: 7.0; --md-comp-rating-max: 10"/);
+  assert.match(escaped, /<input type="file" name="docs" multiple accept=".pdf,.png" data-validate-types>\s*<\/label>\s*<p class="supporting-text" data-error="" role="status" aria-live="polite" hidden><\/p>\s*<ul class="drop-zone-files" aria-live="polite"><\/ul>/);
+  assert.match(escaped, /<nav aria-label="Files">\s*<ul class="tree">\s*<li>\s*<details open>\s*<summary>src<\/summary>\s*<ul>\s*<li>\s*<a href="\/src\/index.ts" aria-current="page">[\s\S]*?<details>\s*<summary>components<\/summary>\s*<ul>\s*<li>\s*<a href="\/m">menu.ts<\/a>/, 'branches nest');
+  assert.match(escaped, /<li>\s*<span>notes<\/span>\s*<\/li>/);
+  assert.match(escaped, /<button type="button" popovertarget="storage-help" aria-label="About storage" class="icon-button">[\s\S]*?<div id="storage-help" popover class="popover">\s*<h3>Storage<\/h3>[\s\S]*?<div class="popover-actions"><button/);
+  assert.match(escaped, /<button type="button" popovertarget="p2"><span>Details<\/span><\/button>\s*<div id="p2" popover class="popover top">/);
+  assert.match(escaped, /<a href="#main" aria-label="Back to top" class="back-to-top button circle extra">/);
 });

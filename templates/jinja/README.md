@@ -60,6 +60,16 @@ Then import the macros you need:
 | `timeline(items, level, attrs)` | `ol.timeline` of events (extras) | none |
 | `stats(items, attrs)` | `dl.stats` tiles with optional changes (extras) | none |
 | `description_list(items, attrs)` | `dl.description-list` of label and value pairs (extras) | none |
+| `textarea(id, label, name, value, help, outlined, textarea_attrs, attrs)` | `.field` with a `textarea.expressive-textarea` that grows with its content | none |
+| `app_bar(title, leading, actions, destinations, subtitle, label, level, attrs)` | top app bar: a `<header>` and named `<nav>` with icon actions, title or `<hgroup>`, and text destinations | none |
+| `toolbar(items, attrs)` | `.toolbar` of commands; `active` marks the selected one | none |
+| `footer(columns, notice, links, id, level, attrs)` | `<footer>` of link columns and sections, and a `<small>` bottom bar (extras) | none |
+| `rating(legend, name, value, max, required, star_label, stars_label, attrs)` | `fieldset.rating` of star radios (extras) | none |
+| `rating_display(label, value, max, attrs)` | `.rating` stars showing a score, halves included (extras) | none |
+| `drop_zone(prompt, name, hint, icon, accept, multiple, required, error, input_attrs, attrs)` | `.drop-zone` around a file input, with the file list and an optional error status (extras) | none |
+| `tree(items, label, attrs)` | `ul.tree` of nested `<details>` and links, in a named `<nav>` when `label` is set (extras) | none |
+| `popover(id, label, title, text, icon, level, trigger_attrs, attrs)` | a `popovertarget` button and its `.popover` panel (extras) | `.popover-actions` buttons |
+| `back_to_top(href, label, icon, attrs)` | `a.back-to-top` FAB link (extras) | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -68,7 +78,9 @@ There is no autocomplete macro. Its suggestions can only be set from script,
 so write a text field with the class and pass `data` in `Autocomplete.init()`:
 `text_field("city", "City", input_attrs={"class": "autocomplete"})`.
 Snackbars are built by script too (`new Expressive.Snackbar()`), so they have
-no macro either. Card reveals, tooltips and badges have no macro yet; write
+no macro either. Date and time pickers are text fields with a class:
+`text_field("due", "Due date", input_attrs={"class": "date-picker"})`, or
+`time-picker`. Card reveals, tooltips and badges have no macro yet; write
 their markup from llm.md. Macros marked (extras) render components from
 `@expressivecss/extras`, so load that package too.
 
