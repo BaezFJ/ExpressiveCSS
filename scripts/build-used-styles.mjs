@@ -24,9 +24,7 @@ const coreHooks = `data:text/javascript,${encodeURIComponent(`const urls = ${JSO
 export function resolve(specifier, context, next) {
   return Object.hasOwn(urls, specifier) ? { url: urls[specifier], shortCircuit: true } : next(specifier, context);
 }`)}`;
-// shortcut: Node 20 lacks registerHooks, so it runs the same hook off-thread through module.register; drop when engines leave 20.
-if (nodeModule.registerHooks) nodeModule.registerHooks(await import(coreHooks));
-else nodeModule.register(coreHooks);
+nodeModule.registerHooks(await import(coreHooks));
 
 // One index per package: core, then extras, whose generated markup can need core styles.
 const packages = [

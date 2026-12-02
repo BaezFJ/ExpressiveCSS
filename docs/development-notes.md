@@ -657,15 +657,14 @@ lives under `docs/src/pages/`; output goes to a gitignored `_site/`, and
 directory it writes, published unmodified. Nothing is committed on deploy, so
 the workflow holds `contents: read` and cannot race a normal commit on master,
 and a page added to the catalogue is on the site with the next push to master.
-- **The docs toolchain needs Node >= 22.12, the package still needs >= 20.19.**
-  That is astro 7's own `engines`, and it is a *contributor* requirement:
+- **The package needs Node ^22.18.0 || >=24.11.0, and the docs toolchain fits inside it.**
   `package.json`'s `engines` describes what a consumer needs to run the built
-  bundle and the `expressive-build` CLI. It rose from 20 to 20.19 only because
-  the CLI's `entities` dependency requires it, not for the docs toolchain. There is no `.npmrc`, so `engine-strict` is off
-  and `npm ci` on Node 20 warns rather than failing — every `docs:*` script
-  then dies on a version error instead. CI's matrix comment carries the same
-  note, because a docs step added to the Node 20 leg is how this gets
-  rediscovered.
+  bundle and the `expressive-build` CLI. It rose from 20.19 (the CLI's
+  `entities` 9) to Babel 8's own range when the CLI's `@babel/parser` and
+  `@babel/types` moved to 8, which dropped Node 20 and the CI matrix's Node 20
+  leg. Astro 7's ">=22.12.0" is a *contributor* requirement and is already
+  covered. There is no `.npmrc`, so `engine-strict` is off and `npm ci` on an
+  unsupported Node warns rather than failing.
 - **`npm run docs:build` builds the framework first, and has to.** The two
   `dist` symlinks dangle on a clean checkout, and Vite's public-dir copy
   `stat`s every entry, so the build dies with `ENOENT` *before* emitting a
