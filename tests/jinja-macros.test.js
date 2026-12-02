@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -75,7 +75,22 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {% call search_bar("Search recipes") %}{{ icon_button("tune", "Filters") }}{% endcall %}
 {{ avatar("Ada Lovelace", src="ada.jpg") }}
 {{ avatar("Grace Hopper", initials="GH", attrs={"class": "small"}) }}
-{{ avatar("Guest", decorative=true) }}`;
+{{ avatar("Guest", decorative=true) }}
+{{ button_group("Text formatting", [{"label": "Bold", "icon": "format_bold", "pressed": true}, {"label": "Italic", "icon": "format_italic"}], selection="multiple") }}
+{{ button_group("Text alignment", [{"label": "Align left", "icon": "format_align_left", "icon_only": true, "pressed": true}, {"label": "Align center", "icon": "format_align_center", "icon_only": true}], selection="single", required=true, connected=true) }}
+{{ button_group("Text style", [{"label": "One"}, {"label": "Docs", "href": "/docs"}], variant="outlined", attrs={"class": "medium"}) }}
+{{ split_button("save-menu", "Save", [{"label": "Save a copy"}, {"label": "Save as template"}], "More save options") }}
+{{ split_button("reply-menu", "Reply", [{"label": "Reply all"}], "More reply options", variant="tonal", type="submit", attrs={"class": "medium"}) }}
+{{ fab_menu("Create", [{"label": "Compose", "icon": "mode_edit"}, {"label": "Photo", "icon": "image", "href": "/photo"}], attrs={"class": "secondary-container"}) }}
+{{ range_slider("Minimum price", "Maximum price", start=0, end=75, start_name="lo", end_name="hi", step=5) }}
+{{ data_table("Orders", [{"key": "customer", "label": "Customer", "sortable": true, "sort": "ascending"}, {"key": "status", "label": "Status"}, {"key": "total", "label": "Total", "numeric": true, "sortable": true}], [{"id": 1, "customer": "Alvin <A>", "status": "Shipped", "total": "$87.00", "selected": true}, {"id": 2, "customer": "Shannon", "status": "Pending", "total": "$9.99"}], sort=true, select_name="order", attrs={"class": "dense"}) }}
+{{ loading_indicator("Loading photos", contained=true) }}
+{% call empty_state("No messages yet", text="Messages show up here.", icon="inbox") %}{{ button("New message", attrs={"class": "filled"}) }}{% endcall %}
+{{ stepper([{"label": "Cart", "href": "/cart", "complete": true}, {"label": "Shipping", "supporting": "Address", "current": true}, {"label": "Payment", "invalid": true}, {"label": "Review"}]) }}
+{{ stepper([{"label": "Profile", "current": true, "content": "Add a photo."}], vertical=true) }}
+{{ timeline([{"title": "Order placed", "time": "9:12 AM", "datetime": "2026-10-06T09:12", "text": "Two items."}, {"title": "Ada commented", "icon": "chat"}]) }}
+{{ stats([{"label": "Revenue", "value": "$48.2k", "change": "+12% from last month", "trend": "up"}, {"label": "Churn", "value": "3.1%", "change": "+0.4 points", "trend": "up", "negative": true}]) }}
+{{ description_list([{"label": "Status", "value": "Shipped"}, {"label": "Phones", "value": ["555-1234", "555-9876"]}]) }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -127,4 +142,21 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<search aria-label="Search" class="search-bar">\s*<span[^>]*>search<\/span>\s*<input type="search" aria-label="Search recipes" placeholder="Search recipes" name="q">/);
   assert.match(escaped, /<span role="img" aria-label="Grace Hopper" class="avatar small">GH<\/span>/);
   assert.match(escaped, /<span aria-hidden="true" class="avatar"><span class="material-symbols"/);
+  assert.match(escaped, /data-selection="multiple" class="button-group">\s*<button type="button" class="tonal" aria-pressed="true">[\s\S]*?<button type="button" class="tonal" aria-pressed="false">/, 'every toggle gets an explicit aria-pressed');
+  assert.match(escaped, /data-selection="single" data-selection-required class="button-group connected">\s*<button type="button" aria-label="Align left" class="icon-button tonal" aria-pressed="true">/);
+  assert.match(escaped, /class="button-group medium">\s*<button type="button" class="outlined"><span>One<\/span><\/button>\s*<a href="\/docs" class="button outlined">/);
+  assert.match(escaped, /<div class="split-button">\s*<button type="button" class="button"><span>Save<\/span><\/button>\s*<button type="button" class="button menu-trigger" data-target="save-menu" aria-label="More save options">[\s\S]*?<menu id="save-menu">\s*<li><button type="button">Save a copy<\/button><\/li>/);
+  assert.match(escaped, /<button type="submit" class="button tonal"><span>Reply<\/span><\/button>\s*<button type="button" class="button tonal menu-trigger"/, 'both halves share the style');
+  assert.match(escaped, /<div class="fab-menu secondary-container">\s*<button type="button" class="button extra circle" aria-label="Create">[\s\S]*?<li><a href="\/photo" class="button">/);
+  assert.match(escaped, /<input type="range" aria-label="Minimum price" name="lo" min="0" max="100" step="5" value="0">\s*<input type="range" aria-label="Maximum price" name="hi"/);
+  assert.match(escaped, /<div data-sort class="data-table dense">\s*<table>\s*<caption>Orders<\/caption>/);
+  assert.match(escaped, /<th scope="col" aria-sort="ascending"><button type="button">Customer<\/button><\/th>\s*<th scope="col">Status<\/th>\s*<th scope="col" class="numeric"><button/);
+  assert.match(escaped, /<td><label><input type="checkbox" name="order" value="1" checked aria-label="Select Alvin &lt;A&gt;"><\/label><\/td>\s*<th scope="row">Alvin &lt;A&gt;<\/th>/);
+  assert.match(escaped, /<span role="status" aria-label="Loading photos" class="loading-indicator contained"><\/span>/);
+  assert.match(escaped, /<div class="empty-state">\s*<span[^>]*>inbox<\/span>\s*<h2>No messages yet<\/h2>[\s\S]*?<div class="empty-state-actions"><button/);
+  assert.match(escaped, /<li class="complete"><a href="\/cart">Cart<\/a><\/li>\s*<li aria-current="step">Shipping<small>Address<\/small><\/li>\s*<li class="invalid">Payment<\/li>/);
+  assert.match(escaped, /<div class="stepper-content">Add a photo.<\/div>/);
+  assert.match(escaped, /<time datetime="2026-10-06T09:12">9:12 AM<\/time>\s*<h3>Order placed<\/h3>/);
+  assert.match(escaped, /<dd class="stat-change up negative">\+0.4 points<\/dd>/);
+  assert.match(escaped, /<dt>Phones<\/dt>\s*<dd>555-1234<\/dd>\s*<dd>555-9876<\/dd>/, 'a list value gives one dd each');
 });

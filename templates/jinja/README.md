@@ -49,6 +49,17 @@ Then import the macros you need:
 | `progress(label, value, max, circular, attrs)` | native `<progress>` bar or circular spinner; no `value` is indeterminate | none |
 | `search_bar(label, name, value, icon, landmark, input_attrs, attrs)` | `search.search-bar`; wrap it in a `<form>` to submit | trailing buttons or a docked `.search-view` |
 | `avatar(name, src, initials, icon, decorative, attrs)` | `.avatar` image, initials or icon | none |
+| `button_group(label, items, variant, selection, required, connected, attrs)` | named `.button-group`; with `selection`, toggle buttons with `aria-pressed` | none |
+| `split_button(id, label, items, menu_label, variant, href, type, attrs)` | `.split-button`: the main action, a `.menu-trigger` and its `<menu>` | none |
+| `fab_menu(label, items, icon, close_icon, attrs)` | `.fab-menu`: a FAB and its list of labelled actions | none |
+| `range_slider(start_label, end_label, start, end, start_name, end_name, min, max, step, disabled, attrs)` | `.slider` with two range inputs | none |
+| `data_table(caption, columns, rows, sort, select_name, select_all_label, select_label, attrs)` | `.data-table` around a `<table>`: sortable headers, numeric columns, optional row checkboxes | none |
+| `loading_indicator(label, contained, attrs)` | `.loading-indicator` with `role="status"` | none |
+| `empty_state(title, text, icon, image, level, attrs)` | `.empty-state` (extras) | `.empty-state-actions` buttons |
+| `stepper(steps, vertical, attrs)` | `ol.stepper` with complete, invalid and current steps (extras) | none |
+| `timeline(items, level, attrs)` | `ol.timeline` of events (extras) | none |
+| `stats(items, attrs)` | `dl.stats` tiles with optional changes (extras) | none |
+| `description_list(items, attrs)` | `dl.description-list` of label and value pairs (extras) | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -57,8 +68,9 @@ There is no autocomplete macro. Its suggestions can only be set from script,
 so write a text field with the class and pass `data` in `Autocomplete.init()`:
 `text_field("city", "City", input_attrs={"class": "autocomplete"})`.
 Snackbars are built by script too (`new Expressive.Snackbar()`), so they have
-no macro either. Range sliders (two inputs in one `.slider`), FAB menus and
-card reveals have no macro yet; write their markup from llm.md.
+no macro either. Card reveals, tooltips and badges have no macro yet; write
+their markup from llm.md. Macros marked (extras) render components from
+`@expressivecss/extras`, so load that package too.
 
 - Text arguments are escaped whether autoescape is on or off. To pass HTML,
   wrap it in `markupsafe.Markup`.

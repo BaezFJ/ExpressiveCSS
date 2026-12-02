@@ -17,6 +17,9 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - More Jinja macros: buttons (including FABs), breadcrumbs, cards, alerts,
   lists, pagination, chips, filter chips, sliders, progress indicators,
   search bars and avatars.
+- Jinja macros for button groups, split buttons, FAB menus, range sliders,
+  data tables, loading indicators, and the extras empty state, stepper,
+  timeline, stat tiles and description list.
 
 ### Changed
 

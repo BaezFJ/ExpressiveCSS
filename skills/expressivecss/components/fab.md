@@ -9,7 +9,7 @@ Component ID: `fab`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `3bdff5b5ce4d254444b6baee5f443ee770d1a0519c4646ebe42d9fd37c436e1f`
+Contract SHA-256: `45b844dc777bf69d2ed646abf0201a46f778ac6e4367873623adbc6fcb99d495`
 
 #### Selection and adaptation
 
