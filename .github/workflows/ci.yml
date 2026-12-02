@@ -65,6 +65,11 @@ jobs:
       # undici dependency calls webidl.util.markAsUncloneable, which does not
       # exist on Node 20. Consumers never load jsdom, so this is not a reason
       # to raise the package's own "engines" -- Node 20 still has to build.
+      # tests/jinja-macros.test.js renders templates/jinja with real Jinja2.
+      # The runner's system Python is externally managed (PEP 668), hence the flag.
+      - run: python3 -m pip install --user --break-system-packages jinja2==3.1.6
+        if: matrix.node != 20
+
       - run: npm run test:node
         if: matrix.node != 20
 

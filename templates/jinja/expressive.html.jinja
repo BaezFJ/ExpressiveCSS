@@ -1,0 +1,416 @@
+{#
+  ExpressiveCSS Jinja macros.
+
+  Copy this file into your app's templates folder and edit it freely, then:
+
+    {% from "expressive.html.jinja" import dialog, menu, tabs %}
+
+  Every macro renders the markup llm.md documents, so the components the
+  bundle auto-initializes start on their own. Text arguments are escaped;
+  pass markupsafe.Markup to put HTML in one. Each `attrs` dict adds attributes
+  to the component's root (a `class` there is appended to the component's own
+  classes); `true` writes a bare boolean attribute, and `none` or `false`
+  leaves it out. Where a macro takes a `{% call %}` block, the block is the
+  body.
+
+  tests/jinja-macros.test.js renders every macro and runs the result through
+  the semantics.json rules.
+#}
+
+{%- macro _attrs(attrs, cls='') -%}
+{%- set cls = (cls ~ ' ' ~ (attrs['class'] or '')) | trim -%}
+{%- if cls %} class="{{ cls | e }}"{% endif -%}
+{%- for key, value in attrs.items() -%}
+{%- if key == 'class' or value is not defined or value is sameas none or value is sameas false -%}
+{%- elif value is sameas true %} {{ key | e }}
+{%- else %} {{ key | e }}="{{ value | e }}"
+{%- endif -%}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro _actions(actions) -%}
+<form method="dialog">
+  {%- for action in actions %}
+  <button type="submit"{{ _attrs({'class': action.variant, 'value': action.value}) }}>{{ action.label | e }}</button>
+  {%- endfor %}
+</form>
+{%- endmacro -%}
+
+{#
+  Basic dialog. Open it with showModal().
+  @param id          {string}
+  @param title       {string}  headline; names the dialog
+  @param actions     {list}    [{label, value, variant}] - submit buttons in a
+                               form[method=dialog]; variant is a button class
+                               such as "text"
+  @param full_screen {bool}    the M3 full-screen dialog (dialog.max)
+  @param attrs       {dict}
+  call block: supporting content
+#}
+{% macro dialog(id, title, actions=[], full_screen=false, attrs={}) -%}
+<dialog id="{{ id | e }}" aria-labelledby="{{ id | e }}-title"{{ _attrs(attrs, 'max' if full_screen else '') }}>
+  <h2 id="{{ id | e }}-title">{{ title | e }}</h2>
+  {%- if caller is defined %}
+  <div>{{ caller() }}</div>
+  {%- endif %}
+  {%- if actions %}
+  {{ _actions(actions) }}
+  {%- endif %}
+</dialog>
+{%- endmacro %}
+
+{#
+  Bottom sheet. showModal() for the modal variant, show() for standard.
+  @param id           {string}
+  @param title        {string}
+  @param actions      {list}   as for dialog
+  @param expandable   {bool}   two heights; adds the handle button. Give it a
+                               close action, since the handle no longer closes.
+  @param handle_label {string} the handle's name; it names the height
+  @param attrs        {dict}
+  call block: sheet content
+#}
+{% macro bottom_sheet(id, title, actions=[], expandable=false, handle_label='Sheet height', attrs={}) -%}
+<dialog id="{{ id | e }}" aria-labelledby="{{ id | e }}-title"{{ _attrs(attrs, 'bottom-sheet expandable' if expandable else 'bottom-sheet') }}>
+  {%- if expandable %}
+  <button type="button" class="drag-handle" aria-label="{{ handle_label | e }}" aria-expanded="false"></button>
+  {%- endif %}
+  <h2 id="{{ id | e }}-title">{{ title | e }}</h2>
+  {%- if caller is defined %}
+  <div>{{ caller() }}</div>
+  {%- endif %}
+  {%- if actions %}
+  {{ _actions(actions) }}
+  {%- endif %}
+</dialog>
+{%- endmacro %}
+
+{#
+  Side sheet, at the trailing edge unless `start`. show() or showModal().
+  @param id          {string}
+  @param title       {string}
+  @param actions     {list}   as for dialog
+  @param start       {bool}   dock at the start edge
+  @param close_label {string} the header close button's name
+  @param attrs       {dict}
+  call block: sheet content
+#}
+{% macro side_sheet(id, title, actions=[], start=false, close_label='Close', attrs={}) -%}
+<dialog id="{{ id | e }}" aria-labelledby="{{ id | e }}-title"{{ _attrs(attrs, 'side-sheet start' if start else 'side-sheet') }}>
+  <header>
+    <h2 id="{{ id | e }}-title">{{ title | e }}</h2>
+    <form method="dialog">
+      <button type="submit" aria-label="{{ close_label | e }}">
+        <span class="material-symbols" aria-hidden="true">close</span>
+      </button>
+    </form>
+  </header>
+  {%- if caller is defined %}
+  <div>{{ caller() }}</div>
+  {%- endif %}
+  {%- if actions %}
+  {{ _actions(actions) }}
+  {%- endif %}
+</dialog>
+{%- endmacro %}
+
+{#
+  Menu with its trigger button.
+  @param id            {string}
+  @param trigger       {string} the trigger button's label
+  @param items         {list}   [{label, icon, value, disabled}] or {divider: true}
+  @param trigger_attrs {dict}
+  @param attrs         {dict}   on the <menu>
+  call block: extra <li> rows after the items
+#}
+{% macro menu(id, trigger, items=[], trigger_attrs={}, attrs={}) -%}
+<button type="button" data-target="{{ id | e }}"{{ _attrs(trigger_attrs, 'menu-trigger') }}>{{ trigger | e }}</button>
+<menu id="{{ id | e }}"{{ _attrs(attrs) }}>
+  {%- for item in items %}
+  {%- if item.divider %}
+  <li class="divider" role="separator"></li>
+  {%- else %}
+  <li><button type="button"{{ _attrs({'value': item.value, 'disabled': item.disabled}) }}>
+    {%- if item.icon -%}
+    <span class="material-symbols" aria-hidden="true">{{ item.icon | e }}</span><span>{{ item.label | e }}</span>
+    {%- else -%}
+    {{ item.label | e }}
+    {%- endif -%}
+  </button></li>
+  {%- endif %}
+  {%- endfor %}
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</menu>
+{%- endmacro %}
+
+{#
+  Tabs. Link tabs in a named <nav> by default. With `tablist`, the strip
+  switches panels in place: write each panel as
+  <div id="{panel}" role="tabpanel" aria-labelledby="{panel}-tab">.
+  @param label     {string} the strip's accessible name
+  @param items     {list}   [{label, href, icon, active, disabled}]; with
+                            tablist, `panel` (the panel id) instead of href
+  @param tablist   {bool}
+  @param secondary {bool}   the in-content variant
+  @param attrs     {dict}
+#}
+{% macro tabs(label, items, tablist=false, secondary=false, attrs={}) -%}
+{%- set cls = 'tabs tabs-secondary' if secondary else 'tabs' -%}
+{%- if tablist -%}
+<div role="tablist" aria-label="{{ label | e }}"{{ _attrs(attrs, cls) }}>
+{%- else -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs, cls) }}>
+{%- endif %}
+  {%- for tab in items %}
+  {%- if tablist %}
+  <a role="tab" id="{{ tab.panel | e }}-tab" href="#{{ tab.panel | e }}" aria-controls="{{ tab.panel | e }}"{{ _attrs({'class': 'active' if tab.active else none, 'disabled': tab.disabled}) }}>
+  {%- else %}
+  <a href="{{ tab.href | e }}"{{ _attrs({'class': 'active' if tab.active else none, 'aria-current': 'page' if tab.active else none, 'disabled': tab.disabled}) }}>
+  {%- endif -%}
+    {%- if tab.icon -%}
+    <span class="material-symbols" aria-hidden="true">{{ tab.icon | e }}</span><span>{{ tab.label | e }}</span>
+    {%- else -%}
+    {{ tab.label | e }}
+    {%- endif -%}
+  </a>
+  {%- endfor %}
+{% if tablist %}</div>{% else %}</nav>{% endif %}
+{%- endmacro %}
+
+{#
+  Text field.
+  @param id          {string}
+  @param label       {string}
+  @param name        {string}
+  @param type        {string} any text-like input type
+  @param value       {string}
+  @param help        {string} supporting text, linked with aria-describedby
+  @param prefix      {string} leading icon ligature
+  @param suffix      {string} trailing icon ligature
+  @param outlined    {bool}
+  @param label_above {bool}   label above the well; placeholder may then
+                              hold a real example
+  @param placeholder {string} defaults to " " so the label floats in CSS
+  @param input_attrs {dict}   on the <input>, e.g. {'required': true}
+  @param attrs       {dict}   on the .field
+#}
+{% macro text_field(id, label, name=none, type='text', value=none, help=none, prefix=none, suffix=none, outlined=false, label_above=false, placeholder=none, input_attrs={}, attrs={}) -%}
+{%- if placeholder is sameas none and not label_above %}{% set placeholder = ' ' %}{% endif -%}
+<div{{ _attrs(attrs, 'field' ~ (' outlined' if outlined else '') ~ (' label-above' if label_above else '')) }}>
+  {%- if prefix %}
+  <span class="material-symbols prefix" aria-hidden="true">{{ prefix | e }}</span>
+  {%- endif %}
+  {%- if suffix %}
+  <span class="material-symbols suffix" aria-hidden="true">{{ suffix | e }}</span>
+  {%- endif %}
+  <input id="{{ id | e }}" type="{{ type | e }}"{{ _attrs({'name': name, 'value': value, 'placeholder': placeholder, 'aria-describedby': id ~ '-help' if help else none}) }}{{ _attrs(input_attrs) }}>
+  <label for="{{ id | e }}">{{ label | e }}</label>
+  {%- if help %}
+  <small id="{{ id | e }}-help">{{ help | e }}</small>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Select, enhanced into a menu by FormSelect unless select_attrs carries
+  {'class': 'browser-default'}.
+  @param id           {string}
+  @param label        {string}
+  @param options      {list}   [{value, label, disabled}]
+  @param name         {string}
+  @param selected     {value|list} the selected value, or a list with multiple
+  @param placeholder  {string} a disabled first option, selected while
+                               nothing else is
+  @param multiple     {bool}
+  @param outlined     {bool}
+  @param help         {string} supporting text
+  @param select_attrs {dict}   on the <select>
+  @param attrs        {dict}   on the .field
+  call block: extra <option>/<optgroup> after the options
+#}
+{% macro select(id, label, options=[], name=none, selected=none, placeholder=none, multiple=false, outlined=false, help=none, select_attrs={}, attrs={}) -%}
+{%- set many = selected is iterable and selected is not string -%}
+<div{{ _attrs(attrs, 'field outlined' if outlined else 'field') }}>
+  <select id="{{ id | e }}"{{ _attrs({'name': name, 'multiple': multiple, 'aria-describedby': id ~ '-help' if help else none}) }}{{ _attrs(select_attrs) }}>
+    {%- if placeholder %}
+    <option value="" disabled{% if selected is sameas none or (many and not selected) %} selected{% endif %}>{{ placeholder | e }}</option>
+    {%- endif %}
+    {%- for option in options %}
+    <option value="{{ option.value | e }}"{{ _attrs({'disabled': option.disabled, 'selected': (option.value in selected) if many else (option.value == selected)}) }}>{{ option.label | e }}</option>
+    {%- endfor %}
+    {%- if caller is defined %}
+    {{ caller() }}
+    {%- endif %}
+  </select>
+  <label for="{{ id | e }}">{{ label | e }}</label>
+  {%- if help %}
+  <small id="{{ id | e }}-help">{{ help | e }}</small>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Checkbox: a label wrapping the input.
+  @param label       {string}
+  @param name        {string}
+  @param value       {string}
+  @param checked     {bool}
+  @param disabled    {bool}
+  @param input_attrs {dict}   on the <input>
+  @param attrs       {dict}   on the <label>
+#}
+{% macro checkbox(label, name=none, value=none, checked=false, disabled=false, input_attrs={}, attrs={}) -%}
+<label{{ _attrs(attrs) }}>
+  <input type="checkbox"{{ _attrs({'name': name, 'value': value, 'checked': checked, 'disabled': disabled}) }}{{ _attrs(input_attrs) }}>
+  {{ label | e }}
+</label>
+{%- endmacro %}
+
+{#
+  Radio group: a fieldset whose legend names the question.
+  @param legend   {string}
+  @param name     {string}
+  @param options  {list}   [{value, label, disabled}]
+  @param selected {value}  the checked option's value
+  @param inline   {bool}   one row instead of a stack
+  @param attrs    {dict}   on the <fieldset>
+#}
+{% macro radio_group(legend, name, options, selected=none, inline=false, attrs={}) -%}
+<fieldset{{ _attrs(attrs) }}>
+  <legend>{{ legend | e }}</legend>
+  {%- if inline %}
+  <div class="inline">
+  {%- endif %}
+  {%- for option in options %}
+  <label>
+    <input type="radio" name="{{ name | e }}" value="{{ option.value | e }}"{{ _attrs({'checked': option.value == selected, 'disabled': option.disabled}) }}>
+    {{ option.label | e }}
+  </label>
+  {%- endfor %}
+  {%- if inline %}
+  </div>
+  {%- endif %}
+</fieldset>
+{%- endmacro %}
+
+{#
+  Switch.
+  @param label       {string}
+  @param name        {string}
+  @param checked     {bool}
+  @param disabled    {bool}
+  @param input_attrs {dict}   on the <input>
+  @param attrs       {dict}   on the label.switch
+#}
+{% macro switch(label, name=none, checked=false, disabled=false, input_attrs={}, attrs={}) -%}
+<label{{ _attrs(attrs, 'switch') }}>
+  <input type="checkbox"{{ _attrs({'name': name, 'checked': checked, 'disabled': disabled}) }}{{ _attrs(input_attrs) }}>
+  {{ label | e }}
+</label>
+{%- endmacro %}
+
+{#
+  Icon button; a link when `href` is set. Styles and sizes go in
+  attrs.class, e.g. {'class': 'tonal large'}.
+  @param icon  {string} icon ligature
+  @param label {string} the accessible name; the icon is hidden
+  @param href  {string}
+  @param attrs {dict}
+#}
+{% macro icon_button(icon, label, href=none, attrs={}) -%}
+{%- if href -%}
+<a href="{{ href | e }}" aria-label="{{ label | e }}"{{ _attrs(attrs, 'icon-button') }}>
+{%- else -%}
+<button type="button" aria-label="{{ label | e }}"{{ _attrs(attrs, 'icon-button') }}>
+{%- endif %}
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+{% if href %}</a>{% else %}</button>{% endif %}
+{%- endmacro %}
+
+{%- macro _destination(item, badge=false) -%}
+<a href="{{ item.href | e }}"{{ _attrs({'aria-current': 'page' if item.current else none, 'aria-label': item.aria_label}) }}>
+    <span class="material-symbols" aria-hidden="true">{{ item.icon | e }}</span>
+    {{ item.label | e }}
+    {%- if badge and item.badge %}
+    <span class="badge">{{ item.badge | e }}</span>
+    {%- endif %}
+  </a>
+{%- endmacro -%}
+
+{#
+  Navigation bar: 3-5 destinations at the bottom of compact windows.
+  @param items      {list}   [{label, href, icon, current, aria_label}];
+                             exactly one is current
+  @param label      {string} the landmark's name
+  @param horizontal {bool}   icon and label on one row, for medium windows
+  @param fixed      {bool}   stick to the bottom of the viewport
+  @param attrs      {dict}
+#}
+{% macro navigation_bar(items, label='Main', horizontal=false, fixed=false, attrs={}) -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs, 'navigation-bar' ~ (' horizontal' if horizontal else '') ~ (' fixed' if fixed else '')) }}>
+  {%- for item in items %}
+  {{ _destination(item) }}
+  {%- endfor %}
+</nav>
+{%- endmacro %}
+
+{#
+  Navigation rail along the leading edge.
+  @param items      {list}   [{label, href, icon, current, badge, aria_label}];
+                             put a badge's count in aria_label too, e.g.
+                             "Inbox, 3 unread"
+  @param label      {string} the landmark's name
+  @param menu_label {string} name of the expand/collapse button; none drops it
+  @param fab        {dict}   {label, icon, href} - the compose-style action
+  @param expanded   {bool}
+  @param modal      {bool}   keep the expanded rail an overlay at every width
+  @param attrs      {dict}
+#}
+{% macro navigation_rail(items, label='Main', menu_label='Menu', fab=none, expanded=false, modal=false, attrs={}) -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs, 'navigation-rail' ~ (' expanded' if expanded else '') ~ (' modal' if modal else '')) }}>
+  {%- if menu_label %}
+  <button type="button" aria-label="{{ menu_label | e }}">
+    <span class="material-symbols" aria-hidden="true">menu</span>
+  </button>
+  {%- endif %}
+  {%- if fab %}
+  <a class="button" href="{{ fab.href | e }}">
+    <span class="material-symbols" aria-hidden="true">{{ fab.icon | e }}</span>
+    <span>{{ fab.label | e }}</span>
+  </a>
+  {%- endif %}
+  {%- for item in items %}
+  {{ _destination(item, badge=true) }}
+  {%- endfor %}
+</nav>
+{%- endmacro %}
+
+{#
+  Accordion of native <details>.
+  @param items {list}   [{summary, content, icon, open}]. Text content goes
+                        in a <p>; markupsafe.Markup content goes in a <div>
+                        as is. Keep links and buttons out of the summary.
+  @param name  {string} a shared name makes the items exclusive
+  @param attrs {dict}
+#}
+{% macro accordion(items, name=none, attrs={}) -%}
+<div{{ _attrs(attrs, 'accordion') }}>
+  {%- for item in items %}
+  <details{{ _attrs({'name': name, 'open': item.open}) }}>
+    <summary>
+      {%- if item.icon %}
+      <span class="material-symbols" aria-hidden="true">{{ item.icon | e }}</span>
+      {%- endif %}
+      {{ item.summary | e }}
+    </summary>
+    {%- if item.content is escaped %}
+    <div>{{ item.content }}</div>
+    {%- else %}
+    <p>{{ item.content | e }}</p>
+    {%- endif %}
+  </details>
+  {%- endfor %}
+</div>
+{%- endmacro %}

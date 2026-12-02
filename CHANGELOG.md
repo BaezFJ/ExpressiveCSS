@@ -10,6 +10,10 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `@expressivecss/expressive` now ships the agent skills. Run `npx expressive-skills`
   to link them into `.agents/skills` and `.claude/skills`. The links point into
   `node_modules`, so `npm update` updates the skills with the framework.
+- Jinja macros in `templates/jinja/expressive.html.jinja` render dialogs,
+  bottom and side sheets, menus, tabs, text fields, selects, checkboxes,
+  radio groups, switches, icon buttons, navigation bars and rails, and
+  accordions from Jinja2 templates. Copy the file into your app; see `templates/jinja/README.md`.
 
 ### Changed
 

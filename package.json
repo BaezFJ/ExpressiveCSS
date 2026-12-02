@@ -67,6 +67,7 @@
     "cli",
     "skills",
     "src/sass",
+    "templates",
     "CHANGELOG.md"
   ],
   "publishConfig": {
