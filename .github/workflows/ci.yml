@@ -21,14 +21,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # package.json "engines" declares >=20.19.0 (setup-node resolves 20 to the
-        # latest 20.x), so 20 has to keep building.
-        # It cannot run the tests, though -- see the test step below -- and it
-        # cannot run any `docs:*` script either: astro 7 declares
-        # ">=22.12.0". Both are tooling requirements, not the package's, so
-        # neither is a reason to raise "engines". The documentation build is a
-        # job of its own below, on a single version, for that reason.
-        node: [20, 22, 24]
+        # package.json "engines" declares ^22.18.0 || >=24.11.0, the range of
+        # the expressive-build CLI's @babel/parser 8 dependency. setup-node
+        # resolves each major to its latest release.
+        node: [22, 24]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -44,7 +40,6 @@ jobs:
       # A squash merge can leave the roadmap's recorded revision outside all
       # branch histories. Fetch it explicitly for the source-link assertions.
       - name: Fetch the recorded capability source revision
-        if: matrix.node != 20
         run: |
           capability_revision="$(node -e '
             const { sourceRevision } = require("./docs/src/data/component-decisions.json");
@@ -61,18 +56,11 @@ jobs:
       # so a stale or missing bundle would test stale code.
       - run: npm run build
 
-      # Skipped on 20 because the test tooling, not the package, needs newer:
-      # jsdom 30 declares engines "^22.22.2 || ^24.15.0 || >=26.0.0", and its
-      # undici dependency calls webidl.util.markAsUncloneable, which does not
-      # exist on Node 20. Consumers never load jsdom, so this is not a reason
-      # to raise the package's own "engines" -- Node 20 still has to build.
       # tests/jinja-macros.test.js renders templates/jinja with real Jinja2.
       # The runner's system Python is externally managed (PEP 668), hence the flag.
       - run: python3 -m pip install --user --break-system-packages jinja2==3.1.6
-        if: matrix.node != 20
 
       - run: npm run test:node
-        if: matrix.node != 20
 
       - run: node scripts/verify-packages.mjs framework extras
         if: matrix.node == 24
@@ -119,9 +107,8 @@ jobs:
   # fragment could have been checked against. scripts/verify-site.mjs asks all
   # of that of _site/, and docs:build chains it.
   #
-  # Its own job rather than a step in the matrix above: astro 7 declares
-  # ">=22.12.0", so it cannot run on the Node 20 leg, and building the site
-  # three times to learn the same thing helps nobody.
+  # Its own job rather than a step in the matrix above: building the site
+  # once per Node version would learn the same thing twice.
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 15

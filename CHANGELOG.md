@@ -17,10 +17,10 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `@expressivecss/expressive` now requires Node 20.19 or newer. Its `entities`
-  dependency, used by the `expressive-build` CLI, moved to version 9, which
-  requires Node 20.19. If you use an older Node 20 release, upgrade Node before
-  updating ExpressiveCSS.
+- `@expressivecss/expressive` now requires Node 22.18 or newer within 22, or
+  Node 24.11 or newer. Node 20 is no longer supported. The `expressive-build`
+  CLI's `@babel/parser` and `@babel/types` dependencies moved to version 8,
+  which requires that range. Upgrade Node before updating ExpressiveCSS.
 - The agent skill chooses buttons by emphasis, following Material's button
   hierarchy guidance. The component chooser ranks each button type as high
   (FAB, filled, split button, standard button group), medium (tonal, elevated,
