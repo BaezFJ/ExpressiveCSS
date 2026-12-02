@@ -27,6 +27,9 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   show more, hover card, KPI, countdown, menubar and table of contents. The
   `select` macro writes a `parent` option key as `data-parent`, for tree
   selects.
+- Jinja macros for card reveals and status bars, and the extras marquee,
+  loading overlay, month calendar, color swatches, mega menu, transfer list
+  and skeleton.
 
 ### Changed
 

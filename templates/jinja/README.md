@@ -80,6 +80,15 @@ Then import the macros you need:
 | `menubar(label, menus, attrs)` | `.menubar` of menu triggers and their `<menu>`s (extras) | none |
 | `table_of_contents(items, label, attrs)` | named `<nav>` with the `.table-of-contents` list Scrollspy highlights (extras) | none |
 | `avatar_group(people, more, more_label, size, attrs)` | `.avatar-group` of avatars and a count of the rest | none |
+| `card_reveal(id, title, image, trigger_label, image_alt, subhead, level, attrs)` | card with a button over the media that opens an `<aside>` of details | the details |
+| `marquee(label, items, attrs)` | `.marquee` with its list and the hidden copy, links out of the tab order (extras) | none |
+| `loading_overlay(label, busy, tag, attrs)` | `.loading-overlay` region and its indicator; the page toggles `aria-busy` (extras) | the region's content |
+| `calendar(caption, weekdays, weeks, attrs)` | `table.calendar` month of days and events; the page computes the weeks (extras) | none |
+| `color_swatches(legend, name, colors, selected, custom_name, custom_label, custom_value, attrs)` | `fieldset.color-swatches` of color radios, plus an optional color input (extras) | none |
+| `mega_menu(items, label, level, attrs)` | `nav.mega-menu` of links and popover panels of grouped links (extras) | none |
+| `status_bar(items, label, attrs)` | `footer.status-bar`, or a named region when `label` is set, of buttons, links and text | none |
+| `transfer_list(name, available, chosen, available_label, chosen_label, add_label, add_all_label, remove_label, remove_all_label, attrs)` | `.transfer-list`: two checkbox lists and the four move buttons (extras) | none |
+| `skeleton(lines, avatar, label, attrs)` | a busy row of `.skeleton` shapes and its hidden status (extras) | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -90,9 +99,12 @@ so write a text field with the class and pass `data` in `Autocomplete.init()`:
 Snackbars are built by script too (`new Expressive.Snackbar()`), so they have
 no macro either. A tree select is `select` with
 `select_attrs={"data-tree": true}` and a `parent` key on each child option.
+Input masks and currency inputs are text fields with a data attribute:
+`input_attrs={"data-mask": "(000) 000-0000", "inputmode": "numeric"}` or
+`input_attrs={"data-currency": "EUR", "inputmode": "decimal"}`.
 Date and time pickers are text fields with a class:
 `text_field("due", "Due date", input_attrs={"class": "date-picker"})`, or
-`time-picker`. Card reveals, tooltips and badges have no macro yet; write
+`time-picker`. Tooltips and badges have no macro yet; write
 their markup from llm.md. Macros marked (extras) render components from
 `@expressivecss/extras`, so load that package too.
 

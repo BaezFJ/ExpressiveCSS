@@ -1516,3 +1516,280 @@
   {%- endif %}
 </div>
 {%- endmacro %}
+
+{#
+  Card whose button over the media opens more details below it. Cards
+  initializes it.
+  @param id            {string} the details panel's id
+  @param title         {string}
+  @param image         {string} media src
+  @param trigger_label {string} the button's name, e.g. "Toggle contact
+                                details"
+  @param image_alt     {string}
+  @param subhead       {string}
+  @param level         {int}    the title's heading level
+  @param attrs         {dict}   e.g. {'class': 'filled'}
+  call block: the details panel's content
+#}
+{% macro card_reveal(id, title, image, trigger_label, image_alt='', subhead=none, level=3, attrs={}) -%}
+<article{{ _attrs(attrs) }}>
+  <figure>
+    <img src="{{ image | e }}" alt="{{ image_alt | e }}">
+    <button type="button" class="card-reveal-trigger" aria-label="{{ trigger_label | e }}" aria-controls="{{ id | e }}"></button>
+  </figure>
+  <header class="card-reveal-summary">
+    <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+    {%- if subhead %}
+    <p class="subhead">{{ subhead | e }}</p>
+    {%- endif %}
+  </header>
+  <aside id="{{ id | e }}">
+    {%- if caller is defined %}
+    {{ caller() }}
+    {%- endif %}
+  </aside>
+</article>
+{%- endmacro %}
+
+{%- macro _marquee_items(items, copy) -%}
+{%- for item in items %}
+<li>
+  {%- if item.href %}<a href="{{ item.href | e }}"{% if copy %} tabindex="-1"{% endif %}>{% endif -%}
+  {%- if item.image %}<img src="{{ item.image | e }}" alt="{{ item.alt | e }}">{% else %}{{ item.text | e }}{% endif -%}
+  {%- if item.href %}</a>{% endif -%}
+</li>
+{%- endfor %}
+{%- endmacro -%}
+
+{#
+  Marquee: a strip that scrolls without end. The hidden copy it needs is
+  written for you. Needs @expressivecss/extras.
+  @param label {string} the list's accessible name
+  @param items {list}   [{image, alt, text, href}]; an image, else text
+  @param attrs {dict}   e.g. {'class': 'fade reverse'}
+#}
+{% macro marquee(label, items, attrs={}) -%}
+<div{{ _attrs(attrs, 'marquee') }}>
+  <ul class="marquee-content" aria-label="{{ label | e }}">
+    {{- _marquee_items(items, false) | indent(4) }}
+  </ul>
+  <ul class="marquee-content" aria-hidden="true">
+    {{- _marquee_items(items, true) | indent(4) }}
+  </ul>
+</div>
+{%- endmacro %}
+
+{#
+  Loading overlay: a region that blocks input while aria-busy is "true".
+  The page sets and removes aria-busy. Needs @expressivecss/extras.
+  @param label {string} the indicator's name, e.g. "Saving"
+  @param busy  {bool}   busy from the start
+  @param tag   {string} div, form or section
+  @param attrs {dict}
+  call block: the region's content
+#}
+{% macro loading_overlay(label='Loading', busy=false, tag='div', attrs={}) -%}
+{%- set tag = tag if tag in ['div', 'form', 'section'] else 'div' -%}
+<{{ tag }}{{ _attrs({'aria-busy': 'true' if busy else none}) }}{{ _attrs(attrs, 'loading-overlay') }}>
+  {{ loading_indicator(label, contained=true) }}
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</{{ tag }}>
+{%- endmacro %}
+
+{#
+  Month calendar on a table. The page computes the days. Needs
+  @expressivecss/extras.
+  @param caption  {string} the month, e.g. "October 2026"
+  @param weekdays {list}   [{label, name}], e.g. {label: 'Sun', name: 'Sunday'}
+  @param weeks    {list}   one list per week of [{date, label, outside, today,
+                           events}]: date is ISO, label the day number,
+                           outside marks another month's day, events are
+                           [{label, href}]
+  @param attrs    {dict}
+#}
+{% macro calendar(caption, weekdays, weeks, attrs={}) -%}
+<table{{ _attrs(attrs, 'calendar') }}>
+  <caption>{{ caption | e }}</caption>
+  <thead>
+    <tr>
+      {%- for d in weekdays %}
+      <th scope="col"><abbr title="{{ d.name | e }}">{{ d.label | e }}</abbr></th>
+      {%- endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {%- for week in weeks %}
+    <tr>
+      {%- for day in week %}
+      <td{{ _attrs({'class': 'outside' if day.outside else none, 'aria-current': 'date' if day.today else none}) }}>
+        <time datetime="{{ day.date | e }}">{{ day.label | e }}</time>
+        {%- if day.events %}
+        <ul class="calendar-events">
+          {%- for ev in day.events %}
+          <li>{% if ev.href %}<a href="{{ ev.href | e }}">{{ ev.label | e }}</a>{% else %}{{ ev.label | e }}{% endif %}</li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </td>
+      {%- endfor %}
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro %}
+
+{#
+  Color swatches on native radios. Needs @expressivecss/extras.
+  @param legend       {string}
+  @param name         {string}
+  @param colors       {list}   [{value, label}]; value goes into a style
+                               attribute, so take it from your own palette,
+                               never from user input
+  @param selected     {string} the checked value
+  @param custom_name  {string} adds an <input type="color"> with this name
+  @param custom_label {string}
+  @param custom_value {string}
+  @param attrs        {dict}
+#}
+{% macro color_swatches(legend, name, colors, selected=none, custom_name=none, custom_label='Custom color', custom_value='#000000', attrs={}) -%}
+<fieldset{{ _attrs(attrs, 'color-swatches') }}>
+  <legend>{{ legend | e }}</legend>
+  {%- for c in colors %}
+  <label><span class="visually-hidden">{{ c.label | e }}</span><input type="radio" name="{{ name | e }}" value="{{ c.value | e }}" style="--md-comp-color-swatch-color: {{ c.value | e }}"{{ _attrs({'checked': c.value == selected}) }}></label>
+  {%- endfor %}
+  {%- if custom_name %}
+  <label><span class="visually-hidden">{{ custom_label | e }}</span><input type="color" name="{{ custom_name | e }}" value="{{ custom_value | e }}"></label>
+  {%- endif %}
+</fieldset>
+{%- endmacro %}
+
+{#
+  Mega menu: site links whose top buttons open panels of grouped links, on
+  native popovers. Needs @expressivecss/extras.
+  @param items {list}   [{label, href, current}] links and [{label, id,
+                        sections}] panels; sections are [{title, links:
+                        [{label, href, description}]}]
+  @param label {string} the landmark's name
+  @param level {int}    the section headings' level
+  @param attrs {dict}
+#}
+{% macro mega_menu(items, label='Main', level=2, attrs={}) -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs, 'mega-menu') }}>
+  {%- for item in items %}
+  {%- if item.sections %}
+  <button type="button" popovertarget="{{ item.id | e }}">{{ item.label | e }}</button>
+  <div id="{{ item.id | e }}" class="mega-menu-panel" popover>
+    {%- for section in item.sections %}
+    <section>
+      <h{{ level | int }}>{{ section.title | e }}</h{{ level | int }}>
+      <ul>
+        {%- for link in section.links %}
+        <li><a href="{{ link.href | e }}">{{ link.label | e }}{% if link.description %}<small>{{ link.description | e }}</small>{% endif %}</a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <a href="{{ item.href | e }}"{{ _attrs({'aria-current': 'page' if item.current else none}) }}>{{ item.label | e }}</a>
+  {%- endif %}
+  {%- endfor %}
+</nav>
+{%- endmacro %}
+
+{#
+  Status bar along the bottom of an app shell.
+  @param items {list}   [{text, icon, label, href, action, end, low, status,
+                        disabled}]: href makes a link, action a button, and
+                        anything else read-only text. label names a control
+                        with no visible text and repeats its numbers ("0
+                        errors"); end starts the trailing group; low hides
+                        it below 600px; status marks the one text item whose
+                        text changes.
+  @param label {string} a page that already has a footer passes a name, and
+                        the bar becomes a named region instead
+  @param attrs {dict}   e.g. {'class': 'vibrant'}
+#}
+{% macro status_bar(items, label=none, attrs={}) -%}
+{%- set tag = 'div' if label else 'footer' -%}
+<{{ tag }}{{ _attrs({'role': 'region' if label else none, 'aria-label': label}) }}{{ _attrs(attrs, 'status-bar') }}>
+  {%- for item in items %}
+  {%- set own = {'class': 'end' if item.end else none, 'data-priority': 'low' if item.low else none} %}
+  {%- set control = item.href or item.action %}
+  {%- if item.href %}
+  <a href="{{ item.href | e }}"{{ _attrs(own) }}{{ _attrs({'aria-label': item.label}) }}>
+  {%- elif item.action %}
+  <button type="button"{{ _attrs(own) }}{{ _attrs({'aria-label': item.label, 'disabled': item.disabled}) }}>
+  {%- else %}
+  <span{{ _attrs(own) }}{{ _attrs({'role': 'status' if item.status else none}) }}>
+  {%- endif -%}
+    {%- if item.icon %}<span class="material-symbols" aria-hidden="true">{{ item.icon | e }}</span>{% endif -%}
+    {%- if item.text %}{% if control or item.icon %}<span>{{ item.text | e }}</span>{% else %}{{ item.text | e }}{% endif %}{% endif -%}
+  {%- if item.href %}</a>{% elif item.action %}</button>{% else %}</span>{% endif %}
+  {%- endfor %}
+</{{ tag }}>
+{%- endmacro %}
+
+{%- macro _transfer_rows(options) -%}
+{%- for option in options %}
+    <li><label><input type="checkbox" value="{{ option.value | e }}"{{ _attrs({'disabled': option.disabled}) }}> {{ option.label | e }}</label></li>
+{%- endfor %}
+{%- endmacro -%}
+
+{#
+  Transfer list: moves options between two lists and submits the chosen
+  ones under `name`, in order. Keep it inside its form. Needs
+  @expressivecss/extras.
+  @param name             {string}
+  @param available        {list}   [{value, label, disabled}]
+  @param chosen           {list}   rows already chosen, in order
+  @param available_label  {string} the available list's name
+  @param chosen_label     {string}
+  @param add_label        {string} the four buttons' names
+  @param add_all_label    {string}
+  @param remove_label     {string}
+  @param remove_all_label {string}
+  @param attrs            {dict}
+#}
+{% macro transfer_list(name, available, chosen=[], available_label='Available', chosen_label='Chosen', add_label='Add checked', add_all_label='Add all', remove_label='Remove checked', remove_all_label='Remove all', attrs={}) -%}
+<div data-name="{{ name | e }}"{{ _attrs(attrs, 'transfer-list') }}>
+  <ul class="list transfer-available" aria-label="{{ available_label | e }}">
+    {{- _transfer_rows(available) }}
+  </ul>
+  <div class="transfer-actions">
+    {%- for key, icon, text in [('add', 'chevron_right', add_label), ('add-all', 'keyboard_double_arrow_right', add_all_label), ('remove', 'chevron_left', remove_label), ('remove-all', 'keyboard_double_arrow_left', remove_all_label)] %}
+    <button type="button" class="icon-button" data-transfer="{{ key }}" aria-label="{{ text | e }}">
+      <span class="material-symbols" aria-hidden="true">{{ icon }}</span>
+    </button>
+    {%- endfor %}
+  </div>
+  <ul class="list transfer-chosen" aria-label="{{ chosen_label | e }}">
+    {{- _transfer_rows(chosen) }}
+  </ul>
+</div>
+{%- endmacro %}
+
+{#
+  Skeleton placeholder for a row that is loading, such as a fragment the
+  page fetches after load. Swap in the content and its aria-busy goes with
+  it. Needs @expressivecss/extras.
+  @param lines  {int}    text lines; the last runs shorter
+  @param avatar {bool}   a circle before the lines
+  @param label  {string} the visually hidden status text
+  @param attrs  {dict}   on the busy row
+#}
+{% macro skeleton(lines=2, avatar=false, label='Loading', attrs={}) -%}
+<p class="visually-hidden" role="status">{{ label | e }}</p>
+<div aria-busy="true"{{ _attrs(attrs, 'flex gap-4') }}>
+  {%- if avatar %}
+  <div class="skeleton circle"></div>
+  {%- endif %}
+  <div class="flex-1">
+    {%- for _ in range(lines | int) %}
+    <div class="skeleton text"></div>
+    {%- endfor %}
+  </div>
+</div>
+{%- endmacro %}

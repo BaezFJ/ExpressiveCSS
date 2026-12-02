@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -115,7 +115,17 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 <p role="timer">{{ countdown(9, digits=2) }}:{{ countdown(1200) }}</p>
 {{ menubar("Editor", [{"id": "file-menu", "label": "File", "items": [{"label": "New"}]}, {"id": "edit-menu", "label": "Edit", "items": [{"label": "Undo"}]}]) }}
 {{ table_of_contents([{"id": "intro", "label": "Introduction"}, {"id": "setup", "label": "Setup"}]) }}
-{{ avatar_group([{"name": "Ada Lovelace", "src": "ada.jpg"}, {"name": "Grace Hopper", "initials": "GH"}], more=3) }}`;
+{{ avatar_group([{"name": "Ada Lovelace", "src": "ada.jpg"}, {"name": "Grace Hopper", "initials": "GH"}], more=3) }}
+{% call card_reveal("ana-contact", "Ana Russo", "ana.jpg", "Toggle contact details", image_alt="Portrait of Ana Russo", subhead="Sibling", attrs={"class": "filled"}) %}<p>Call (650) 555-1234</p>{% endcall %}
+{{ marquee("Customers", [{"image": "launchpad.svg", "alt": "Launchpad"}, {"image": "greenleaf.svg", "alt": "Greenleaf", "href": "/customers/greenleaf"}], attrs={"class": "fade"}) }}
+{% call loading_overlay("Saving", tag="form", attrs={"method": "post"}) %}{{ text_field("oname", "Name") }}{% endcall %}
+{{ loading_overlay(busy=true, tag="script") }}
+{{ calendar("October 2026", [{"label": "Sun", "name": "Sunday"}, {"label": "Mon", "name": "Monday"}], [[{"date": "2026-09-27", "label": 27, "outside": true}, {"date": "2026-10-15", "label": 15, "today": true, "events": [{"label": "Standup", "href": "/events/standup"}, {"label": "Lunch"}]}]]) }}
+{{ color_swatches("Label color", "label-color", [{"value": "#6750a4", "label": "Purple"}, {"value": "#386a20", "label": "Green"}], selected="#386a20", custom_name="label-color-custom", custom_value="#ff8800") }}
+{{ mega_menu([{"label": "Home", "href": "/", "current": true}, {"label": "Products", "id": "products", "sections": [{"title": "Build", "links": [{"label": "Editor", "href": "/editor", "description": "Write and preview"}]}]}], label="Site") }}
+{{ status_bar([{"icon": "terminal", "label": "Remote: SSH devbox", "action": true}, {"icon": "fork_right", "text": "master", "label": "Branch master, switch branch", "action": true}, {"icon": "error", "text": "0", "label": "0 errors", "href": "#problems"}, {"text": "Ln 42, Col 7", "status": true}, {"text": "UTF-8", "low": true}, {"icon": "notifications", "label": "Notifications", "action": true, "end": true}], label="Editor status") }}
+{{ transfer_list("toppings", [{"value": "olives", "label": "Olives"}, {"value": "peppers", "label": "Peppers", "disabled": true}], chosen=[{"value": "mushrooms", "label": "Mushrooms"}], available_label="Available toppings", chosen_label="Chosen toppings") }}
+{{ skeleton(lines=2, avatar=true, label="Loading messages") }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -210,4 +220,16 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<div aria-label="Editor" class="menubar">\s*<button type="button" class="menu-trigger" data-target="file-menu">File<\/button>[\s\S]*?<menu id="edit-menu">\s*<li><button type="button">Undo<\/button><\/li>/, 'menus read the items key, not dict.items');
   assert.match(escaped, /<nav aria-label="On this page">\s*<ul class="section table-of-contents">\s*<li><a href="#intro">Introduction<\/a><\/li>/);
   assert.match(escaped, /<div class="avatar-group">\s*<img src="ada.jpg" alt="Ada Lovelace" class="avatar small">[\s\S]*?<span role="img" aria-label="3 more people" class="avatar small">\+3<\/span>/);
+  assert.match(escaped, /<figure>\s*<img src="ana.jpg" alt="Portrait of Ana Russo">\s*<button type="button" class="card-reveal-trigger" aria-label="Toggle contact details" aria-controls="ana-contact"><\/button>\s*<\/figure>\s*<header class="card-reveal-summary">[\s\S]*?<aside id="ana-contact">\s*<p>Call/);
+  assert.match(escaped, /<ul class="marquee-content" aria-label="Customers">\s*<li><img src="launchpad.svg" alt="Launchpad"><\/li>\s*<li><a href="\/customers\/greenleaf"><img/);
+  assert.match(escaped, /<ul class="marquee-content" aria-hidden="true">\s*<li><img src="launchpad.svg" alt="Launchpad"><\/li>\s*<li><a href="\/customers\/greenleaf" tabindex="-1">/, 'the hidden copy takes its links out of the tab order');
+  assert.match(escaped, /<form class="loading-overlay" method="post">\s*<span role="status" aria-label="Saving" class="loading-indicator contained"><\/span>/);
+  assert.match(escaped, /<div aria-busy="true" class="loading-overlay">/, 'an unknown tag falls back to div');
+  assert.match(escaped, /<th scope="col"><abbr title="Sunday">Sun<\/abbr><\/th>[\s\S]*?<td class="outside">\s*<time datetime="2026-09-27">27<\/time>\s*<\/td>\s*<td aria-current="date">\s*<time datetime="2026-10-15">15<\/time>\s*<ul class="calendar-events">\s*<li><a href="\/events\/standup">Standup<\/a><\/li>\s*<li>Lunch<\/li>/);
+  assert.match(escaped, /value="#386a20" style="--md-comp-color-swatch-color: #386a20" checked>[\s\S]*?<input type="color" name="label-color-custom" value="#ff8800">/);
+  assert.match(escaped, /<nav aria-label="Site" class="mega-menu">\s*<a href="\/" aria-current="page">Home<\/a>\s*<button type="button" popovertarget="products">Products<\/button>\s*<div id="products" class="mega-menu-panel" popover>\s*<section>\s*<h2>Build<\/h2>\s*<ul>\s*<li><a href="\/editor">Editor<small>Write and preview<\/small><\/a><\/li>/);
+  assert.match(escaped, /<div role="region" aria-label="Editor status" class="status-bar">\s*<button type="button" aria-label="Remote: SSH devbox"><span[^>]*>terminal<\/span><\/button>/);
+  assert.match(escaped, /<a href="#problems" aria-label="0 errors"><span[^>]*>error<\/span><span>0<\/span><\/a>\s*<span role="status">Ln 42, Col 7<\/span>\s*<span data-priority="low">UTF-8<\/span>\s*<button type="button" class="end" aria-label="Notifications">/);
+  assert.match(escaped, /<div data-name="toppings" class="transfer-list">\s*<ul class="list transfer-available" aria-label="Available toppings">[\s\S]*?value="peppers" disabled> Peppers[\s\S]*?data-transfer="remove-all" aria-label="Remove all">[\s\S]*?<ul class="list transfer-chosen" aria-label="Chosen toppings">\s*<li><label><input type="checkbox" value="mushrooms"> Mushrooms/);
+  assert.match(escaped, /<p class="visually-hidden" role="status">Loading messages<\/p>\s*<div aria-busy="true" class="flex gap-4">\s*<div class="skeleton circle"><\/div>\s*<div class="flex-1">\s*<div class="skeleton text"><\/div>\s*<div class="skeleton text"><\/div>\s*<\/div>/);
 });
