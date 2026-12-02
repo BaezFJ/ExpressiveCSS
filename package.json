@@ -127,7 +127,7 @@
     "build:used": "node cli/expressive-build.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
   "browserslist": [
     "last 5 Chrome versions",

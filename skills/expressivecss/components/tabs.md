@@ -9,7 +9,7 @@ Component ID: `tabs`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `725bbe0e127dbe0a6516feb4b12cca62218836b2bb103dfe0cd3b373d46634dc`
+Contract SHA-256: `521c0cae74975025784dd1341ebb7dea9616b4f9eedad11070f926dca3eb6e94`
 
 #### Selection and adaptation
 

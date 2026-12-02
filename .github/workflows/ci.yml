@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # package.json "engines" declares >=20, so 20 has to keep building.
+        # package.json "engines" declares >=20.19.0 (setup-node resolves 20 to the
+        # latest 20.x), so 20 has to keep building.
         # It cannot run the tests, though -- see the test step below -- and it
         # cannot run any `docs:*` script either: astro 7 declares
         # ">=22.12.0". Both are tooling requirements, not the package's, so
