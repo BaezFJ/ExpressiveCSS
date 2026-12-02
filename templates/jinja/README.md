@@ -37,6 +37,18 @@ Then import the macros you need:
 | `navigation_bar(items, label, horizontal, fixed, attrs)` | `nav.navigation-bar` of destinations | none |
 | `navigation_rail(items, label, menu_label, fab, expanded, modal, attrs)` | `nav.navigation-rail` with menu button, optional FAB and badged destinations | none |
 | `accordion(items, name, attrs)` | `.accordion` of `<details>`; a shared `name` makes it exclusive | none |
+| `button(label, icon, trailing_icon, href, type, icon_only, disabled, attrs)` | common button, or `a.button` when `href` is set; FABs too, with `circle extra` or `extend small` in `attrs.class` | none |
+| `breadcrumbs(items, label, attrs)` | named `<nav>` with an `<ol>`; the last item is the current page | none |
+| `card(title, subhead, text, image, image_alt, href, actions, level, attrs)` | `<article>` card; `href` makes it one `a.primary-action` link | extra content |
+| `alert(message, title, icon, critical, dismiss_label, level, attrs)` | `.alert` with an optional close button | `.alert-actions` buttons |
+| `list(items, segmented, label, attrs)` | `ul.list` of rows; rows with `href` are links | extra `<li>` rows |
+| `pagination(current, total, url, window, label, prev_label, next_label, attrs)` | `nav.pagination`: previous, the pages around `current`, next; `url` has `{page}` where the number goes | none |
+| `chip(label, icon, image, action, remove_label, attrs)` | display chip, assist chip (`action`) or input chip (`remove_label`) | none |
+| `filter_chip(id, label, name, value, checked, disabled, icon, input_attrs, attrs)` | `input.chip-input` and its `label.chip` | none |
+| `slider(label, name, value, min, max, step, icon, disabled, input_attrs, attrs)` | `.slider` around a named range input | none |
+| `progress(label, value, max, circular, attrs)` | native `<progress>` bar or circular spinner; no `value` is indeterminate | none |
+| `search_bar(label, name, value, icon, landmark, input_attrs, attrs)` | `search.search-bar`; wrap it in a `<form>` to submit | trailing buttons or a docked `.search-view` |
+| `avatar(name, src, initials, icon, decorative, attrs)` | `.avatar` image, initials or icon | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -45,7 +57,8 @@ There is no autocomplete macro. Its suggestions can only be set from script,
 so write a text field with the class and pass `data` in `Autocomplete.init()`:
 `text_field("city", "City", input_attrs={"class": "autocomplete"})`.
 Snackbars are built by script too (`new Expressive.Snackbar()`), so they have
-no macro either.
+no macro either. Range sliders (two inputs in one `.slider`), FAB menus and
+card reveals have no macro yet; write their markup from llm.md.
 
 - Text arguments are escaped whether autoescape is on or off. To pass HTML,
   wrap it in `markupsafe.Markup`.

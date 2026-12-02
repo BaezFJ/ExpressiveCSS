@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -50,7 +50,32 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {{ text_field("co", "Company", label_above=true, outlined=true) }}
 {{ select("fruit", "Fruit", options=[{"value": 1, "label": "One"}, {"value": 12, "label": "Twelve"}], selected=12, placeholder="Choose") }}
 {{ select("many", "Many", options=[{"value": "a", "label": "A"}, {"value": "b", "label": "B"}], selected=["b"], multiple=true, help="Pick any") }}
-{{ select("plain", "Plain", options=[{"value": "a", "label": "A"}], placeholder="Choose", select_attrs={"class": "browser-default"}) }}`;
+{{ select("plain", "Plain", options=[{"value": "a", "label": "A"}], placeholder="Choose", select_attrs={"class": "browser-default"}) }}
+{{ button("Create", icon="add") }}
+{{ button("Send", trailing_icon="send", type="submit", attrs={"class": "tonal medium"}) }}
+{{ button("Add", icon="add", icon_only=true, attrs={"class": "circle extra"}) }}
+{{ button("Gone", href="/gone", disabled=true) }}
+{{ breadcrumbs([{"label": "Home", "href": "/"}, {"label": "Data & <more>", "href": "/data"}]) }}
+{% call card("Weekend", subhead="Three days", text="Trails.", image="m.jpg", actions=[{"label": "Share", "variant": "text"}, {"label": "View", "href": "/trip", "variant": "tonal"}], attrs={"class": "outlined"}) %}<p>Extra</p>{% endcall %}
+{{ card("Reservation", text="Open it.", href="/r/42", actions=[{"label": "Ignored"}], level=2) }}
+{{ alert("Trial ends soon.", icon="info") }}
+{% call alert("Card declined.", title="Payment failed", icon="error", critical=true, dismiss_label="Dismiss") %}{{ button("Retry", attrs={"class": "text"}) }}{% endcall %}
+{{ list([{"label": "Inbox", "icon": "inbox", "meta": "3"}, {"label": "Starred", "selected": true, "supporting": "Important"}, {"label": "Sent", "href": "/sent", "icon": "send", "selected": true, "trailing": "chevron_right"}], label="Folders", segmented=true) }}
+{{ pagination(1, 5) }}
+{{ pagination(7, 20, url="/items?p={page}&sort=new", attrs={"class": "nowrap"}) }}
+{{ chip("Info", attrs={"class": "outlined"}) }}
+{{ chip("Jane", image="jane.jpg") }}
+{{ chip("Add to calendar", icon="event", action=true) }}
+{{ chip("Tag", remove_label="Remove Tag") }}
+{{ filter_chip("f-flights", "Flights", name="kind", value="flights", checked=true) }}
+{{ slider("Volume", name="vol", value=0, icon="volume_up", attrs={"class": "m"}) }}
+{{ progress("Upload", value=70) }}
+{{ progress("Loading", circular=true, attrs={"class": "small"}) }}
+{{ progress("Sync", value=3, max=4, circular=true) }}
+{% call search_bar("Search recipes") %}{{ icon_button("tune", "Filters") }}{% endcall %}
+{{ avatar("Ada Lovelace", src="ada.jpg") }}
+{{ avatar("Grace Hopper", initials="GH", attrs={"class": "small"}) }}
+{{ avatar("Guest", decorative=true) }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -81,4 +106,25 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /Inbox\s*<span class="badge">3<\/span>/);
   assert.match(escaped, /<details name="faq" open>\s*<summary>\s*Plan\?\s*<\/summary>\s*<p>Yes &lt;now&gt;\.<\/p>/);
   assert.match(escaped, /<div><ul><li>One<\/li><\/ul><\/div>/, 'Markup content passes through unescaped');
+  assert.match(escaped, /<button type="button"><span class="material-symbols" aria-hidden="true">add<\/span><span>Create<\/span><\/button>/);
+  assert.match(escaped, /<button type="submit" class="tonal medium"><span>Send<\/span><span class="material-symbols"/);
+  assert.match(escaped, /<button type="button" aria-label="Add" class="circle extra"><span class="material-symbols" aria-hidden="true">add<\/span><\/button>/);
+  assert.match(escaped, /<a aria-disabled="true" class="button"><span>Gone<\/span><\/a>/, 'a disabled link drops its href');
+  assert.match(escaped, /<li><a href="\/data" aria-current="page">Data &amp; &lt;more&gt;<\/a><\/li>/);
+  assert.match(escaped, /<img src="m.jpg" alt="">\s*<header>\s*<h3>Weekend<\/h3>\s*<p class="subhead">/);
+  assert.match(escaped, /<div class="actions">\s*<button type="button" class="text"><span>Share<\/span><\/button>\s*<a href="\/trip" class="button tonal">/);
+  assert.match(escaped, /<a class="primary-action" href="\/r\/42">\s*<h2>Reservation<\/h2>\s*<p>Open it.<\/p>\s*<\/a>\s*<\/article>/, 'an actionable card has no action row');
+  assert.match(escaped, /<div class="alert critical">[\s\S]*?<div class="alert-actions"><button[^>]*><span>Retry[\s\S]*?aria-label="Dismiss"/);
+  assert.match(escaped, /<li class="selected">\s*Starred\s*<p>Important<\/p>/);
+  assert.match(escaped, /<li>\s*<a href="\/sent" aria-current="page">/, 'a selected link row is marked with aria-current');
+  assert.match(escaped, /<li class="disabled"><span aria-hidden="true">[\s\S]*?<li class="active"><a href="\?page=1" aria-current="page">1<\/a><\/li>/);
+  assert.match(escaped, /class="pagination nowrap">\s*<ol>\s*<li><a href="\/items\?p=6&amp;sort=new" aria-label="Previous page">[\s\S]*?>5<\/a>[\s\S]*?>9<\/a><\/li>\s*<li><a href="\/items\?p=8&amp;sort=new" aria-label="Next page">/, 'pages outside the window are left out');
+  assert.match(escaped, /<span class="chip">\s*Tag\s*<button type="button" class="close" aria-label="Remove Tag">/);
+  assert.match(escaped, /<input type="checkbox" class="chip-input" id="f-flights" name="kind" value="flights" checked>\s*<label for="f-flights" class="chip">/);
+  assert.match(escaped, /<input type="range" aria-label="Volume" name="vol" min="0" max="100" value="0">/, 'zero is written, not dropped');
+  assert.match(escaped, /<progress aria-label="Upload" value="70" max="100" class="progress"><\/progress>/);
+  assert.match(escaped, /<span role="progressbar" aria-label="Sync" aria-valuenow="3" aria-valuemin="0" aria-valuemax="4" style="--md-comp-progress-value: 75.0%"/);
+  assert.match(escaped, /<search aria-label="Search" class="search-bar">\s*<span[^>]*>search<\/span>\s*<input type="search" aria-label="Search recipes" placeholder="Search recipes" name="q">/);
+  assert.match(escaped, /<span role="img" aria-label="Grace Hopper" class="avatar small">GH<\/span>/);
+  assert.match(escaped, /<span aria-hidden="true" class="avatar"><span class="material-symbols"/);
 });

@@ -14,6 +14,9 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   bottom and side sheets, menus, tabs, text fields, selects, checkboxes,
   radio groups, switches, icon buttons, navigation bars and rails, and
   accordions from Jinja2 templates. Copy the file into your app; see `templates/jinja/README.md`.
+- More Jinja macros: buttons (including FABs), breadcrumbs, cards, alerts,
+  lists, pagination, chips, filter chips, sliders, progress indicators,
+  search bars and avatars.
 
 ### Changed
 

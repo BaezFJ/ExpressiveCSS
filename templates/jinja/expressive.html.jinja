@@ -414,3 +414,343 @@
   {%- endfor %}
 </div>
 {%- endmacro %}
+
+{#
+  Common button; a link when `href` is set. Styles and sizes go in
+  attrs.class, e.g. {'class': 'tonal medium'}. FABs are buttons too:
+  icon_only with {'class': 'circle extra'}, or {'class': 'extend small'}
+  for the extended FAB.
+  @param label         {string} the visible label; with icon_only, the name
+  @param icon          {string} leading icon ligature
+  @param trailing_icon {string} trailing icon ligature
+  @param href          {string}
+  @param type          {string} button, submit or reset
+  @param icon_only     {bool}   show the icon alone, named by aria-label
+  @param disabled      {bool}   a disabled link drops its href and takes
+                                aria-disabled
+  @param attrs         {dict}
+#}
+{% macro button(label, icon=none, trailing_icon=none, href=none, type='button', icon_only=false, disabled=false, attrs={}) -%}
+{%- set name = label if icon_only else none -%}
+{%- if href -%}
+<a{{ _attrs({'href': none if disabled else href, 'aria-disabled': 'true' if disabled else none, 'aria-label': name}) }}{{ _attrs(attrs, 'button') }}>
+{%- else -%}
+<button type="{{ type | e }}"{{ _attrs({'disabled': disabled, 'aria-label': name}) }}{{ _attrs(attrs) }}>
+{%- endif -%}
+  {%- if icon %}<span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>{% endif -%}
+  {%- if not icon_only %}<span>{{ label | e }}</span>{% endif -%}
+  {%- if trailing_icon %}<span class="material-symbols" aria-hidden="true">{{ trailing_icon | e }}</span>{% endif -%}
+{% if href %}</a>{% else %}</button>{% endif %}
+{%- endmacro %}
+
+{#
+  Breadcrumbs. The last item is the current page.
+  @param items {list}   [{label, href}]
+  @param label {string} the landmark's name
+  @param attrs {dict}   on the <nav>
+#}
+{% macro breadcrumbs(items, label='Breadcrumb', attrs={}) -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs) }}>
+  <ol>
+    {%- for item in items %}
+    <li><a href="{{ item.href | e }}"{{ _attrs({'aria-current': 'page' if loop.last else none}) }}>{{ item.label | e }}</a></li>
+    {%- endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
+
+{#
+  Card: an <article>. Variants and sizes go in attrs.class, e.g.
+  {'class': 'outlined horizontal'}.
+  @param title     {string} headline
+  @param subhead   {string}
+  @param text      {string} supporting copy
+  @param image     {string} media src
+  @param image_alt {string} defaults to "", for decorative media
+  @param href      {string} makes the card one link (a.primary-action); such
+                            a card has no other controls, so `actions` is
+                            ignored and the call block must hold none
+  @param actions   {list}   [{label, href, variant}] - buttons in the action
+                            row; variant is a button class such as "text"
+  @param level     {int}    the headline's heading level
+  @param attrs     {dict}
+  call block: extra content after the supporting text
+#}
+{% macro card(title, subhead=none, text=none, image=none, image_alt='', href=none, actions=[], level=3, attrs={}) -%}
+<article{{ _attrs(attrs) }}>
+  {%- if href %}
+  <a class="primary-action" href="{{ href | e }}">
+  {%- endif %}
+  {%- if image %}
+  <img src="{{ image | e }}" alt="{{ image_alt | e }}">
+  {%- endif %}
+  {%- if subhead %}
+  <header>
+    <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+    <p class="subhead">{{ subhead | e }}</p>
+  </header>
+  {%- else %}
+  <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+  {%- endif %}
+  {%- if text %}
+  <p>{{ text | e }}</p>
+  {%- endif %}
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+  {%- if href %}
+  </a>
+  {%- elif actions %}
+  <div class="actions">
+    {%- for action in actions %}
+    {{ button(action.label, href=action.href, attrs={'class': action.variant}) }}
+    {%- endfor %}
+  </div>
+  {%- endif %}
+</article>
+{%- endmacro %}
+
+{#
+  Alert: a message that stays in the page. Put role="status" or "alert" on
+  the text yourself when it appears or changes after load.
+  @param message       {string} the <p>; pass markupsafe.Markup for a link
+  @param title         {string} a heading above the message
+  @param icon          {string} leading icon ligature
+  @param critical      {bool}   error colors
+  @param dismiss_label {string} adds a close icon button with this name; the
+                                page removes the alert and moves focus
+  @param level         {int}    the title's heading level
+  @param attrs         {dict}
+  call block: buttons for the .alert-actions row
+#}
+{% macro alert(message=none, title=none, icon=none, critical=false, dismiss_label=none, level=3, attrs={}) -%}
+<div{{ _attrs(attrs, 'alert critical' if critical else 'alert') }}>
+  {%- if icon %}
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+  {%- endif %}
+  {%- if title %}
+  <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+  {%- endif %}
+  {%- if message %}
+  <p>{{ message | e }}</p>
+  {%- endif %}
+  {%- if caller is defined %}
+  <div class="alert-actions">{{ caller() }}</div>
+  {%- endif %}
+  {%- if dismiss_label %}
+  <button class="icon-button" type="button" aria-label="{{ dismiss_label | e }}">
+    <span class="material-symbols" aria-hidden="true">close</span>
+  </button>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  List. Rows with an href are links, so the arrow keys move between them.
+  @param items     {list}   [{label, href, icon, supporting, trailing, meta,
+                            selected}]; trailing is an icon ligature, meta is
+                            trailing text. A selected link row gets
+                            aria-current="page".
+  @param segmented {bool}   rounded tiles
+  @param label     {string} the list's accessible name
+  @param attrs     {dict}   on the <ul>
+  call block: extra <li> rows after the items
+#}
+{% macro list(items, segmented=false, label=none, attrs={}) -%}
+<ul{{ _attrs({'aria-label': label}) }}{{ _attrs(attrs, 'list segmented' if segmented else 'list') }}>
+  {%- for item in items %}
+  <li{{ _attrs({'class': 'selected' if item.selected and not item.href else none}) }}>
+    {%- if item.href %}
+    <a href="{{ item.href | e }}"{{ _attrs({'aria-current': 'page' if item.selected else none}) }}>
+    {%- endif %}
+    {%- if item.icon %}
+    <span class="material-symbols" aria-hidden="true">{{ item.icon | e }}</span>
+    {%- endif %}
+    {{ item.label | e }}
+    {%- if item.supporting %}
+    <p>{{ item.supporting | e }}</p>
+    {%- endif %}
+    {%- if item.trailing %}
+    <span class="material-symbols" aria-hidden="true">{{ item.trailing | e }}</span>
+    {%- endif %}
+    {%- if item.meta %}
+    <span class="meta">{{ item.meta | e }}</span>
+    {%- endif %}
+    {%- if item.href %}
+    </a>
+    {%- endif %}
+  </li>
+  {%- endfor %}
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</ul>
+{%- endmacro %}
+
+{%- macro _page_step(page, enabled, icon, label, url) -%}
+{%- if enabled -%}
+<li><a href="{{ url | replace('{page}', page | string) | e }}" aria-label="{{ label | e }}"><span class="material-symbols" aria-hidden="true">{{ icon }}</span></a></li>
+{%- else -%}
+<li class="disabled"><span aria-hidden="true"><span class="material-symbols" aria-hidden="true">{{ icon }}</span></span></li>
+{%- endif -%}
+{%- endmacro -%}
+
+{#
+  Pagination: previous, the pages around the current one, next.
+  shortcut: no first/last links or ellipsis; add them when people need to
+  jump far through many pages.
+  @param current    {int}
+  @param total      {int}
+  @param url        {string} a page's URL, with {page} where the number goes
+  @param window     {int}    pages shown on each side of the current one
+  @param label      {string} the landmark's name
+  @param prev_label {string}
+  @param next_label {string}
+  @param attrs      {dict}   on the <nav>; {'class': 'nowrap'} scrolls a long
+                             run instead of wrapping it
+#}
+{% macro pagination(current, total, url='?page={page}', window=2, label='Pagination', prev_label='Previous page', next_label='Next page', attrs={}) -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs, 'pagination') }}>
+  <ol>
+    {{ _page_step(current - 1, current > 1, 'chevron_left', prev_label, url) }}
+    {%- for page in range([1, current - window] | max, [total, current + window] | min + 1) %}
+    <li{{ _attrs({'class': 'active' if page == current else none}) }}><a href="{{ url | replace('{page}', page | string) | e }}"{{ _attrs({'aria-current': 'page' if page == current else none}) }}>{{ page }}</a></li>
+    {%- endfor %}
+    {{ _page_step(current + 1, current < total, 'chevron_right', next_label, url) }}
+  </ol>
+</nav>
+{%- endmacro %}
+
+{#
+  Chip. A display chip by default; `action` makes it an assist chip (a
+  button), and `remove_label` an input chip with a close button, which
+  removes it inside a .chips container.
+  @param label        {string}
+  @param icon         {string} leading icon ligature
+  @param image        {string} avatar src; decorative, since the label names it
+  @param action       {bool}
+  @param remove_label {string} the close button's name, e.g. "Remove Tag"
+  @param attrs        {dict}   e.g. {'class': 'outlined'}
+#}
+{% macro chip(label, icon=none, image=none, action=false, remove_label=none, attrs={}) -%}
+{%- set tag = 'button' if action else 'span' -%}
+<{{ tag }}{% if action %} type="button"{% endif %}{{ _attrs(attrs, 'chip') }}>
+  {%- if image %}
+  <img src="{{ image | e }}" alt="">
+  {%- endif %}
+  {%- if icon %}
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+  {%- endif %}
+  {{ label | e }}
+  {%- if remove_label and not action %}
+  <button type="button" class="close" aria-label="{{ remove_label | e }}">
+    <span class="material-symbols" aria-hidden="true">close</span>
+  </button>
+  {%- endif %}
+</{{ tag }}>
+{%- endmacro %}
+
+{#
+  Filter chip: a checkbox and its chip label. No script.
+  @param id          {string}
+  @param label       {string}
+  @param name        {string}
+  @param value       {string}
+  @param checked     {bool}
+  @param disabled    {bool}
+  @param icon        {string} shown while checked
+  @param input_attrs {dict}   on the <input>
+  @param attrs       {dict}   on the label.chip
+#}
+{% macro filter_chip(id, label, name=none, value=none, checked=false, disabled=false, icon='check', input_attrs={}, attrs={}) -%}
+<input type="checkbox" class="chip-input" id="{{ id | e }}"{{ _attrs({'name': name, 'value': value, 'checked': checked, 'disabled': disabled}) }}{{ _attrs(input_attrs) }}>
+<label for="{{ id | e }}"{{ _attrs(attrs, 'chip') }}>
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+  {{ label | e }}
+</label>
+{%- endmacro %}
+
+{#
+  Slider. Variants and sizes go in attrs.class, e.g. {'class': 'centered m'}.
+  @param label       {string} the range's accessible name
+  @param name        {string}
+  @param value       {number}
+  @param min         {number}
+  @param max         {number}
+  @param step        {number} with {'class': 'stops'}, a dot at each step
+  @param icon        {string} inset icon; sizes m, l and xl fit it
+  @param disabled    {bool}
+  @param input_attrs {dict}   on the <input>
+  @param attrs       {dict}   on the .slider
+#}
+{% macro slider(label, name=none, value=none, min=0, max=100, step=none, icon=none, disabled=false, input_attrs={}, attrs={}) -%}
+<div{{ _attrs(attrs, 'slider') }}>
+  {%- if icon %}
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+  {%- endif %}
+  <input type="range" aria-label="{{ label | e }}"{{ _attrs({'name': name, 'min': min, 'max': max, 'step': step, 'value': value, 'disabled': disabled}) }}{{ _attrs(input_attrs) }}>
+</div>
+{%- endmacro %}
+
+{#
+  Progress indicator: a native <progress> bar, or a circular spinner.
+  Without a value it is indeterminate.
+  @param label    {string} the accessible name
+  @param value    {number}
+  @param max      {number}
+  @param circular {bool}
+  @param attrs    {dict}   variants in class: 'stop' or 'wavy' on a bar,
+                           'small' or 'big' on a circle
+#}
+{% macro progress(label, value=none, max=100, circular=false, attrs={}) -%}
+{%- if not circular -%}
+<progress aria-label="{{ label | e }}"{{ _attrs({'value': value, 'max': max}) }}{{ _attrs(attrs, 'progress') }}></progress>
+{%- elif value is sameas none -%}
+<span role="status" aria-label="{{ label | e }}"{{ _attrs(attrs, 'progress circular') }}></span>
+{%- else -%}
+<span role="progressbar" aria-label="{{ label | e }}" aria-valuenow="{{ value | e }}" aria-valuemin="0" aria-valuemax="{{ max | e }}" style="--md-comp-progress-value: {{ (value / max * 100) | round(2) }}%"{{ _attrs(attrs, 'progress circular determinate') }}></span>
+{%- endif -%}
+{%- endmacro %}
+
+{#
+  Search bar. Wrap it in a <form> to submit the query.
+  @param label       {string} the input's accessible name and placeholder
+  @param name        {string}
+  @param value       {string}
+  @param icon        {string} leading icon ligature
+  @param landmark    {string} the <search> landmark's name
+  @param input_attrs {dict}   on the <input>, e.g. {'class': 'autocomplete'}
+  @param attrs       {dict}   on the <search>
+  call block: trailing icon buttons, or a docked .search-view
+#}
+{% macro search_bar(label, name='q', value=none, icon='search', landmark='Search', input_attrs={}, attrs={}) -%}
+<search aria-label="{{ landmark | e }}"{{ _attrs(attrs, 'search-bar') }}>
+  {%- if icon %}
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+  {%- endif %}
+  <input type="search" aria-label="{{ label | e }}" placeholder="{{ label | e }}"{{ _attrs({'name': name, 'value': value}) }}{{ _attrs(input_attrs) }}>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</search>
+{%- endmacro %}
+
+{#
+  Avatar: an image, else initials, else an icon. Wrap several in
+  <div class="avatar-group">.
+  @param name        {string} the person; the image's alt or the span's name
+  @param src         {string}
+  @param initials    {string}
+  @param icon        {string} used without src or initials
+  @param decorative  {bool}   the name is already beside it
+  @param attrs       {dict}   e.g. {'class': 'small'}
+#}
+{% macro avatar(name, src=none, initials=none, icon='person', decorative=false, attrs={}) -%}
+{%- if src -%}
+<img src="{{ src | e }}" alt="{{ '' if decorative else name | e }}"{{ _attrs(attrs, 'avatar') }}>
+{%- else -%}
+<span{{ _attrs({'role': none if decorative else 'img', 'aria-label': none if decorative else name, 'aria-hidden': 'true' if decorative else none}) }}{{ _attrs(attrs, 'avatar') }}>
+  {%- if initials %}{{ initials | e }}{% else %}<span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>{% endif -%}
+</span>
+{%- endif -%}
+{%- endmacro %}
