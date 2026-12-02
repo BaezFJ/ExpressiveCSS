@@ -30,6 +30,9 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Jinja macros for card reveals and status bars, and the extras marquee,
   loading overlay, month calendar, color swatches, mega menu, transfer list
   and skeleton.
+- Jinja macros for fieldsets, and the extras message, message scroller,
+  keypad, questionnaire, color picker, cascader, tour and organization chart.
+  `list` rows take swipe `actions`.
 
 ### Changed
 

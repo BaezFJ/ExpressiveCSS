@@ -41,7 +41,7 @@ Then import the macros you need:
 | `breadcrumbs(items, label, attrs)` | named `<nav>` with an `<ol>`; the last item is the current page | none |
 | `card(title, subhead, text, image, image_alt, href, actions, level, attrs)` | `<article>` card; `href` makes it one `a.primary-action` link | extra content |
 | `alert(message, title, icon, critical, dismiss_label, level, attrs)` | `.alert` with an optional close button | `.alert-actions` buttons |
-| `list(items, segmented, label, attrs)` | `ul.list` of rows; rows with `href` are links | extra `<li>` rows |
+| `list(items, segmented, label, attrs, actions_label)` | `ul.list` of rows; rows with `href` are links, and rows with `actions` get swipe actions (extras) | extra `<li>` rows |
 | `pagination(current, total, url, window, label, prev_label, next_label, attrs)` | `nav.pagination`: previous, the pages around `current`, next; `url` has `{page}` where the number goes | none |
 | `chip(label, icon, image, action, remove_label, attrs)` | display chip, assist chip (`action`) or input chip (`remove_label`) | none |
 | `filter_chip(id, label, name, value, checked, disabled, icon, input_attrs, attrs)` | `input.chip-input` and its `label.chip` | none |
@@ -89,6 +89,15 @@ Then import the macros you need:
 | `status_bar(items, label, attrs)` | `footer.status-bar`, or a named region when `label` is set, of buttons, links and text | none |
 | `transfer_list(name, available, chosen, available_label, chosen_label, add_label, add_all_label, remove_label, remove_all_label, attrs)` | `.transfer-list`: two checkbox lists and the four move buttons (extras) | none |
 | `skeleton(lines, avatar, label, attrs)` | a busy row of `.skeleton` shapes and its hidden status (extras) | none |
+| `fieldset(legend, help, disabled, attrs)` | `<fieldset>` and `<legend>` around related fields, with optional supporting text | the fields |
+| `message(text, header, footer, end, avatar, outlined, attrs)` | `.message`: a bubble with optional avatar, sender header and footer (extras) | footer actions |
+| `message_scroller(label, button_label, log, attrs)` | `.message-scroller`: a named, focusable log viewport and its jump-to-latest button (extras) | the messages |
+| `keypad(controls, label, delete_label, attrs)` | `.keypad` of digit keys and Backspace for the field named by `controls` (extras) | none |
+| `questionnaire(label, questions, back_label, skip_label, next_label, submit_label, attrs)` | `form.questionnaire`: one fieldset per radio, checkbox, text or textarea question, and the navigation buttons (extras) | none |
+| `color_picker(label, name, value, attrs)` | `.color-picker` group around a native color input (extras) | none |
+| `cascader(id, label, name, options, required, input_attrs, attrs)` | `.field.cascader` with its nested `ul.cascader-options` (extras) | none |
+| `tour(id, steps, back_label, next_label, done_label, close_label, level, attrs)` | `.tour` card: one section per step and the step buttons; start it with `data-tour-start` (extras) | none |
+| `org_chart(label, people, attrs)` | `ul.org-chart` of nested people cards; people with reports fold in a `<details>` (extras) | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.

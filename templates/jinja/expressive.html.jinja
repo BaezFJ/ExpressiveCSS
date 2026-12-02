@@ -556,14 +556,21 @@
   @param items     {list}   [{label, href, icon, supporting, trailing, meta,
                             selected}]; trailing is an icon ligature, meta is
                             trailing text. A selected link row gets
-                            aria-current="page".
-  @param segmented {bool}   rounded tiles
-  @param label     {string} the list's accessible name
-  @param attrs     {dict}   on the <ul>
+                            aria-current="page". actions [{icon, label}]
+                            are swipe actions, revealed by a swipe or the
+                            row's toggle; each label names its row, e.g.
+                            "Archive Weekly report". Swipe actions need
+                            @expressivecss/extras.
+  @param segmented     {bool}   rounded tiles
+  @param label         {string} the list's accessible name
+  @param attrs         {dict}   on the <ul>
+  @param actions_label {string} the swipe toggle's name; {} becomes the row's
+                                label
   call block: extra <li> rows after the items
 #}
-{% macro list(items, segmented=false, label=none, attrs={}) -%}
-<ul{{ _attrs({'aria-label': label}) }}{{ _attrs(attrs, 'list segmented' if segmented else 'list') }}>
+{% macro list(items, segmented=false, label=none, attrs={}, actions_label='Actions for {}') -%}
+{%- set swipe = items | selectattr('actions') | list -%}
+<ul{{ _attrs({'aria-label': label}) }}{{ _attrs(attrs, ('list' ~ (' segmented' if segmented else '') ~ (' swipeable' if swipe else ''))) }}>
   {%- for item in items %}
   <li{{ _attrs({'class': 'selected' if item.selected and not item.href else none}) }}>
     {%- if item.href %}
@@ -584,6 +591,18 @@
     {%- endif %}
     {%- if item.href %}
     </a>
+    {%- endif %}
+    {%- if item.actions %}
+    <button type="button" class="icon-button" data-swipe-toggle aria-label="{{ actions_label | replace('{}', item.label | string) | e }}">
+      <span class="material-symbols" aria-hidden="true">more_horiz</span>
+    </button>
+    <span class="swipe-actions">
+      {%- for action in item.actions %}
+      <button type="button" class="icon-button" aria-label="{{ action.label | e }}">
+        <span class="material-symbols" aria-hidden="true">{{ action.icon | e }}</span>
+      </button>
+      {%- endfor %}
+    </span>
     {%- endif %}
   </li>
   {%- endfor %}
@@ -1792,4 +1811,288 @@
     {%- endfor %}
   </div>
 </div>
+{%- endmacro %}
+
+{#
+  Fieldset: a group of related fields under a legend.
+  @param legend   {string}
+  @param help     {string} supporting text after the fields
+  @param disabled {bool}   disables every control inside
+  @param attrs    {dict}
+  call block: the fields
+#}
+{% macro fieldset(legend, help=none, disabled=false, attrs={}) -%}
+<fieldset{{ _attrs({'disabled': disabled}) }}{{ _attrs(attrs) }}>
+  <legend>{{ legend | e }}</legend>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+  {%- if help %}
+  <small>{{ help | e }}</small>
+  {%- endif %}
+</fieldset>
+{%- endmacro %}
+
+{#
+  One message in a conversation. Put role="log" on the conversation that
+  receives new messages. Needs @expressivecss/extras.
+  @param text     {string} the bubble; markupsafe.Markup for formatting
+  @param header   {string} the sender, above the bubble
+  @param footer   {string} status text under the bubble, e.g. "Delivered"
+  @param end      {bool}   the reader's own message
+  @param avatar   {dict}   {src, initials, name}: an image, or initials named
+                           by name; {spacer: true} keeps the space in a
+                           .message-group. An image is decorative when the
+                           header names the sender.
+  @param outlined {bool}   no fill, for attachments
+  @param attrs    {dict}
+  call block: footer actions, such as named icon buttons
+#}
+{% macro message(text, header=none, footer=none, end=false, avatar=none, outlined=false, attrs={}) -%}
+<div{{ _attrs(attrs, 'message end' if end else 'message') }}>
+  {%- if avatar and avatar.src %}
+  <img class="message-avatar" src="{{ avatar.src | e }}" alt="{{ '' if header else avatar.name | e }}">
+  {%- elif avatar and avatar.initials %}
+  <span class="message-avatar" role="img" aria-label="{{ avatar.name | e }}">{{ avatar.initials | e }}</span>
+  {%- elif avatar %}
+  <span class="message-avatar"></span>
+  {%- endif %}
+  {%- if header %}
+  <div class="message-header">{{ header | e }}</div>
+  {%- endif %}
+  <p class="{{ 'message-bubble outlined' if outlined else 'message-bubble' }}">{{ text | e }}</p>
+  {%- if footer or caller is defined %}
+  <div class="message-footer">
+    {%- if footer %}{{ footer | e }}{% endif %}
+    {%- if caller is defined %}
+    {{ caller() }}
+    {%- endif %}
+  </div>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Chat scroller that follows new messages. Its parent sets the height.
+  Mark the message that starts each turn with data-scroll-anchor. Set
+  aria-busy="true" on the viewport while a reply streams. Needs
+  @expressivecss/extras.
+  @param label        {string} the conversation's name
+  @param button_label {string} the jump-to-latest button's name
+  @param log          {bool}   the conversation receives new messages
+  @param attrs        {dict}
+  call block: the messages
+#}
+{% macro message_scroller(label, button_label='Scroll to latest message', log=true, attrs={}) -%}
+<div{{ _attrs(attrs, 'message-scroller') }}>
+  <div class="message-scroller-viewport"{{ _attrs({'role': 'log' if log else none, 'aria-relevant': 'additions' if log else none}) }} aria-label="{{ label | e }}" tabindex="0">
+    {%- if caller is defined %}
+    {{ caller() }}
+    {%- endif %}
+  </div>
+  <button type="button" class="icon-button tonal message-scroller-button" aria-label="{{ button_label | e }}">
+    <span class="material-symbols" aria-hidden="true">arrow_downward</span>
+  </button>
+</div>
+{%- endmacro %}
+
+{#
+  Keypad of round keys that type into a field; give the field
+  inputmode="none". Needs @expressivecss/extras.
+  @param controls     {string} the field's id
+  @param label        {string} the keypad's name
+  @param delete_label {string} the Backspace key's name
+  @param attrs        {dict}
+#}
+{% macro keypad(controls, label='Keypad', delete_label='Delete', attrs={}) -%}
+<div role="group" aria-label="{{ label | e }}" aria-controls="{{ controls | e }}"{{ _attrs(attrs, 'keypad') }}>
+  {%- for n in [1, 2, 3, 4, 5, 6, 7, 8, 9] %}
+  <button type="button" value="{{ n }}">{{ n }}</button>
+  {%- endfor %}
+  <span></span>
+  <button type="button" value="0">0</button>
+  <button type="button" data-key="Backspace" aria-label="{{ delete_label | e }}">
+    <span class="material-symbols" aria-hidden="true">backspace</span>
+  </button>
+</div>
+{%- endmacro %}
+
+{#
+  Questionnaire: a form that asks one question at a time. Options such as
+  data-summary, data-save and data-shortcuts go in attrs. Needs
+  @expressivecss/extras.
+  @param label        {string} the form's name
+  @param questions    {list}   [{legend, description, type, name, options,
+                               required, error, id, label, value}]. type is
+                               "radio", "checkbox", "text" or "textarea";
+                               choices take options [{value, label,
+                               description}], fields take id, value and a
+                               label (the legend by default). A
+                               required checkbox question needs one checked.
+  @param back_label   {string}
+  @param skip_label   {string}
+  @param next_label   {string}
+  @param submit_label {string}
+  @param attrs        {dict}   e.g. {'method': 'post', 'data-summary': true}
+#}
+{% macro questionnaire(label, questions, back_label='Back', skip_label='Skip', next_label='Next', submit_label='Submit', attrs={}) -%}
+<form aria-label="{{ label | e }}"{{ _attrs(attrs, 'questionnaire') }}>
+  {%- for q in questions %}
+  <fieldset{{ _attrs({'data-required': q.required and q.type == 'checkbox'}) }}>
+    <legend>{{ q.legend | e }}</legend>
+    {%- if q.description %}
+    <p>{{ q.description | e }}</p>
+    {%- endif %}
+    {%- if q.type in ['radio', 'checkbox'] %}
+    {%- for o in q.options %}
+    <label><input type="{{ q.type }}" name="{{ q.name | e }}" value="{{ o.value | e }}"{{ _attrs({'required': q.required and q.type == 'radio'}) }}>{{ o.label | e }}{% if o.description %}<small>{{ o.description | e }}</small>{% endif %}</label>
+    {%- endfor %}
+    {%- elif q.type == 'textarea' %}
+    {{ textarea(q.id, q.label or q.legend, name=q.name, value=q.value, textarea_attrs={'required': q.required}) | indent(4) }}
+    {%- else %}
+    {{ text_field(q.id, q.label or q.legend, name=q.name, value=q.value, input_attrs={'required': q.required}) | indent(4) }}
+    {%- endif %}
+    {%- if q.error %}
+    <p class="questionnaire-error">{{ q.error | e }}</p>
+    {%- endif %}
+  </fieldset>
+  {%- endfor %}
+  <footer>
+    <button type="button" class="text" value="previous">{{ back_label | e }}</button>
+    <button type="button" class="text" value="skip">{{ skip_label | e }}</button>
+    <button type="button" value="next">{{ next_label | e }}</button>
+    <button type="submit">{{ submit_label | e }}</button>
+  </footer>
+</form>
+{%- endmacro %}
+
+{#
+  Color picker over a native color input. Needs @expressivecss/extras.
+  @param label {string} names the group and the input
+  @param name  {string}
+  @param value {string} a hex color
+  @param attrs {dict}
+#}
+{% macro color_picker(label, name=none, value='#000000', attrs={}) -%}
+<div role="group" aria-label="{{ label | e }}"{{ _attrs(attrs, 'color-picker') }}>
+  <input type="color"{{ _attrs({'name': name}) }} value="{{ value | e }}" aria-label="{{ label | e }}">
+</div>
+{%- endmacro %}
+
+{%- macro _cascader_options(options) -%}
+{%- for o in options %}
+<li data-value="{{ o.value | e }}"{{ _attrs({'data-selected': o.selected}) }}>{{ o.label | e }}
+  {%- if o.children %}
+  <ul>
+    {{- _cascader_options(o.children) | indent(4) }}
+  </ul>
+{% endif -%}
+</li>
+{%- endfor %}
+{%- endmacro -%}
+
+{#
+  Cascader: pick a path through nested options in columns; the form gets
+  one entry per level. Needs @expressivecss/extras.
+  @param id          {string}
+  @param label       {string}
+  @param name        {string}
+  @param options     {list}   [{value, label, children, selected}];
+                              selected on a leaf starts with its path
+  @param required    {bool}
+  @param input_attrs {dict}   on the <input>
+  @param attrs       {dict}   on the .field
+#}
+{% macro cascader(id, label, name, options, required=false, input_attrs={}, attrs={}) -%}
+<div{{ _attrs(attrs, 'field cascader') }}>
+  <input id="{{ id | e }}" name="{{ name | e }}" type="text"{{ _attrs({'required': required}) }}{{ _attrs(input_attrs) }}>
+  <label for="{{ id | e }}">{{ label | e }}</label>
+  <ul class="cascader-options">
+    {{- _cascader_options(options) | indent(4) }}
+  </ul>
+</div>
+{%- endmacro %}
+
+{#
+  Tour: a card that explains one element at a time. A button with
+  data-tour-start="{id}" starts it. Needs @expressivecss/extras.
+  @param id          {string}
+  @param steps       {list}   [{target, title, text}]; target is the id of
+                              the element the step explains
+  @param back_label  {string}
+  @param next_label  {string}
+  @param done_label  {string}
+  @param close_label {string} adds a close icon button with this name
+  @param level       {int}    the step titles' heading level
+  @param attrs       {dict}
+#}
+{% macro tour(id, steps, back_label='Back', next_label='Next', done_label='Done', close_label=none, level=2, attrs={}) -%}
+<div id="{{ id | e }}" popover="manual" role="dialog"{{ _attrs(attrs, 'tour') }}>
+  {%- for step in steps %}
+  <section data-tour-target="{{ step.target | e }}">
+    <h{{ level | int }}>{{ step.title | e }}</h{{ level | int }}>
+    {%- if step.text %}
+    <p>{{ step.text | e }}</p>
+    {%- endif %}
+  </section>
+  {%- endfor %}
+  <p class="tour-progress"></p>
+  <div class="tour-actions">
+    <button type="button" class="button text" data-tour-back>{{ back_label | e }}</button>
+    <button type="button" class="button filled" data-tour-next>{{ next_label | e }}</button>
+    <button type="button" class="button filled" data-tour-done>{{ done_label | e }}</button>
+  </div>
+  {%- if close_label %}
+  <button type="button" class="icon-button" data-tour-close aria-label="{{ close_label | e }}">
+    <span class="material-symbols" aria-hidden="true">close</span>
+  </button>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{%- macro _org_node(p, tag) -%}
+<{{ tag }} class="org-chart-node"{% if tag == 'a' %} href="{{ p.href | e }}"{% endif %}>
+  {%- if p.role %}
+  <span class="org-chart-role">{{ p.role | e }}</span>
+  {%- endif %}
+  {%- if p.src %}
+  <img class="avatar large" src="{{ p.src | e }}" alt="">
+  {%- elif p.initials %}
+  <span class="avatar large" aria-hidden="true">{{ p.initials | e }}</span>
+  {%- endif %}
+  <span class="org-chart-name">{{ p.name | e }}</span>
+</{{ tag }}>
+{%- endmacro -%}
+
+{%- macro _org_people(people) -%}
+{%- for p in people %}
+<li>
+  {%- if p.reports %}
+  <details open>
+    {{ _org_node(p, 'summary') | indent(4) }}
+    <ul>
+      {{- _org_people(p.reports) | indent(6) }}
+    </ul>
+  </details>
+  {%- else %}
+  {{ _org_node(p, 'a' if p.href else 'div') | indent(2) }}
+  {%- endif %}
+</li>
+{%- endfor %}
+{%- endmacro -%}
+
+{#
+  Organization chart, each person a card under their manager. Needs
+  @expressivecss/extras.
+  @param label  {string} the chart's accessible name
+  @param people {list}   [{name, role, src, initials, href, reports}];
+                         reports nest the same way, and a person with
+                         reports folds them in a <details>. The name is
+                         the card's text, so the avatar is decorative.
+  @param attrs  {dict}
+#}
+{% macro org_chart(label, people, attrs={}) -%}
+<ul aria-label="{{ label | e }}"{{ _attrs(attrs, 'org-chart') }}>
+  {{- _org_people(people) | indent(2) }}
+</ul>
 {%- endmacro %}

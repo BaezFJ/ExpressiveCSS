@@ -9,7 +9,7 @@ Component ID: `badges`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `e3fcc359a5e1d2686d572616a78e9ef377699b2616cd1eae88328286064392fe`
+Contract SHA-256: `c089d601f3d44aea5b1583afa846f9ba86740a8c0f1e743aaf2328e6db4b1f5b`
 
 #### Selection and adaptation
 
