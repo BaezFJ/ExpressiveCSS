@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -103,7 +103,19 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {{ tree([{"label": "src", "open": true, "children": [{"label": "index.ts", "href": "/src/index.ts", "current": true}, {"label": "components", "children": [{"label": "menu.ts", "href": "/m"}]}]}, {"label": "notes"}], label="Files") }}
 {% call popover("storage-help", "About storage", title="Storage", text="Trash counts.", icon="info") %}{{ button("Empty trash", attrs={"class": "text"}) }}{% endcall %}
 {{ popover("p2", "Details", text="More.", attrs={"class": "top"}) }}
-{{ back_to_top() }}`;
+{{ back_to_top() }}
+{{ select("place", "Place", options=[{"value": "europe", "label": "Europe", "disabled": true}, {"value": "paris", "label": "Paris", "parent": "europe"}], selected="paris", select_attrs={"data-tree": true}) }}
+{{ carousel("Featured landscapes", [{"image": "lake.jpg", "alt": "Mountain lake", "href": "/lake", "text": "Mountain lake"}, {"image": "forest.jpg", "alt": "Forest path"}], attrs={"class": "hero"}) }}
+{{ image_compare("Compare before and after", "before.jpg", "Before: faded", "after.jpg", "After: restored", width=800, height=500) }}
+{{ show_more("A long <description>.", lines=2, less_label="Show fewer") }}
+<p>Written by {{ hover_card_trigger("ada-card", "Ada Lovelace", "/people/ada") }}.</p>
+{% call hover_card("ada-card", title="Ada Lovelace", text="Mathematician.") %}<p><a href="/people/ada/articles">All articles</a></p>{% endcall %}
+{% call kpi("Revenue", "$48,200", change="+12.5%", trend="up", icon="payments", footer="Compared with $42,800", attrs={"class": "outlined"}) %}<progress class="progress" value="70" max="100" aria-label="Goal"></progress>{% endcall %}
+{{ kpi("Churn", "3.1%", change="+0.4 points", trend="up", negative=true, text="Higher than usual.") }}
+<p role="timer">{{ countdown(9, digits=2) }}:{{ countdown(1200) }}</p>
+{{ menubar("Editor", [{"id": "file-menu", "label": "File", "items": [{"label": "New"}]}, {"id": "edit-menu", "label": "Edit", "items": [{"label": "Undo"}]}]) }}
+{{ table_of_contents([{"id": "intro", "label": "Introduction"}, {"id": "setup", "label": "Setup"}]) }}
+{{ avatar_group([{"name": "Ada Lovelace", "src": "ada.jpg"}, {"name": "Grace Hopper", "initials": "GH"}], more=3) }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -187,4 +199,15 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<button type="button" popovertarget="storage-help" aria-label="About storage" class="icon-button">[\s\S]*?<div id="storage-help" popover class="popover">\s*<h3>Storage<\/h3>[\s\S]*?<div class="popover-actions"><button/);
   assert.match(escaped, /<button type="button" popovertarget="p2"><span>Details<\/span><\/button>\s*<div id="p2" popover class="popover top">/);
   assert.match(escaped, /<a href="#main" aria-label="Back to top" class="back-to-top button circle extra">/);
+  assert.match(escaped, /<select id="place" data-tree>\s*<option value="europe" disabled>Europe<\/option>\s*<option value="paris" data-parent="europe" selected>Paris<\/option>/);
+  assert.match(escaped, /<div aria-label="Featured landscapes" class="carousel hero">\s*<a class="carousel-item" href="\/lake">\s*<img src="lake.jpg" alt="Mountain lake">\s*<span class="carousel-item-content">Mountain lake<\/span>\s*<\/a>\s*<div class="carousel-item">\s*<img src="forest.jpg" alt="Forest path">\s*<\/div>/);
+  assert.match(escaped, /<img src="after.jpg" alt="After: restored" width="800" height="500">\s*<input type="range" min="0" max="100" value="50" aria-label="Compare before and after">/);
+  assert.match(escaped, /<p class="line-clamp-2">A long &lt;description&gt;.<\/p>\s*<button type="button" class="text" data-show-less="Show fewer">Show more<\/button>/);
+  assert.match(escaped, /<p>Written by <a href="\/people\/ada" aria-details="ada-card" class="hover-card-trigger">Ada Lovelace<\/a>.<\/p>\s*<div id="ada-card" popover="hint" class="popover">\s*<h3>Ada Lovelace<\/h3>/, 'the trigger stays inline in its paragraph');
+  assert.match(escaped, /<dt><span class="kpi-icon material-symbols" aria-hidden="true">payments<\/span>Revenue<\/dt>\s*<dd class="kpi-value">\$48,200<\/dd>\s*<dd class="kpi-trend up">\+12.5%<\/dd>\s*<\/dl>\s*<progress[^>]*><\/progress>\s*<div class="kpi-footer">/);
+  assert.match(escaped, /<dd class="kpi-trend up negative">\+0.4 points<\/dd>\s*<\/dl>\s*<p>Higher than usual.<\/p>/);
+  assert.match(escaped, /<span style="--md-comp-countdown-value: 9; --md-comp-countdown-digits: 2" class="countdown">09<\/span>:<span style="--md-comp-countdown-value: 999" class="countdown">999<\/span>/, 'digits pad the text and values clamp to 999');
+  assert.match(escaped, /<div aria-label="Editor" class="menubar">\s*<button type="button" class="menu-trigger" data-target="file-menu">File<\/button>[\s\S]*?<menu id="edit-menu">\s*<li><button type="button">Undo<\/button><\/li>/, 'menus read the items key, not dict.items');
+  assert.match(escaped, /<nav aria-label="On this page">\s*<ul class="section table-of-contents">\s*<li><a href="#intro">Introduction<\/a><\/li>/);
+  assert.match(escaped, /<div class="avatar-group">\s*<img src="ada.jpg" alt="Ada Lovelace" class="avatar small">[\s\S]*?<span role="img" aria-label="3 more people" class="avatar small">\+3<\/span>/);
 });

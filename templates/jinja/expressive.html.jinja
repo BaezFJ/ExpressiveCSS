@@ -222,7 +222,9 @@
   {'class': 'browser-default'}.
   @param id           {string}
   @param label        {string}
-  @param options      {list}   [{value, label, disabled}]
+  @param options      {list}   [{value, label, disabled, parent}]; for a
+                               tree select, pass select_attrs={'data-tree':
+                               true} and give each child its parent's value
   @param name         {string}
   @param selected     {value|list} the selected value, or a list with multiple
   @param placeholder  {string} a disabled first option, selected while
@@ -242,7 +244,7 @@
     <option value="" disabled{% if selected is sameas none or (many and not selected) %} selected{% endif %}>{{ placeholder | e }}</option>
     {%- endif %}
     {%- for option in options %}
-    <option value="{{ option.value | e }}"{{ _attrs({'disabled': option.disabled, 'selected': (option.value in selected) if many else (option.value == selected)}) }}>{{ option.label | e }}</option>
+    <option value="{{ option.value | e }}"{{ _attrs({'data-parent': option.parent, 'disabled': option.disabled, 'selected': (option.value in selected) if many else (option.value == selected)}) }}>{{ option.label | e }}</option>
     {%- endfor %}
     {%- if caller is defined %}
     {{ caller() }}
@@ -1313,4 +1315,204 @@
 <a href="{{ href | e }}" aria-label="{{ label | e }}"{{ _attrs(attrs, 'back-to-top button circle extra') }}>
   <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
 </a>
+{%- endmacro %}
+
+{#
+  Carousel. The layout goes in attrs.class, e.g. {'class': 'hero'}. Put a
+  "Show all" link below it.
+  @param label {string} the carousel's accessible name
+  @param items {list}   [{image, alt, href, text}]; an item with href is a link
+  @param attrs {dict}
+#}
+{% macro carousel(label, items, attrs={}) -%}
+<div aria-label="{{ label | e }}"{{ _attrs(attrs, 'carousel') }}>
+  {%- for item in items %}
+  {%- if item.href %}
+  <a class="carousel-item" href="{{ item.href | e }}">
+  {%- else %}
+  <div class="carousel-item">
+  {%- endif %}
+    <img src="{{ item.image | e }}" alt="{{ item.alt | e }}">
+    {%- if item.text %}
+    <span class="carousel-item-content">{{ item.text | e }}</span>
+    {%- endif %}
+  {% if item.href %}</a>{% else %}</div>{% endif %}
+  {%- endfor %}
+</div>
+{%- endmacro %}
+
+{#
+  Image compare: two images and the range that moves the divider. Needs
+  @expressivecss/extras.
+  @param label      {string} the range's name
+  @param before     {string} the first image's src
+  @param before_alt {string} says which image it is
+  @param after      {string}
+  @param after_alt  {string}
+  @param value      {number} the divider's start, 0-100
+  @param width      {int}    both images' width, to reserve the space
+  @param height     {int}
+  @param attrs      {dict}
+#}
+{% macro image_compare(label, before, before_alt, after, after_alt, value=50, width=none, height=none, attrs={}) -%}
+<div{{ _attrs(attrs, 'image-compare') }}>
+  <img src="{{ before | e }}" alt="{{ before_alt | e }}"{{ _attrs({'width': width, 'height': height}) }}>
+  <img src="{{ after | e }}" alt="{{ after_alt | e }}"{{ _attrs({'width': width, 'height': height}) }}>
+  <input type="range" min="0" max="100" value="{{ value | e }}" aria-label="{{ label | e }}">
+</div>
+{%- endmacro %}
+
+{#
+  Clamped text with a button that shows the rest. Needs
+  @expressivecss/extras.
+  @param text       {string} plain text; it goes in a <p>
+  @param label      {string} the collapsed button label
+  @param lines      {int}    1, 2 or 3 lines while clamped
+  @param less_label {string} the open label; the script says "Show less"
+  @param attrs      {dict}
+#}
+{% macro show_more(text, label='Show more', lines=3, less_label=none, attrs={}) -%}
+<div{{ _attrs(attrs, 'show-more') }}>
+  <p class="line-clamp-{{ lines | int }}">{{ text | e }}</p>
+  <button type="button" class="text"{{ _attrs({'data-show-less': less_label}) }}>{{ label | e }}</button>
+</div>
+{%- endmacro %}
+
+{#
+  The link that shows a hover card; it can sit inside a paragraph. Needs
+  @expressivecss/extras.
+  @param id    {string} the card's id
+  @param label {string}
+  @param href  {string} the page that holds the card's content too
+  @param attrs {dict}
+#}
+{% macro hover_card_trigger(id, label, href, attrs={}) -%}
+<a href="{{ href | e }}" aria-details="{{ id | e }}"{{ _attrs(attrs, 'hover-card-trigger') }}>{{ label | e }}</a>
+{%- endmacro %}
+
+{#
+  Hover card: the preview a hover_card_trigger shows. Render it outside the
+  paragraph, since it is a <div>. Needs @expressivecss/extras.
+  @param id    {string}
+  @param title {string}
+  @param text  {string}
+  @param level {int}    the title's heading level
+  @param attrs {dict}
+  call block: more content, such as a link
+#}
+{% macro hover_card(id, title=none, text=none, level=3, attrs={}) -%}
+<div id="{{ id | e }}" popover="hint"{{ _attrs(attrs, 'popover') }}>
+  {%- if title %}
+  <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+  {%- endif %}
+  {%- if text %}
+  <p>{{ text | e }}</p>
+  {%- endif %}
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  KPI card: one figure with a trend chip. Needs @expressivecss/extras.
+  @param label    {string}
+  @param value    {string}
+  @param change   {string} the trend chip, e.g. "+12.5%"
+  @param trend    {string} "up" or "down" draws an arrow, so say the
+                           direction in `change` too
+  @param negative {bool}   the change is bad news
+  @param icon     {string} a tonal icon box before the label
+  @param text     {string} supporting text
+  @param footer   {string} under a divider at the bottom
+  @param attrs    {dict}   e.g. {'class': 'outlined'}
+  call block: a sparkline or progress bar after the figure
+#}
+{% macro kpi(label, value, change=none, trend=none, negative=false, icon=none, text=none, footer=none, attrs={}) -%}
+<article{{ _attrs(attrs, 'kpi') }}>
+  <dl>
+    <dt>{% if icon %}<span class="kpi-icon material-symbols" aria-hidden="true">{{ icon | e }}</span>{% endif %}{{ label | e }}</dt>
+    <dd class="kpi-value">{{ value | e }}</dd>
+    {%- if change %}
+    <dd class="{{ ('kpi-trend ' ~ (trend or '') ~ (' negative' if negative else '')) | trim | e }}">{{ change | e }}</dd>
+    {%- endif %}
+  </dl>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+  {%- if text %}
+  <p>{{ text | e }}</p>
+  {%- endif %}
+  {%- if footer %}
+  <div class="kpi-footer">{{ footer | e }}</div>
+  {%- endif %}
+</article>
+{%- endmacro %}
+
+{#
+  Countdown number whose digits roll when the page changes it. Needs
+  @expressivecss/extras. Change the property and the text together.
+  @param value  {int} 0-999
+  @param digits {int} pad to 2 or 3 digits
+  @param attrs  {dict}
+#}
+{% macro countdown(value, digits=none, attrs={}) -%}
+{%- set n = [[value | int, 0] | max, 999] | min -%}
+<span style="--md-comp-countdown-value: {{ n }}{% if digits %}; --md-comp-countdown-digits: {{ digits | int }}{% endif %}"{{ _attrs(attrs, 'countdown') }}>{{ '%0*d' | format(digits | int if digits else 1, n) }}</span>
+{%- endmacro %}
+
+{#
+  Menubar of menus, such as File and Edit. Needs @expressivecss/extras.
+  @param label {string} the bar's accessible name
+  @param menus {list}   [{id, label, items}]; items as for menu
+  @param attrs {dict}   on the bar
+#}
+{% macro menubar(label, menus, attrs={}) -%}
+<div aria-label="{{ label | e }}"{{ _attrs(attrs, 'menubar') }}>
+  {%- for m in menus %}
+  <button type="button" class="menu-trigger" data-target="{{ m.id | e }}">{{ m.label | e }}</button>
+  {%- endfor %}
+</div>
+{%- for m in menus %}
+<menu id="{{ m.id | e }}">
+  {{- _menu_items(m['items']) }}
+</menu>
+{%- endfor %}
+{%- endmacro %}
+
+{#
+  Table of contents that Scrollspy highlights. Give each section the
+  `scrollspy` class and its id. Needs @expressivecss/extras.
+  @param items {list}   [{id, label}]
+  @param label {string} the landmark's name
+  @param attrs {dict}   on the <nav>
+#}
+{% macro table_of_contents(items, label='On this page', attrs={}) -%}
+<nav aria-label="{{ label | e }}"{{ _attrs(attrs) }}>
+  <ul class="section table-of-contents">
+    {%- for item in items %}
+    <li><a href="#{{ item.id | e }}">{{ item.label | e }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+{%- endmacro %}
+
+{#
+  Overlapping avatars, ending with a count of the people not shown. Say
+  what the group is in the surrounding text.
+  @param people     {list}   [{name, src, initials, icon}], as for avatar
+  @param more       {int}    people not shown
+  @param more_label {string} the count's name; {} becomes the number
+  @param size       {string} each avatar's size class
+  @param attrs      {dict}
+#}
+{% macro avatar_group(people, more=0, more_label='{} more people', size='small', attrs={}) -%}
+<div{{ _attrs(attrs, 'avatar-group') }}>
+  {%- for p in people %}
+  {{ avatar(p.name, src=p.src, initials=p.initials, icon=p.icon or 'person', attrs={'class': size}) }}
+  {%- endfor %}
+  {%- if more %}
+  <span role="img" aria-label="{{ more_label | replace('{}', more | string) | e }}"{{ _attrs({}, ('avatar ' ~ (size or '')) | trim) }}>+{{ more | e }}</span>
+  {%- endif %}
+</div>
 {%- endmacro %}

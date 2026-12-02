@@ -70,6 +70,16 @@ Then import the macros you need:
 | `tree(items, label, attrs)` | `ul.tree` of nested `<details>` and links, in a named `<nav>` when `label` is set (extras) | none |
 | `popover(id, label, title, text, icon, level, trigger_attrs, attrs)` | a `popovertarget` button and its `.popover` panel (extras) | `.popover-actions` buttons |
 | `back_to_top(href, label, icon, attrs)` | `a.back-to-top` FAB link (extras) | none |
+| `carousel(label, items, attrs)` | named `.carousel` of image items, linked when an item has `href` | none |
+| `image_compare(label, before, before_alt, after, after_alt, value, width, height, attrs)` | `.image-compare`: two images and the named range that moves the divider (extras) | none |
+| `show_more(text, label, lines, less_label, attrs)` | `.show-more`: clamped text and the button that opens it (extras) | none |
+| `hover_card_trigger(id, label, href, attrs)` | the `a.hover-card-trigger` link, inline in a paragraph (extras) | none |
+| `hover_card(id, title, text, level, attrs)` | the `.popover[popover=hint]` card the trigger shows; render it outside the paragraph (extras) | more content |
+| `kpi(label, value, change, trend, negative, icon, text, footer, attrs)` | `article.kpi`: a figure, trend chip, supporting text and footer (extras) | a sparkline or progress bar |
+| `countdown(value, digits, attrs)` | `.countdown` number, 0-999, padded to `digits` (extras) | none |
+| `menubar(label, menus, attrs)` | `.menubar` of menu triggers and their `<menu>`s (extras) | none |
+| `table_of_contents(items, label, attrs)` | named `<nav>` with the `.table-of-contents` list Scrollspy highlights (extras) | none |
+| `avatar_group(people, more, more_label, size, attrs)` | `.avatar-group` of avatars and a count of the rest | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -78,7 +88,9 @@ There is no autocomplete macro. Its suggestions can only be set from script,
 so write a text field with the class and pass `data` in `Autocomplete.init()`:
 `text_field("city", "City", input_attrs={"class": "autocomplete"})`.
 Snackbars are built by script too (`new Expressive.Snackbar()`), so they have
-no macro either. Date and time pickers are text fields with a class:
+no macro either. A tree select is `select` with
+`select_attrs={"data-tree": true}` and a `parent` key on each child option.
+Date and time pickers are text fields with a class:
 `text_field("due", "Due date", input_attrs={"class": "date-picker"})`, or
 `time-picker`. Card reveals, tooltips and badges have no macro yet; write
 their markup from llm.md. Macros marked (extras) render components from

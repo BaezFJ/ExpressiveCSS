@@ -9,7 +9,7 @@ Component ID: `carousel`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `602de328d4f19b315b55017ad541f0b939277d7736ad6a56a53359a48a8e2161`
+Contract SHA-256: `0db58ab5a8db69f2d88a0f67b53fca8446619516f39e7483748e9e5667149b24`
 
 #### Selection and adaptation
 

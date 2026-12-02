@@ -23,6 +23,10 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Jinja macros for textareas, top app bars and toolbars, and the extras
   footer, rating input and display, drop zone, tree, popover and back-to-top
   link.
+- Jinja macros for carousels and avatar groups, and the extras image compare,
+  show more, hover card, KPI, countdown, menubar and table of contents. The
+  `select` macro writes a `parent` option key as `data-parent`, for tree
+  selects.
 
 ### Changed
 
