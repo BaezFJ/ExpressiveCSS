@@ -657,10 +657,11 @@ lives under `docs/src/pages/`; output goes to a gitignored `_site/`, and
 directory it writes, published unmodified. Nothing is committed on deploy, so
 the workflow holds `contents: read` and cannot race a normal commit on master,
 and a page added to the catalogue is on the site with the next push to master.
-- **The docs toolchain needs Node >= 22.12, the package still needs >= 20.**
+- **The docs toolchain needs Node >= 22.12, the package still needs >= 20.19.**
   That is astro 7's own `engines`, and it is a *contributor* requirement:
   `package.json`'s `engines` describes what a consumer needs to run the built
-  bundle, which is unchanged. There is no `.npmrc`, so `engine-strict` is off
+  bundle and the `expressive-build` CLI. It rose from 20 to 20.19 only because
+  the CLI's `entities` dependency requires it, not for the docs toolchain. There is no `.npmrc`, so `engine-strict` is off
   and `npm ci` on Node 20 warns rather than failing — every `docs:*` script
   then dies on a version error instead. CI's matrix comment carries the same
   note, because a docs step added to the Node 20 leg is how this gets

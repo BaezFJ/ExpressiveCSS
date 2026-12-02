@@ -9,7 +9,7 @@ Component ID: `pagination`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `2b4738ab1a67014ce7016b2570817903daf98a95aa70c93f9066edd0f5d953fa`
+Contract SHA-256: `521c0cae74975025784dd1341ebb7dea9616b4f9eedad11070f926dca3eb6e94`
 
 #### Selection and adaptation
 

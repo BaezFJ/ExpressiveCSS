@@ -5,7 +5,7 @@ Setup, checks, and the contribution process are in
 and folders.
 
 Use Node 24 for work on this repository; `.nvmrc` selects it. The published
-framework still supports Node 20 and newer.
+framework supports Node 20.19 and newer.
 
 ## Commands
 
