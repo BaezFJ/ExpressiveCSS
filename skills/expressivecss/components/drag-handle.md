@@ -9,7 +9,7 @@ Component ID: `drag-handle`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `2b4738ab1a67014ce7016b2570817903daf98a95aa70c93f9066edd0f5d953fa`
+Contract SHA-256: `725bbe0e127dbe0a6516feb4b12cca62218836b2bb103dfe0cd3b373d46634dc`
 
 #### Selection and adaptation
 
