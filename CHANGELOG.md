@@ -88,6 +88,12 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The dialog contract no longer offers `<nav>` as the action row, which the
+  linter reported as an unlabelled landmark (`nav-needs-label`). The action row
+  is a last-child `<form method="dialog">`. A new
+  `dialog-action-row-not-nav` rule flags a `<nav>` row and suggests the form,
+  and `nav-needs-label` no longer reports that row. Existing `<nav>` rows keep
+  their layout.
 - `nav.navigation-rail` now matches Material's collapsed and expanded rail
   tokens. A collapsed rail's current label is `secondary`
   (`--md-comp-nav-rail-active-label-color`). Expanded rows use label-large

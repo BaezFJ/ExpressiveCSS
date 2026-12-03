@@ -408,6 +408,17 @@ test('a mask goes only on an input with a caret', () => {
   assert.equal(broken('<input data-mask="000">'), 0);
 });
 
+test('a dialog action row is a form, and its nav is not reported as an unlabelled landmark', () => {
+  const ids = (html) => violations(html, enforcedRules, data.compositeRoles).map((v) => v.rule.id);
+  const navRow = '<dialog aria-label="Pay"><p>Charge $12?</p><nav><button class="text">Cancel</button><button>Confirm</button></nav></dialog>';
+  assert.ok(ids(navRow).includes('dialog-action-row-not-nav'));
+  assert.ok(!ids(navRow).includes('nav-needs-label'));
+  const formRow = '<dialog aria-label="Pay"><p>Charge $12?</p><form method="dialog"><button value="cancel">Cancel</button><button value="ok">Confirm</button></form></dialog>';
+  assert.deepEqual(ids(formRow), []);
+  // A nav that is not the action row is still a landmark that needs a name.
+  assert.ok(ids('<dialog aria-label="Menu"><nav><a href="/">Home</a></nav><form method="dialog"><button>Close</button></form></dialog>').includes('nav-needs-label'));
+});
+
 test('a cascader is a named text field over plain lists with a value on every option', () => {
   const broken = (id, html) => violations(html, enforcedRules, data.compositeRoles, { fragmentSafe: true })
     .filter((v) => v.rule.id === id).length;

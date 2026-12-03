@@ -484,8 +484,10 @@ Swept 0.8.0.
 | Rule | Kind | Selector | Requirement |
 | --- | --- | --- | --- |
 | `dialog-is-named` | forbid | `dialog:not([aria-label]):not([aria-labelledby])` | must not match |
+| `dialog-action-row-not-nav` | forbid | `dialog > nav:last-child` | must not match |
 
 - **dialog-is-named** - A <dialog> takes no name from its heading. Point aria-labelledby at that heading, or give it an aria-label - otherwise it opens announced as just "dialog".
+- **dialog-action-row-not-nav** - A dialog's action row holds commands, not destinations, so it is not a <nav> landmark. Use <form method="dialog">: a submit button closes the dialog and sets returnValue, and a type="button" button leaves it open for your own handler. Real navigation in a sheet goes inside a wrapping <div>, as the last child is styled as the action row.
 
 ### docked-display
 
@@ -799,10 +801,10 @@ Swept 0.8.0. Cross-cutting: the landmark budget belongs to no single component.
 
 | Rule | Kind | Selector | Requirement |
 | --- | --- | --- | --- |
-| `nav-needs-label` | forbid | `nav:not([aria-label]):not([aria-labelledby]):not(article nav):not(.tooltip nav):not(.toolbar)` | must not match |
+| `nav-needs-label` | forbid | `nav:not([aria-label]):not([aria-labelledby]):not(article nav):not(.tooltip nav):not(.toolbar):not(dialog > nav:last-child)` | must not match |
 | `main-not-nested` | forbid | `main main` | must not match |
 
-- **nav-needs-label** - A page carries several <nav> landmarks - app bar, tabs, breadcrumbs, footer columns, drawer. Unlabelled they arrive in the landmark menu as a row of identical entries, which is worse than not being landmarks at all. Three carve-outs, each an action row that should not be <nav> at all so that labelling it would entrench the error: `article nav` (card actions, awaits the cards sweep), `.tooltip nav` (rich-tooltip actions, awaits the tooltip sweep), `.toolbar` (awaits the toolbar sweep). Delete each carve-out with its sweep.
+- **nav-needs-label** - A page carries several <nav> landmarks - app bar, tabs, breadcrumbs, footer columns, drawer. Unlabelled they arrive in the landmark menu as a row of identical entries, which is worse than not being landmarks at all. Four carve-outs, each an action row that should not be <nav> at all so that labelling it would entrench the error: `article nav` (card actions, awaits the cards sweep), `.tooltip nav` (rich-tooltip actions, awaits the tooltip sweep), `.toolbar` (awaits the toolbar sweep), `dialog > nav:last-child` (dialog actions, which dialog-action-row-not-nav moves to <form method="dialog">). Delete each carve-out with its sweep.
 - **main-not-nested** - A document has one <main>. A pane that holds the primary content of a region is a <section> or a <div>.
 
 ### lightbox

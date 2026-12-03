@@ -970,6 +970,12 @@ const transport = new StdioClientTransport({
   const located = lint([locatedMarkup]);
   assert.match(located.stdout, /located\.jsx:3:5 nav-needs-label/u);
   assert.match(located.stdout, /located\.jsx:5:5 duplicate-navigation-landmark-name/u);
+  // A dialog's <nav> action row gets the dialog rule's advice (use a form), not "label the landmark".
+  const dialogNavMarkup = path.join(outsideDir, 'dialog-nav.html');
+  await writeFile(dialogNavMarkup, '<dialog aria-label="Pay"><p>Charge?</p><nav><button class="text">Cancel</button><button>Confirm</button></nav></dialog>\n');
+  const dialogNav = lint([dialogNavMarkup]);
+  assert.match(dialogNav.stdout, /dialog-action-row-not-nav/u);
+  assert.doesNotMatch(dialogNav.stdout, /nav-needs-label/u);
   // Large files within the structure limit still finish inside the inspection budget.
   const longMarkup = path.join(outsideDir, 'long.html');
   await writeFile(longMarkup, `<nav><a href="/">Home</a></nav>${'<br>'.repeat(3_990)}${'x\n'.repeat(235_000)}`);
