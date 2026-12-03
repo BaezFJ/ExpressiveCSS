@@ -111,6 +111,11 @@ Then import the macros you need:
 | `copy_button(label, text, source, icon, icon_only, message, error, attrs)` | Icon or text button that copies `data-copy` text or the `data-copy-for` element's value | none |
 | `scroll_area(label, custom, attrs)` | Named, focusable `.scroll-area` region | the content |
 | `sortable_list(items, label, up_label, down_label, attrs)` | `ul.list.sortable` rows with a drag handle and Move up and Move down buttons | none |
+| `tooltip(id, text, position, attrs)` | `span.tooltip` to put inside the control it describes; point the control's `aria-describedby` at it | none |
+| `tooltip_button(icon, label, tip, id, position, attrs)` | Round `button.circle` icon button with a plain tooltip, as the tooltip docs write it | none |
+| `rich_tooltip(label, title, text, actions, position, variant, level, attrs)` | Trigger button beside a `.tooltip.rich` with a title, text and actions | none |
+| `keyboard(controls, label, rows, numbers, shift_label, delete_label, space_label, enter_label, attrs)` | `.keyboard` of digit and letter rows with Shift, Backspace, Space and Enter for the field named by `controls` (extras) | none |
+| `lightbox_image(src, alt, caption, width, height, attrs)` | `img.lightboxed` as a focusable button, with an optional caption (extras) | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -126,9 +131,8 @@ Input masks and currency inputs are text fields with a data attribute:
 `input_attrs={"data-currency": "EUR", "inputmode": "decimal"}`.
 Date and time pickers are text fields with a class:
 `text_field("due", "Due date", input_attrs={"class": "date-picker"})`, or
-`time-picker`. Tooltips have no macro yet, and a badge in a list row or
-navigation item is a plain `<span class="badge">`; write that markup from
-llm.md. Macros marked (extras) render components from
+`time-picker`. A badge in a list row or navigation item is a plain
+`<span class="badge">`; write that markup from llm.md. Macros marked (extras) render components from
 `@expressivecss/extras`, so load that package too.
 
 - Text arguments are escaped whether autoescape is on or off. To pass HTML,

@@ -37,6 +37,8 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   pull-to-refresh, command palette, rich text editor and map.
 - Jinja macros for full-screen search views, copy buttons, scroll areas and
   sortable lists, and one `chart` macro for all twelve extras chart types.
+- Jinja macros for plain and rich tooltips and icon buttons with a tooltip,
+  and the extras keyboard and lightbox image.
 
 ### Changed
 

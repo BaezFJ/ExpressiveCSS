@@ -9,7 +9,7 @@ Component ID: `avatar`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `ecece3282672f7cec9cf978a8664cfd0f729967c31f4fec7bbbee370a5f5bd61`
+Contract SHA-256: `6f81f0522af3ef7aea9db6c0d9fc3bb871efd57eb6779048e5e471e8e2feb698`
 
 #### Selection and adaptation
 

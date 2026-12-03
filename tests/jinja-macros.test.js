@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton, fieldset, message, message_scroller, keypad, questionnaire, color_picker, cascader, tour, org_chart, badge_icon, drag_handle, panes, pane, pull_to_refresh, command_palette, rich_text_editor, map, chart, search_view, copy_button, scroll_area, sortable_list %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton, fieldset, message, message_scroller, keypad, questionnaire, color_picker, cascader, tour, org_chart, badge_icon, drag_handle, panes, pane, pull_to_refresh, command_palette, rich_text_editor, map, chart, search_view, copy_button, scroll_area, sortable_list, tooltip, tooltip_button, rich_tooltip, keyboard, lightbox_image %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -155,7 +155,14 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {{ copy_button("Copy API key", source="api-key2") }}
 {{ copy_button("Copy link", text="https://example.com/share/42", icon_only=false, message="Link copied") }}
 {% call scroll_area("Release channels", custom=true, attrs={"style": "height: 18rem"}) %}<p>Stable</p>{% endcall %}
-{{ sortable_list(["Blue in Green", {"label": "So <What>", "attrs": {"data-id": "7"}}], "Playlist") }}`;
+{{ sortable_list(["Blue in Green", {"label": "So <What>", "attrs": {"data-id": "7"}}], "Playlist") }}
+{{ tooltip_button("add", "Add", "Add to <album>", "tip-add") }}
+{{ tooltip_button("arrow_downward", "Below", "Below", "tip-below", position="bottom", attrs={"class": "tonal"}) }}
+<a href="/help" aria-describedby="tip-help">Help{{ tooltip("tip-help", "Opens the guide", position="right") }}</a>
+{{ rich_tooltip("Why this is saved", "Saved offline", "Stored on the device.", actions=[{"label": "Got it"}], position="bottom") }}
+{{ textarea("kbmessage", "Message", textarea_attrs={"inputmode": "none"}) }}
+{{ keyboard("kbmessage", rows=["ab", "cd"], enter_label="New line") }}
+{{ lightbox_image("images/sample-2.jpg", "A path through trees", caption="A path through trees in a park", width=250) }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -300,4 +307,12 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<button type="button" class="text" data-copy="https:\/\/example\.com\/share\/42" data-copy-message="Link copied"><span>Copy link<\/span><\/button>/);
   assert.match(escaped, /<div tabindex="0" role="region" aria-label="Release channels" class="scroll-area custom" style="height: 18rem">/);
   assert.match(escaped, /<li data-id="7">\s*<span class="drag-handle" aria-hidden="true"><\/span>\s*<span>So &lt;What&gt;<\/span>\s*<span class="sortable-actions">\s*<button type="button" class="icon-button" data-move="up" aria-label="Move So &lt;What&gt; up">/);
+  assert.match(escaped, /<button type="button" aria-label="Add" aria-describedby="tip-add" class="circle">\s*<span class="material-symbols" aria-hidden="true">add<\/span>\s*<span id="tip-add" class="tooltip">Add to &lt;album&gt;<\/span>\s*<\/button>/, 'the tooltip docs put icon-only tooltip buttons on .circle');
+  assert.match(escaped, /aria-describedby="tip-below" class="circle tonal">[\s\S]*?<span id="tip-below" class="tooltip bottom">Below<\/span>/);
+  assert.match(escaped, /<a href="\/help" aria-describedby="tip-help">Help<span id="tip-help" class="tooltip right">Opens the guide<\/span><\/a>/);
+  assert.match(escaped, /<div>\s*<button type="button" class="tonal">Why this is saved<\/button>\s*<div class="tooltip rich bottom">\s*<h3>Saved offline<\/h3>\s*<p>Stored on the device\.<\/p>\s*<div class="actions">\s*<button type="button" class="text">Got it<\/button>/, 'rich tooltip actions sit beside the trigger, not inside it');
+  assert.match(escaped, /<div role="group" aria-label="Keyboard" aria-controls="kbmessage" class="keyboard">\s*<div class="numbers"><button type="button" value="1">1<\/button>/);
+  assert.match(escaped, /<div><button type="button" value="a">a<\/button><button type="button" value="b">b<\/button>\s*<\/div>\s*<div>\s*<button type="button" data-key="Shift" aria-pressed="false" aria-label="Shift">[\s\S]*?<button type="button" value="d">d<\/button>\s*<button type="button" data-key="Backspace" aria-label="Delete">/, 'Shift and Backspace frame only the last letter row');
+  assert.match(escaped, /<button type="button" value=" " aria-label="Space"><\/button>\s*<button type="button" data-key="Enter" aria-label="New line">/);
+  assert.match(escaped, /<img tabindex="0" role="button" class="lightboxed" src="images\/sample-2\.jpg" alt="A path through trees" width="250" data-caption="A path through trees in a park">/);
 });

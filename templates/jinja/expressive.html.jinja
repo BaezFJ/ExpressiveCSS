@@ -2497,3 +2497,123 @@
   {%- endfor %}
 </ul>
 {%- endmacro %}
+
+{#
+  Plain tooltip bubble, shown on hover and keyboard focus. Put it inside
+  the control it describes and point the control's aria-describedby at id.
+  @param id       {string}
+  @param text     {string}
+  @param position {string} "bottom", "left" or "right"; above by default
+  @param attrs    {dict}
+#}
+{% macro tooltip(id, text, position=none, attrs={}) -%}
+<span id="{{ id | e }}"{{ _attrs(attrs, ('tooltip ' ~ (position or '')) | trim) }}>{{ text | e }}</span>
+{%- endmacro %}
+
+{#
+  Icon-only button with a plain tooltip. It is a round common button
+  (.circle), the markup the tooltip docs use, not an .icon-button.
+  @param icon     {string} icon ligature
+  @param label    {string} the button's name
+  @param tip      {string} the tooltip text; it describes the button
+  @param id       {string} the tooltip's id
+  @param position {string} "bottom", "left" or "right"; above by default
+  @param attrs    {dict}   e.g. {'class': 'tonal'}
+#}
+{% macro tooltip_button(icon, label, tip, id, position=none, attrs={}) -%}
+<button type="button" aria-label="{{ label | e }}" aria-describedby="{{ id | e }}"{{ _attrs(attrs, 'circle') }}>
+  <span class="material-symbols" aria-hidden="true">{{ icon | e }}</span>
+  {{ tooltip(id, tip, position) }}
+</button>
+{%- endmacro %}
+
+{#
+  Rich tooltip: a title, supporting text and optional actions beside the
+  button that shows it. It sits next to the button, not inside it, so its
+  actions are not nested buttons.
+  @param label    {string} the trigger button's text
+  @param title    {string}
+  @param text     {string}
+  @param actions  {list}   [{label, variant}] buttons; variant defaults to
+                           "text"
+  @param position {string} "bottom", "left" or "right"; above by default
+  @param variant  {string} the trigger's button style
+  @param level    {int}    the title's heading level
+  @param attrs    {dict}   on the wrapper
+#}
+{% macro rich_tooltip(label, title, text, actions=[], position=none, variant='tonal', level=3, attrs={}) -%}
+<div{{ _attrs(attrs) }}>
+  <button type="button"{{ _attrs({'class': variant}) }}>{{ label | e }}</button>
+  <div class="{{ ('tooltip rich ' ~ (position or '')) | trim | e }}">
+    <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+    <p>{{ text | e }}</p>
+    {%- if actions %}
+    <div class="actions">
+      {%- for a in actions %}
+      <button type="button"{{ _attrs({'class': a.variant or 'text'}) }}>{{ a.label | e }}</button>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#
+  On-screen keyboard that types into a field; give the field
+  inputmode="none". Shift sits before the last letter row and Backspace
+  after it. Needs @expressivecss/extras.
+  @param controls     {string} the field's id
+  @param label        {string} the keyboard's name
+  @param rows         {list}   letter rows, each a string of keys
+  @param numbers      {bool}   a row of digits above the letters
+  @param shift_label  {string}
+  @param delete_label {string}
+  @param space_label  {string}
+  @param enter_label  {string} e.g. "New line" for a textarea; in an input,
+                               Enter submits the form
+  @param attrs        {dict}
+#}
+{% macro keyboard(controls, label='Keyboard', rows=['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], numbers=true, shift_label='Shift', delete_label='Delete', space_label='Space', enter_label='Enter', attrs={}) -%}
+<div role="group" aria-label="{{ label | e }}" aria-controls="{{ controls | e }}"{{ _attrs(attrs, 'keyboard') }}>
+  {%- if numbers %}
+  <div class="numbers">
+    {%- for c in '1234567890' %}<button type="button" value="{{ c }}">{{ c }}</button>{% endfor -%}
+  </div>
+  {%- endif %}
+  {%- for row in rows %}
+  <div>
+    {%- if loop.last %}
+    <button type="button" data-key="Shift" aria-pressed="false" aria-label="{{ shift_label | e }}">
+      <span class="material-symbols" aria-hidden="true">shift</span>
+    </button>
+    {% endif -%}
+    {%- for c in row %}<button type="button" value="{{ c | e }}">{{ c | e }}</button>{% endfor -%}
+    {%- if loop.last %}
+    <button type="button" data-key="Backspace" aria-label="{{ delete_label | e }}">
+      <span class="material-symbols" aria-hidden="true">backspace</span>
+    </button>
+    {%- endif %}
+  </div>
+  {%- endfor %}
+  <div>
+    <button type="button" value=" " aria-label="{{ space_label | e }}"></button>
+    <button type="button" data-key="Enter" aria-label="{{ enter_label | e }}">
+      <span class="material-symbols" aria-hidden="true">keyboard_return</span>
+    </button>
+  </div>
+</div>
+{%- endmacro %}
+
+{#
+  Image that enlarges on click, Enter or Space. It is a focusable button,
+  so the alt text names it. Needs @expressivecss/extras.
+  @param src     {string}
+  @param alt     {string}
+  @param caption {string} shown under the enlarged image
+  @param width   {int}
+  @param height  {int}
+  @param attrs   {dict}
+#}
+{% macro lightbox_image(src, alt, caption=none, width=none, height=none, attrs={}) -%}
+<img tabindex="0" role="button"{{ _attrs(dict(attrs, **{'class': ('lightboxed ' ~ (attrs['class'] or '')) | trim, 'src': src, 'alt': alt, 'width': width, 'height': height, 'data-caption': caption})) }}>
+{%- endmacro %}
