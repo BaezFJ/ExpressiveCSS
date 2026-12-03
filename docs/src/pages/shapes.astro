@@ -11,6 +11,7 @@ const S = defineSections([
   { id: "notes", label: "Notes" },
   { id: "corner-scale", label: "Corner scale" },
   { id: "cut-corners", label: "Cut corners" },
+  { id: "squircle-corners", label: "Squircle corners" },
 ]);
 const corners = [
   ["none", "0px"], ["extra-small", "4px"], ["small", "8px"], ["medium", "12px"],
@@ -120,6 +121,23 @@ const shapes = [
 <Code code={`
 <main corners="cut">…</main>
 <div class="bordered corner-large corner-cut">One cut panel</div>
+`} />
+  </Section>
+  <Section {...S["squircle-corners"]}>
+    <p>
+      Set <code>corners="squircle"</code> on the root or on any subtree to draw the same surfaces with squircle corners, which blend into the straight edge on a smoother superellipse curve. A squircle hugs its corner, so each radius grows by 1.84: the corner then reads as round as the Material one and only the curve changes. A custom corner scale grows the same way. It covers the same surfaces as cut corners, and <code>corners="round"</code> puts a subtree back. The switch sets <code>--md-sys-shape-corner-family</code> to <code>squircle</code>.
+    </p>
+    <p>
+      Pill buttons stay true pills at Material's radii, because a squircle pill reads as a flattened capsule. Square buttons and selected toggles take scaled squircles, pressed shape included. Round indicators and <code>.circle</code> stay round, and only the squircled element grows, not its children. Add <code>.corner-squircle</code> to shape a single element, together with its own radius or a <code>.corner-*</code> class. Fixed radii inside components stay as they are. Browsers without CSS <code>corner-shape</code>, including Firefox 157, keep Material's rounded corners and radii.
+    </p>
+    <div corners="squircle" class="flex gap-3 align-center mb-3">
+      <article class="outlined p-4">A squircle card</article>
+      <button type="button" class="button tonal square">Square button</button>
+      <button type="button" class="button tonal">Pill button</button>
+    </div>
+<Code code={`
+<main corners="squircle">…</main>
+<div class="bordered corner-extra-large corner-squircle">One squircle panel</div>
 `} />
   </Section>
 </DocsLayout>

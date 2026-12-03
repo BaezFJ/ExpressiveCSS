@@ -7,6 +7,13 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Squircle corners: `corners="squircle"` sets `--md-sys-shape-corner-family`
+  to `squircle`, so the surfaces that follow cut corners draw their corners on
+  a superellipse curve, and `.corner-squircle` shapes one element. Squircled
+  radii grow by 1.84 so they read as round as Material's, custom corner scales
+  included. Pill buttons, round indicators and `.circle` stay round at
+  Material's radii. Browsers without CSS `corner-shape` keep Material's
+  rounded corners and radii.
 - `@expressivecss/expressive` now ships the agent skills. Run `npx expressive-skills`
   to link them into `.agents/skills` and `.claude/skills`. The links point into
   `node_modules`, so `npm update` updates the skills with the framework.

@@ -35,7 +35,7 @@
   padding: var(--md-comp-alert-padding);
   // Transparent so forced-colors mode, which drops the fill, still draws an edge.
   border: 1px solid transparent;
-  border-radius: var(--md-comp-alert-shape);
+  border-radius: corner-radius(var(--md-comp-alert-shape));
   background-color: var(--md-comp-alert-container-color);
   color: var(--md-comp-alert-color);
   @include typescale("body-medium");

@@ -59,7 +59,7 @@ $_media-figure: "figure:where(:not(:has(> table)))";
   box-sizing: border-box;
   background-color: var(--md-comp-card-container-color);
   color: var(--md-sys-color-on-surface);
-  border-radius: var(--md-comp-card-container-shape);
+  border-radius: corner-radius(var(--md-comp-card-container-shape));
   overflow: hidden;
   transition: background-color var(--md-sys-motion-duration-short4) ease-out, box-shadow var(--md-sys-motion-duration-short4) ease-out;
 }

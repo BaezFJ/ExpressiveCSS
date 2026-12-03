@@ -39,9 +39,15 @@
   padding: var(--md-comp-popover-padding);
   overflow: visible;
   border: 0;
-  border-radius: var(--md-comp-popover-shape);
-  // Follows the corners="cut" switch, as core's container surfaces do.
+  border-radius: corner-radius(var(--md-comp-popover-shape));
+  // Follows the corners switch, as core's container surfaces do.
   corner-shape: var(--md-sys-shape-corner-family);
+
+  @supports (corner-shape: squircle) {
+    @container style(--md-sys-shape-corner-family: squircle) {
+      --_corner-scale: #{$squircle-corner-scale};
+    }
+  }
   background-color: var(--md-comp-popover-container-color);
   color: var(--md-sys-color-on-surface-variant);
   @include z-depth("2");

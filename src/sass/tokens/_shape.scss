@@ -23,16 +23,29 @@
   --md-sys-shape-corner-extra-extra-large: 48px;
   --md-sys-shape-corner-full: 9999px;
 
-  // The corner family: `round`, or `bevel` for M3's cut corners. Read by
-  // common buttons and the container surfaces in utilities/_helpers.scss.
+  // The corner family: `round`, `bevel` for M3's cut corners, or `squircle`.
+  // Read by common buttons and the container surfaces in
+  // utilities/_helpers.scss.
   --md-sys-shape-corner-family: round;
 }
 
-// corners="cut" on the root or a subtree cuts its surfaces' corners;
-// corners="round" puts them back. Browsers without `corner-shape` keep
-// rounded corners.
+// corners="cut" on the root or a subtree cuts its surfaces' corners,
+// corners="squircle" squircles them, and corners="round" puts them back.
+// Browsers without `corner-shape` keep rounded corners.
 [corners='cut'],
 :host([corners='cut']) { --md-sys-shape-corner-family: bevel; }
+
+[corners='squircle'],
+:host([corners='squircle']) { --md-sys-shape-corner-family: squircle; }
+
+// The private radius factor squircled surfaces multiply by (corner-radius()
+// in abstracts). It does not inherit, so a squircled card's children and a
+// nested corners="round" subtree keep Material's radii.
+@property --_corner-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 
 [corners='round'],
 :host([corners='round']) { --md-sys-shape-corner-family: round; }

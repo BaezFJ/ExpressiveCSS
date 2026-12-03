@@ -80,6 +80,58 @@ for (const [engine, type, browserTest] of engines) {
     }
   });
 
+  browserTest(`${engine}: squircle corners shape squared buttons and keep pills and round controls round`, async () => {
+    const browser = await leaseBrowser(type);
+    try {
+      const page = await browser.newPage();
+      const supported = await page.evaluate(() => CSS.supports('corner-shape', 'squircle'));
+      for (const [build, css] of Object.entries(sheets)) {
+        await page.setContent(`<style>${css}</style><div corners="squircle">
+          <button id="square" class="square">Square</button><button id="selected" aria-pressed="true">Selected</button>
+          <button id="pill">Pill</button><a id="link" class="button" href="#">Link</a>
+          <button id="unselected" aria-pressed="false">Toggle</button><button id="square-selected" class="square" aria-pressed="true">Round again</button>
+          <button id="circle" class="circle">Circle</button><button id="fab" class="extra circle">FAB</button>
+          <button id="icon" class="icon-button">Icon</button>
+        </div>`);
+        const shapes = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[id]')].map(el => [el.id, getComputedStyle(el).getPropertyValue('corner-top-left-shape')])));
+        for (const id of ['square', 'selected']) {
+          if (supported) assert.equal(shapes[id], 'superellipse(2)', `${build}, ${id}`);
+          else assert.notEqual(shapes[id], 'superellipse(2)', `${build}, ${id}: rounded fallback`);
+        }
+        for (const id of ['pill', 'link', 'unselected', 'square-selected', 'circle', 'fab', 'icon']) {
+          assert.notEqual(shapes[id], 'superellipse(2)', `${build}, ${id}: stays round`);
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+
+  browserTest(`${engine}: squircle buttons scale their square and pressed corners, and pills keep Material's`, async () => {
+    const browser = await leaseBrowser(type);
+    try {
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      const k = await page.evaluate(() => CSS.supports('corner-shape', 'squircle')) ? 1.84 : 1;
+      for (const [build, css] of Object.entries(sheets)) {
+        await page.setContent(`<style>${css}</style><div corners="squircle" style="padding:24px">
+          <button id="square" class="square">Square</button> <button id="pill">Pill</button>
+        </div>`);
+        const radius = id => page.locator(`#${id}`).evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+        const near = async (id, px) => assert.ok(Math.abs(await radius(id) - px) < 0.05, `${build}, ${id}: ${await radius(id)}px, expected ${px}px`);
+        await near('square', 12 * k);
+        for (const [id, pressed] of [['square', 8 * k], ['pill', 8]]) {
+          const box = await page.locator(`#${id}`).boundingBox();
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await page.mouse.down();
+          await near(id, pressed);
+          await page.mouse.up();
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+
   browserTest(`${engine}: filled button color overrides persist through interaction states`, async () => {
     const browser = await leaseBrowser(type);
     try {

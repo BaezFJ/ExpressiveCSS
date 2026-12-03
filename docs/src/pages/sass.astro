@@ -68,6 +68,7 @@ const partials = PAGES.filter(page => !isExtrasPage(page.id)).flatMap(page => (p
       <thead><tr><th>Function</th><th>Arguments and result</th></tr></thead>
       <tbody>
         <tr><td><code>rem($px)</code></td><td>Converts a pixel length to rem using a 16px base. <code>rem(24px)</code> returns <code>1.5rem</code>.</td></tr>
+        <tr><td><code>corner-radius($radius)</code></td><td>A surface radius that follows <a href="/shapes.html#squircle-corners">squircle corners</a>: <code>calc($radius * var(--_corner-scale, 1))</code>. The factor is 1 except on squircled elements, where <code>$squircle-corner-scale</code> (1.84) keeps the corner as round as the Material one. Use it for the <code>border-radius</code> of a custom surface that follows <code>corners="squircle"</code>.</td></tr>
         <tr><td><code>breakpoint($name)</code></td><td>Returns the named lower boundary: <code>compact</code> 0px, <code>medium</code> 600px, <code>expanded</code> 840px, <code>large</code> 1200px or <code>extra-large</code> 1600px. Unknown names fail compilation.</td></tr>
         <tr><td><code>state-opacity($state)</code></td><td>Returns the token opacity as a CSS percentage calculation. Accepts <code>hover</code>, <code>focus</code>, <code>pressed</code> or <code>dragged</code>; unknown states fail compilation.</td></tr>
         <tr><td><code>state-layer($color, $state, $base: transparent)</code></td><td>Returns an OKLab <code>color-mix()</code> of the state color over the base, using that state's opacity token.</td></tr>

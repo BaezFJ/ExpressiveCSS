@@ -96,7 +96,7 @@ $_bar: ".snackbar";
   padding-block: 4px;
   padding-inline: 16px 8px;
   border: none;
-  border-radius: var(--md-comp-snackbar-container-shape);
+  border-radius: corner-radius(var(--md-comp-snackbar-container-shape));
   background-color: var(--md-comp-snackbar-container-color);
   color: var(--md-comp-snackbar-supporting-text-color);
   @include typescale("body-medium");

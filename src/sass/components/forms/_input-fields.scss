@@ -301,7 +301,7 @@ $_floated: '&:focus + label, &:not([placeholder=" "]) + label, &:not(:placeholde
       padding-bottom: rem(8px);
       background-color: transparent;
       border: 1px solid var(--md-sys-color-outline);
-      border-radius: var(--md-comp-filled-text-field-container-shape);
+      border-radius: corner-radius(var(--md-comp-filled-text-field-container-shape));
 
       &:focus {
         border-width: 2px;

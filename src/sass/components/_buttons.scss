@@ -382,11 +382,29 @@ $_shaped: ":where(#{$_btn}):where(:not(#{$_fixed}))";
 }
 
 #{$_shaped}:is(.square, [aria-pressed]) {
-  border-radius: var(--_shape);
+  border-radius: corner-radius(var(--_shape));
 }
 
 #{$_shaped}:not(:disabled, [disabled], .disabled, [aria-disabled="true"]):active {
-  border-radius: var(--md-comp-filled-button-pressed-container-shape);
+  border-radius: corner-radius(var(--md-comp-filled-button-pressed-container-shape));
+}
+
+// The squircle family keeps pill buttons round, at Material's radii: a
+// squircle pill reads as a flattened capsule. Squared and selected buttons
+// take squircles at the scaled radius, pressed included. Every browser with
+// `corner-shape` also has style queries. The short selectors are enough:
+// only `$_shaped` sets a corner shape or reads the factor in this layer, and
+// the squircled surfaces (chips among them) sit in the later utilities layer.
+@container style(--md-sys-shape-corner-family: squircle) {
+  :where(button, .button):is(:not(.square, [aria-pressed="true"]), .square[aria-pressed="true"]) {
+    corner-shape: round;
+  }
+
+  @supports (corner-shape: squircle) {
+    :where(button, .button):is(.square:not([aria-pressed="true"]), [aria-pressed="true"]:not(.square)) {
+      --_corner-scale: #{$squircle-corner-scale};
+    }
+  }
 }
 
 // Toggle colours, from `$button-toggle-colors`. Text buttons do not toggle. A

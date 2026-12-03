@@ -360,6 +360,7 @@ const S = defineSections([
             <tr><td><code>.border-start</code>, <code>.border-end</code></td><td>The same border on the inline start or end, which mirrors in RTL</td></tr>
             <tr><td><code>.corner-none</code>, <code>.corner-extra-small</code>, <code>.corner-small</code>, <code>.corner-medium</code>, <code>.corner-large</code>, <code>.corner-extra-large</code>, <code>.corner-full</code></td><td><code>border-radius</code> from the matching <a href="/shapes.html#corner-scale"><code>--md-sys-shape-corner-*</code></a> token</td></tr>
             <tr><td><code>.corner-cut</code></td><td><code>corner-shape: bevel</code>. The element's corners become <a href="/shapes.html#cut-corners">straight cuts</a> of the same size. Browsers without <code>corner-shape</code> round them instead.</td></tr>
+            <tr><td><code>.corner-squircle</code></td><td><code>corner-shape: squircle</code>, with the element's radius scaled by 1.84 so the smoother <a href="/shapes.html#squircle-corners">squircle curve</a> reads as round as the Material corner. Browsers without <code>corner-shape</code> keep the round corner at its own size.</td></tr>
           </tbody>
         </table>
         <div class="bordered corner-large aspect-16x9 flex align-center justify-center" style="max-width: 20rem">16:9</div>

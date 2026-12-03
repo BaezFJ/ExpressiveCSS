@@ -636,11 +636,14 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed the navigation bar's flexible-bar label color and weight, indicator width and horizontal gap: 69,322 gzip bytes (+44).
   // Reviewed the navigation rail's collapsed label color, expanded row type and spacing, and modal corners and elevation: 69,371 gzip bytes (+49).
   // Reviewed the navigation rail's surface container, hover, focus and press layers on every destination, and the expanded rail's badge beside the label: 69,681 gzip bytes (+310).
-  assert.ok(sizes(css).gzip <= 69681, `CSS gzip: ${sizes(css).gzip}`);
+  // Reviewed the squircle corner family, corners="squircle", .corner-squircle and round pill buttons: 69,754 gzip bytes (+73).
+  // Reviewed squircle radii scaled by 1.84 on squircled surfaces, square and pressed buttons and the corner utilities: 70,005 gzip bytes (+251).
+  assert.ok(sizes(css).gzip <= 70005, `CSS gzip: ${sizes(css).gzip}`);
   const extrasCss = readFileSync(`${root}/extras/dist/css/extras.min.css`, 'utf8').replace(/\/\*# sourceMappingURL=.*?\*\//, '').trimEnd();
   // Reviewed the CSS-only components moved from core, with the footer grid at the base rule's weight: 9,385 gzip bytes.
   // Reviewed the charts and their mixins moved from core: 20,263 gzip bytes (+10,878).
   // Reviewed the interactive components, the table of contents and the carousel's lightbox rule moved from core: 23,602 gzip bytes (+3,339).
   // Reviewed the form extras, the drop zone and the tree select rules moved from core: 27,588 gzip bytes (+3,986).
-  assert.ok(sizes(extrasCss).gzip <= 27588, `Extras CSS gzip: ${sizes(extrasCss).gzip}`);
+  // Reviewed the squircle popover's scaled radius: 27,634 gzip bytes (+46).
+  assert.ok(sizes(extrasCss).gzip <= 27634, `Extras CSS gzip: ${sizes(extrasCss).gzip}`);
 });

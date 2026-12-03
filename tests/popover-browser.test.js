@@ -118,4 +118,18 @@ for (const [name, engine, test] of engines) {
       await browser.close();
     }
   });
+
+  test(`${name}: a squircle popover scales its radius where squircles draw`, { timeout: 30000 }, async () => {
+    const browser = await engine.launch({ headless: true });
+    try {
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      await page.setContent(markup('ltr').replace('<main>', '<main corners="squircle">'));
+      await page.click('#b');
+      const k = await page.evaluate(() => CSS.supports('corner-shape', 'squircle')) ? 1.84 : 1;
+      const radius = await page.locator('#p').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+      assert.ok(Math.abs(radius - 12 * k) < 0.05, `${radius}px, expected ${12 * k}px`);
+    } finally {
+      await browser.close();
+    }
+  });
 }

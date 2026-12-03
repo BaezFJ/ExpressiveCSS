@@ -2349,7 +2349,7 @@
       "sources": [
         {
           "path": "src/sass/components/_alert.scss",
-          "sha256": "bae889fd978f89022c7e1fad03be39b63ae845984f178499eb195127e05cec52"
+          "sha256": "e8fe57b114bd9e49652a6a85b28518998b6c31607a768670a8cd3f0639ae0352"
         }
       ],
       "gaps": [

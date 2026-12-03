@@ -190,3 +190,9 @@ $motion-fast-spatial: linear(
   0.9559 55%, 0.973 60%, 0.9845 65%, 0.9919 70%, 0.9965 75%,
   0.9992 80%, 1.0006 85%, 1.0013 90%, 1.0015 95%, 1.0015
 );
+
+// A squircle hugs its corner, so at the same radius it reads about half as
+// round. 1.84 = (1 - 2^-1/2) / (1 - 2^-1/4) gives the squircle the circle's
+// depth at 45 degrees, so squircle corners look as round as Material's and
+// only the curve changes.
+$squircle-corner-scale: 1.84;

@@ -878,6 +878,53 @@ browserTest('corners="cut" bevels container surfaces and leaves round indicators
   }
 });
 
+browserTest('corners="squircle" squircles container surfaces and leaves round indicators round', async () => {
+  const browser = await leaseBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<style>${css}</style>
+      <div corners="squircle"><article id="card" class="outlined">x</article><div class="field outlined"><input id="input"><label for="input">L</label></div>
+        <button id="fab" class="button extra circle">f</button>
+        <div corners="round"><article id="back">y</article></div></div>
+      <article id="plain">z</article><span id="one" class="corner-squircle corner-medium">w</span>`);
+    const shape = (id) => page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).getPropertyValue('corner-top-left-shape'));
+    const squircle = 'superellipse(2)';
+    assert.deepEqual(
+      [await shape('card'), await shape('input'), await shape('one')],
+      [squircle, squircle, squircle]
+    );
+    for (const id of ['fab', 'back', 'plain']) assert.notEqual(await shape(id), squircle, `${id} is a squircle`);
+  } finally {
+    await browser.close();
+  }
+});
+
+browserTest('squircle corners scale their radius by 1.84 so they read as round as Material corners', async () => {
+  const browser = await leaseBrowser(chromium);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<style>${css}</style>
+      <div corners="squircle">
+        <article id="card" class="outlined"><span id="child" class="corner-medium">c</span>
+          <div corners="round"><article id="nested">n</article></div></article>
+        <div class="field outlined"><input id="input"><label for="input">L</label></div>
+        <span id="chip" class="chip">Chip</span>
+        <div style="--md-sys-shape-corner-medium: 10px"><article id="brand">b</article></div>
+      </div>
+      <article id="plain">z</article><span id="one" class="corner-squircle corner-medium">w</span>`);
+    const radius = (id) => page.locator(`#${id}`).evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    const near = async (id, px) => assert.ok(Math.abs(await radius(id) - px) < 0.05, `${id}: ${await radius(id)}px, expected ${px}px`);
+    await near('card', 12 * 1.84);
+    await near('input', 16 * 1.84);
+    await near('chip', 8 * 1.84);
+    await near('brand', 10 * 1.84);
+    await near('one', 12 * 1.84);
+    for (const id of ['child', 'nested', 'plain']) await near(id, 12);
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const [engine, browserType, utilityTest] of engines) {
   utilityTest(`inset and edge pins fill and pin to the padding box in LTR and RTL (${engine})`, async () => {
     const browser = await leaseBrowser(browserType);

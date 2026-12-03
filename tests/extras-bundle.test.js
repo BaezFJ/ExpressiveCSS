@@ -48,7 +48,8 @@ for (const file of ["extras.js", "extras.min.js"]) {
 test("the stylesheets do not re-emit core tokens, fonts or base styles", () => {
   for (const file of ["extras.css", "extras.min.css"]) {
     const css = read(`extras/dist/css/${file}`);
-    assert.doesNotMatch(css, /--md-sys-[\w-]+\s*:|@font-face|\bhtml\s*\{/, file);
+    // A style() query reads a token, as the squircle popover does; it does not emit one.
+    assert.doesNotMatch(css, /(?<!style\()--md-sys-[\w-]+\s*:|@font-face|\bhtml\s*\{/, file);
   }
 });
 

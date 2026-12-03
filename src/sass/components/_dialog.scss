@@ -32,7 +32,7 @@ dialog {
   margin: auto;
   padding: 0;
   border: none;
-  border-radius: var(--md-comp-basic-dialog-container-shape);
+  border-radius: corner-radius(var(--md-comp-basic-dialog-container-shape));
   background-color: var(--md-comp-basic-dialog-container-color);
   color: var(--md-sys-color-on-surface);
   outline: none;

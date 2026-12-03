@@ -13,6 +13,12 @@ $_state-layers: ("hover", "focus", "pressed", "dragged");
 /// text only grows the text. A px box around it stays put, and the text spills
 /// out of it or is cut. A rem box grows with its text, and it renders exactly
 /// as before at the default 16px. Borders, gaps and insets stay px.
+/// A surface's corner radius times the private `--_corner-scale`, which
+/// squircle corners raise to `$squircle-corner-scale`. Elsewhere it is 1.
+@function corner-radius($radius) {
+  @return calc(#{$radius} * var(--_corner-scale, 1));
+}
+
 @function rem($px) {
   @return math.div($px, 16px) * 1rem;
 }

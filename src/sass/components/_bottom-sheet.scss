@@ -57,7 +57,7 @@ dialog.bottom-sheet {
   margin: 0;
   padding: 0 0 var(--_bleed);
   border: none;
-  border-radius: var(--md-comp-bottom-sheet-container-shape)
+  border-radius: corner-radius(var(--md-comp-bottom-sheet-container-shape))
     var(--md-comp-bottom-sheet-container-shape) 0 0;
   background-color: var(--md-comp-bottom-sheet-container-color);
   color: var(--md-sys-color-on-surface);

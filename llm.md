@@ -872,6 +872,15 @@ Material shapes come in a rounded and a cut family. `corners="cut"` on the root 
 <div class="bordered corner-large corner-cut">One cut panel</div>
 ```
 
+#### Squircle corners
+
+`corners="squircle"` on the root or on any subtree draws the same surfaces' corners as squircles, on a smoother superellipse curve. A squircle hugs its corner, so each squircled radius grows by 1.84 and reads as round as the Material corner; a custom corner scale grows the same way, and children keep their own radii. The switch sets `--md-sys-shape-corner-family` to `squircle`; `corners="round"` puts a subtree back. Pill buttons stay true pills at Material's radii, while square buttons and selected toggles take scaled squircles, pressed shape included. Round indicators and `.circle` stay round; fixed radii inside components stay as they are. `.corner-squircle` shapes and scales a single element, together with its own radius or a `.corner-*` class. Browsers without CSS `corner-shape`, including Firefox 157, keep Material's rounded corners and radii.
+
+```html
+<main corners="squircle">…</main>
+<div class="bordered corner-extra-large corner-squircle">One squircle panel</div>
+```
+
 Common-button corner styling ships with the button partial, so plain `<button>` elements, button links and `label.button` also follow this switch in selective Sass builds without utilities. Circle buttons, FABs, icon buttons and controls inside toolbars or app bars retain their own shapes and hit areas.
 
 ---
@@ -1411,6 +1420,7 @@ Scrolling needs a bounded size. Use `.overflow-x-auto` for wide tables or action
 | `.border-start`, `.border-end` | The same border on the inline start or end, which mirrors in RTL |
 | `.corner-none`, `.corner-extra-small`, `.corner-small`, `.corner-medium`, `.corner-large`, `.corner-extra-large`, `.corner-full` | `border-radius` from the matching `--md-sys-shape-corner-*` token |
 | `.corner-cut` | `corner-shape: bevel`: the element's corners become straight cuts of the same size. Rounded in browsers without `corner-shape`. |
+| `.corner-squircle` | `corner-shape: squircle`, with the element's radius scaled by 1.84 so the smoother squircle curve reads as round as the Material corner. Round, at its own size, in browsers without `corner-shape`. |
 
 ```html
 <div class="bordered corner-large aspect-16x9">16:9</div>

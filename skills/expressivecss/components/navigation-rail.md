@@ -9,7 +9,7 @@ Component ID: `navigation-rail`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `07b858d910611c768a1a24e17f8df05ae99f73fade53a53d2762a0d39c14b228`
+Contract SHA-256: `fe14b757f7fd2845a554951f12aa5e69fec3733465cd30a600d2247e224a0b5b`
 
 #### Selection and adaptation
 

@@ -169,7 +169,7 @@ $_layout: (
 .border-end { border-inline-end: 1px solid var(--md-sys-color-outline-variant); }
 
 @each $step in ("none", "extra-small", "small", "medium", "large", "extra-large", "full") {
-  .corner-#{$step} { border-radius: var(--md-sys-shape-corner-#{$step}); }
+  .corner-#{$step} { border-radius: corner-radius(var(--md-sys-shape-corner-#{$step})); }
 }
 
 // Cut corners: the corner's radius becomes a straight bevel of the same
@@ -181,11 +181,32 @@ $_layout: (
 // shadows too.
 .corner-cut { corner-shape: bevel; }
 
+// Squircle corners: a smoother superellipse curve, with the radius scaled by
+// $squircle-corner-scale so it reads as round as the Material corner.
+// .corner-squircle shapes one element; corners="squircle" switches the
+// family for a subtree, with the same round exceptions as cut corners. The
+// factor does not inherit, so only the squircled element grows. Browsers
+// without `corner-shape` keep Material's radii as well as its round curve.
+.corner-squircle { corner-shape: squircle; }
+
 :where(
   article, dialog, menu[id], fieldset, .chip, .alert,
   .snackbar, .tooltip, .field.outlined > :is(input, textarea)
 ) {
   corner-shape: var(--md-sys-shape-corner-family);
+}
+
+@supports (corner-shape: squircle) {
+  .corner-squircle { --_corner-scale: #{$squircle-corner-scale}; }
+
+  @container style(--md-sys-shape-corner-family: squircle) {
+    :where(
+      article, dialog, menu[id], fieldset, .chip, .alert,
+      .snackbar, .tooltip, .field.outlined > :is(input, textarea)
+    ) {
+      --_corner-scale: #{$squircle-corner-scale};
+    }
+  }
 }
 
 // Shape and text behaviour
