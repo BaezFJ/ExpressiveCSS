@@ -105,7 +105,6 @@ export class CommandPalette extends Component<CommandPaletteOptions> {
 
   static key = 'Expressive_CommandPalette';
 
-  /** If the palette is open. */
   get isOpen() {
     return this.el.open;
   }

@@ -7,17 +7,10 @@ import { FormControl, formAssociated, wrapInControl, unwrapControl } from '../co
 const isMoveKey = (e: KeyboardEvent) => (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && Utils.plainKey(e);
 
 export interface ChipData {
-  /**
-   * Unique identifier.
-   */
+  /** A chip whose id is blank or already present is not added. */
   id: number | string;
-  /**
-   * Chip text. If not specified, "id" will be used.
-   */
+  /** Chip text. If not specified, "id" will be used. */
   text?: string;
-  /**
-   * Chip image (URL).
-   */
   image?: string;
 }
 
@@ -37,43 +30,48 @@ export interface ChipsI18nOptions {
 
 export interface ChipsOptions extends BaseOptions {
   /**
-   * Set the chip data.
+   * The starting chips. The array is copied; blank ids, duplicates and chips
+   * past `limit` are dropped.
    * @default []
    */
   data: ChipData[];
   /**
-   * Set first placeholder when there are no tags.
+   * The input's placeholder while there are no chips.
    * @default ""
    */
   placeholder: string;
   /**
-   * Set second placeholder when adding additional tags.
+   * The input's placeholder once there is at least one chip.
    * @default ""
    */
   secondaryPlaceholder: string;
   /**
-   * Set autocomplete options.
+   * Options for an Autocomplete on the input; any key turns it on. Its
+   * `onAutocomplete` is replaced by the handler that adds the chosen chip,
+   * and its `onCreate` still runs after the chip is added.
    * @default {}
    */
   autocompleteOptions: Partial<AutocompleteOptions>;
   /**
-   * Toggles abililty to add custom value not in autocomplete list.
+   * With an autocomplete, only a suggestion or its "Add" row becomes a chip;
+   * text typed or pasted into the input does not.
    * @default false
    */
   autocompleteOnly: boolean;
   /**
-   * Set chips limit.
+   * The most chips the field holds. Adding past it does nothing.
    * @default Infinity
    */
   limit: number;
   /**
-   * Specifies class to be used in "close" button.
+   * Class on the delete button's icon, which renders the `close` ligature.
    * @default 'material-symbols'
    */
   closeIconClass: string;
   /**
-   *  Specifies option to render user input field
-   *  @default false;
+   * Makes the chips editable: a text input, a delete button on each chip
+   * and keyboard handling. Without it the chips are static.
+   * @default false
    */
   allowUserInput: boolean;
   /**
@@ -84,17 +82,17 @@ export interface ChipsOptions extends BaseOptions {
    */
   i18n: Partial<ChipsI18nOptions>;
   /**
-   * Callback for chip add.
+   * Called once the chip is in the page and in `chipsData`.
    * @default null
    */
   onChipAdd: (element: HTMLElement, chip: HTMLElement) => void;
   /**
-   * Callback for chip select.
+   * Called once the chip is selected and its delete button has focus.
    * @default null
    */
   onChipSelect: (element: HTMLElement, chip: HTMLElement) => void;
   /**
-   * Callback for chip delete.
+   * Called once the chip is out of the page and out of `chipsData`.
    * @default null
    */
   onChipDelete: (element: HTMLElement, chip: HTMLElement) => void;
@@ -116,11 +114,8 @@ const _defaults: ChipsOptions = {
 };
 
 export class Chips extends Component<ChipsOptions> {
-  /** Array of the current chips data. */
   chipsData: ChipData[];
-  /** If the chips has autocomplete enabled. */
   hasAutocomplete: boolean;
-  /** Autocomplete instance, if any. */
   autocomplete: Autocomplete;
   _input: HTMLInputElement;
   _label: HTMLLabelElement;
@@ -163,16 +158,13 @@ export class Chips extends Component<ChipsOptions> {
     this._chips = [];
     this._takeName();
 
-    // Render initial chips
     this._takeInitialData(this.options.data);
     if (this.chipsData.length) this._renderChips();
 
-    // Render input element, setup event handlers
     if (this.options.allowUserInput) {
       this._addClass(this.el, 'field');
       this._setupInput();
       this._setupEventHandlers();
-      // move input to end, inside its control when it has one
       this.el.append(this._end);
     }
     // After _setupInput: the label points at the input's id, which is only
@@ -350,7 +342,6 @@ export class Chips extends Component<ChipsOptions> {
       } else {
         this.selectChip(index);
       }
-      // Default handle click to focus on input
     } else {
       this._input.focus();
     }
@@ -364,7 +355,7 @@ export class Chips extends Component<ChipsOptions> {
   static _handleChipsKeydown(e: KeyboardEvent) {
     const chips = (<HTMLElement>e.target).closest('.chips');
 
-    // Don't handle keydown inputs on input and textarea
+    // A text field keeps its own keys; the chip input has its own handler.
     const tag = (<HTMLElement>e.target).tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || !chips) return;
 
@@ -419,7 +410,7 @@ export class Chips extends Component<ChipsOptions> {
     // Enter that confirms an IME composition is not a request to add a chip.
     if (Utils.isComposing(e)) return;
     if (e.key === 'Enter') {
-      // Override enter if autocompleting.
+      // While the suggestion list shows options, Enter belongs to the list.
       if (this.hasAutocomplete && this.autocomplete?.isOpen &&
         this.autocomplete.container.querySelector('[role="option"]')) {
         return;
@@ -452,7 +443,6 @@ export class Chips extends Component<ChipsOptions> {
     const renderedChip = document.createElement('span');
     renderedChip.classList.add('chip');
     renderedChip.innerText = label;
-    // attach image if needed
     if (chip.image) {
       const img = document.createElement('img');
       img.setAttribute('src', chip.image);
@@ -491,7 +481,7 @@ export class Chips extends Component<ChipsOptions> {
   }
 
   _renderChips() {
-    this._chips = []; //.remove();
+    this._chips = [];
     for (let i = 0; i < this.chipsData.length; i++) {
       const chipElem = this._renderChip(this.chipsData[i]);
       this.el.appendChild(chipElem);
@@ -541,10 +531,8 @@ export class Chips extends Component<ChipsOptions> {
     this._addClass(this._input, 'input');
     this._keepAttribute(this._input, 'placeholder');
     this.hasAutocomplete = Object.keys(this.options.autocompleteOptions).length > 0;
-    // Setup autocomplete if needed
     if (this.hasAutocomplete) this._setupAutocomplete();
     this._setPlaceholder();
-    // Set input id
     if (!this._input.getAttribute('id')) {
       this._keepAttribute(this._input, 'id');
       this._input.setAttribute('id', Utils.guid());
@@ -593,8 +581,8 @@ export class Chips extends Component<ChipsOptions> {
   }
 
   /**
-   * Add chip to input.
-   * @param chip Chip data object
+   * Adds a chip after the last one and fires `expressive:chip-add`. A blank
+   * or duplicate id, or a field at its `limit`, adds nothing.
    */
   addChip(chip: ChipData) {
     if (!this._isValidAndNotExist(chip) || this.chipsData.length >= this.options.limit) return;
@@ -609,8 +597,8 @@ export class Chips extends Component<ChipsOptions> {
   }
 
   /**
-   * Delete nth chip.
-   * @param chipIndex  Index of chip
+   * Removes the chip at this index and fires `expressive:chip-delete`. If
+   * focus was inside that chip, it moves to the input.
    */
   deleteChip(chipIndex: number) {
     this._deleteChip(chipIndex, Utils.focusIsIn(this._chips[chipIndex]) ? 'input' : null);
@@ -641,8 +629,8 @@ export class Chips extends Component<ChipsOptions> {
   }
 
   /**
-   * Select nth chip.
-   * @param chipIndex Index of chip
+   * Selects the chip at this index, moves focus to its delete button and
+   * fires `expressive:chip-select`.
    */
   selectChip(chipIndex: number) {
     const chip = this._chips[chipIndex];

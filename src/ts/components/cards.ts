@@ -157,9 +157,7 @@ export class Cards extends Component<CardsOptions> {
     else this.open();
   };
 
-  /**
-   * Show card reveal.
-   */
+  /** Opens the card reveal and fires `expressive:open`. */
   open: () => void = () => {
     if (this.isOpen || !this.cardReveal) return;
     this.isOpen = true;
@@ -170,7 +168,8 @@ export class Cards extends Component<CardsOptions> {
   };
 
   /**
-   * Hide card reveal.
+   * Closes the card reveal and fires `expressive:close`. Focus inside it
+   * returns to the last activator clicked, or the first one.
    */
   close: () => void = () => {
     if (!this.isOpen || !this.cardReveal) return;

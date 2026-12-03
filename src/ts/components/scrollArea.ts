@@ -153,6 +153,8 @@ export class ScrollArea extends Component<ScrollAreaOptions> {
       bar.travel = length - thumb;
       bar.animation?.cancel();
       bar.animation = null;
+      // lib.dom does not declare ScrollTimeline yet; reading it off the element's own window
+      // also feature-detects it there.
       const Timeline = (this._view as unknown as { ScrollTimeline?: new (options: object) => AnimationTimeline }).ScrollTimeline;
       if (this._active && bar.range && Timeline && bar.thumb.animate) {
         const reverse = bar.axis === 'x' && this._rtl;

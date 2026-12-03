@@ -102,7 +102,8 @@ export class NavigationRail extends Component<NavigationRailOptions> {
   }
 
   /**
-   * Expands the rail. On compact windows the overlay (scrim) is CSS.
+   * Expands the rail and fires `expressive:open`, then `expressive:opened`.
+   * On compact windows the overlay (scrim) is CSS.
    */
   expand = () => {
     if (this.isExpanded) return;
@@ -116,9 +117,7 @@ export class NavigationRail extends Component<NavigationRailOptions> {
     this._notify('opened', this.options.onOpenEnd, { current: () => this.isExpanded });
   };
 
-  /**
-   * Collapses the rail.
-   */
+  /** Collapses the rail and fires `expressive:close`, then `expressive:closed`. */
   collapse = () => {
     if (!this.isExpanded) return;
     if (!this._notify('close', this.options.onCloseStart, { current: () => this.isExpanded })) return;
@@ -128,9 +127,6 @@ export class NavigationRail extends Component<NavigationRailOptions> {
     this._notify('closed', this.options.onCloseEnd, { current: () => !this.isExpanded });
   };
 
-  /**
-   * Toggles expanded / collapsed.
-   */
   toggle = () => {
     if (this.isExpanded) this.collapse();
     else this.expand();

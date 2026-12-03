@@ -12,16 +12,16 @@ import { Component, BaseOptions } from '../core/component';
 /** An element's parent, or its shadow root's host. */
 const parentOf = (el: Element): Element | null => el.parentElement ?? ((el.getRootNode() as ShadowRoot).host || null);
 
+// Computed values of the individual transform properties that move nothing,
+// such as a side sheet's resting `translate: 0px`.
+const IDENTITY = { translate: /^(none|0px( 0px){0,2})$/, rotate: /^(none|(\S+ )*0deg)$/, scale: /^(none|1( 1){0,2})$/ };
+
 /**
  * Whether an ancestor of `el`, across shadow roots, moves it with a
  * transform. Firefox anchors a top-layer menu to the trigger's box as laid
  * out, before transforms, so a menu under one is measured instead, as in a
  * floating toolbar centred with `translateX(-50%)`.
  */
-// Computed values of the individual transform properties that move nothing,
-// such as a side sheet's resting `translate: 0px`.
-const IDENTITY = { translate: /^(none|0px( 0px){0,2})$/, rotate: /^(none|(\S+ )*0deg)$/, scale: /^(none|1( 1){0,2})$/ };
-
 function transformed(el: Element) {
   for (let node = parentOf(el); node; node = parentOf(node)) {
     const style = getComputedStyle(node);
@@ -73,12 +73,13 @@ export interface MenuOptions extends BaseOptions {
    */
   alignment: 'left' | 'right';
   /**
-   * If true, automatically focus menu el for keyboard.
+   * If true, opening the menu other than by hover focuses its first item,
+   * and closing it returns focus from the menu to the trigger.
    * @default true
    */
   autoFocus: boolean;
   /**
-   * If true, constrainWidth to the size of the menu activator.
+   * If true, the menu takes its trigger's width.
    *
    * A trigger narrower than the surface's own 112dp minimum cannot be
    * honoured, so such a menu is sized to its content instead - see
@@ -87,13 +88,14 @@ export interface MenuOptions extends BaseOptions {
    */
   constrainWidth: boolean;
   /**
-   * Provide an element that will be the bounding container of the menu.
+   * An element the menu is moved into instead of next to its trigger. The
+   * open menu sits in the top layer, so this does not bound or clip it.
    * @default null
    */
   container: Element | ShadowRoot;
   /**
-   * If false, the menu will show below the trigger.
-   * That is the M3 placement. Pass `true` to cover the trigger.
+   * If true, the menu covers its trigger. Otherwise it opens beside the
+   * trigger, which is the M3 placement.
    * @default false
    */
   coverTrigger: boolean;
@@ -104,7 +106,8 @@ export interface MenuOptions extends BaseOptions {
    */
   placement: 'bottom' | 'top';
   /**
-   * If true, close menu on item click.
+   * If true, choosing an item closes the menu. Checkbox items, and radio
+   * items chosen with Space, keep it open.
    * @default true
    */
   closeOnClick: boolean;
@@ -187,14 +190,10 @@ export class Menu extends Component<MenuOptions> {
   static _menus: Menu[] = [];
   /** ID of the menu element. */
   id: string;
-  /** The DOM element of the menu. */
   menuEl: HTMLElement;
-  /** If the menu is open. */
   isOpen: boolean;
-  /** If the menu content is scrollable. */
   isScrollable: boolean;
   isTouchMoving: boolean;
-  /** The index of the item focused. */
   focusedIndex: number;
   filterQuery: string[];
   filterTimeout: ReturnType<typeof setTimeout>;
@@ -282,9 +281,7 @@ export class Menu extends Component<MenuOptions> {
 
   _setupEventHandlers() {
     const { signal } = this._events;
-    // Trigger keydown handler
     this.el.addEventListener('keydown', this._handleTriggerKeydown, { signal });
-    // Item click handler
     this.menuEl?.addEventListener('click', this._handleMenuClick, { signal });
     if (this.menuEl?.querySelector(':scope > li > menu')) {
       this.menuEl.addEventListener('mouseover', this._handleSubmenuAlign, { signal });
@@ -292,11 +289,9 @@ export class Menu extends Component<MenuOptions> {
     if (this.options.contextMenu) {
       this.el.addEventListener('contextmenu', this._handleContextMenu, { signal });
     } else if (this.options.hover) {
-      // Hover event handlers
       this.el.addEventListener('mouseenter', this._handleMouseEnter, { signal });
       this.el.addEventListener('mouseleave', this._handleMouseLeave, { signal });
       this.menuEl.addEventListener('mouseleave', this._handleMouseLeave, { signal });
-      // Click event handlers
     } else {
       this.el.addEventListener('click', this._handleClick, { signal });
     }
@@ -412,8 +407,9 @@ export class Menu extends Component<MenuOptions> {
     if (inside && this._closesOnClick(target)) {
       this.close();
     } else if (!inside) {
-      // Do this one frame later so that if the element clicked also triggers _handleClick
-      // For example, if a label for a select was clicked, that we don't close/open the menu
+      // Deferred so a click that also reaches the trigger, such as one on a
+      // select's label, is toggled by _handleClick rather than closed here
+      // and reopened there.
       this._schedule(() => this.close(), 0);
     }
     this.isTouchMoving = false;
@@ -517,7 +513,7 @@ export class Menu extends Component<MenuOptions> {
     return el?.closest('li')?.getAttribute('role') === 'menuitemcheckbox';
   }
 
-  // isTouchMoving: a scroll on mobile is not a choice.
+  // A touch that scrolled the menu is not a choice, so it does not close it.
   private _closesOnClick(target: HTMLElement) {
     return this.options.closeOnClick && !this.isTouchMoving && !this._keepsOpen(target);
   }
@@ -676,11 +672,9 @@ export class Menu extends Component<MenuOptions> {
         this._focusRow(parentLi);
       }
     }
-    // Up and Down move a row, Home and End to the ends.
     else if (this._moveFocus(list, e)) {
       e.preventDefault();
     }
-    // SPACE OR ENTER selects the focused item.
     else if (e.key === 'Enter' || e.key === SPACE) {
       const li = this._focusedRow(e);
       e.preventDefault();
@@ -700,7 +694,6 @@ export class Menu extends Component<MenuOptions> {
       this._spaceActivation = false;
       this._closeAfterEnter(e, focusedElement);
     }
-    // Close menu on ESC
     else if (e.key === 'Escape') {
       e.preventDefault();
       const openSub = this._containingSubmenu(e)?.parentElement ??
@@ -735,8 +728,7 @@ export class Menu extends Component<MenuOptions> {
   };
 
   _handleWindowResize = () => {
-    // Only re-place the menu if it's still visible
-    // Accounts for elements hiding via media queries
+    // A trigger hidden by a media query has no offsetParent to place against.
     if (this.el.offsetParent) {
       this.recalculateDimensions();
     }
@@ -824,7 +816,6 @@ export class Menu extends Component<MenuOptions> {
     this.menuEl.popover = 'manual';
     // Focus moves directly to menu items; the surface itself is not a stop.
     this._setAttribute(this.menuEl, 'tabindex', '-1');
-    // Only set tabindex if it hasn't been set by user
     this.menuEl.querySelectorAll(':scope li').forEach((el) => {
       if (el.matches('.divider, .gap, .label, .optgroup, [role="none"]')) {
         // FormSelect replaces already-inert headings on refresh; no snapshot is needed.
@@ -908,7 +899,6 @@ export class Menu extends Component<MenuOptions> {
     let horizontalAlignment = this.options.alignment;
     idealYPos += this.options.coverTrigger ? 0 : triggerBRect.height;
 
-    // Reset isScrollable
     this.isScrollable = false;
 
     if (this._opensUp(space)) {
@@ -921,8 +911,9 @@ export class Menu extends Component<MenuOptions> {
       } else {
         this.isScrollable = true;
 
-        // Determine which side has most space and cutoff at correct height
-        idealHeight -= 20; // Add padding when cutoff
+        // Neither side fits: take the roomier one and cap the height to its
+        // room, less a 20px margin.
+        idealHeight -= 20;
         if (space.bottom > space.top) {
           verticalAlignment = 'bottom';
           idealHeight += space.bottom;
@@ -935,13 +926,12 @@ export class Menu extends Component<MenuOptions> {
       }
     }
 
-    // If preferred horizontal alignment is possible
     if (space[horizontalAlignment] < 0) {
       const oppositeAlignment = horizontalAlignment === 'left' ? 'right' : 'left';
       if (space[oppositeAlignment] >= 0) {
         horizontalAlignment = oppositeAlignment;
       } else {
-        // Determine which side has most space and cutoff at correct height
+        // Neither side fits: take the roomier one and cap the width to its room.
         if (space.right > space.left) {
           horizontalAlignment = 'right';
           idealWidth += space.right;
@@ -992,7 +982,6 @@ export class Menu extends Component<MenuOptions> {
     const focusOnOpen = !this._openedByHover;
     const duration = this.options.inDuration;
     this.menuEl.style.transition = 'none';
-    // from
     this.menuEl.style.opacity = '0';
     this.menuEl.style.transform = 'scale(0.85)';
     this._schedule(() => {
@@ -1010,9 +999,7 @@ export class Menu extends Component<MenuOptions> {
   _animateOut() {
     const transition = this._transition;
     const duration = this.options.outDuration;
-    // easeOutQuad (opacity) & easeOutQuint
     this.menuEl.style.transition = `opacity ${duration}ms ease, transform ${duration}ms ease`;
-    // to
     this.menuEl.style.opacity = '0';
     this.menuEl.style.transform = 'scale(0.85)';
     this._schedule(() => {
@@ -1060,13 +1047,13 @@ export class Menu extends Component<MenuOptions> {
     return room[asked] >= this.menuEl.scrollHeight || room[asked] >= room[other] ? asked : other;
   }
 
+  private _reanchorFrame = 0;
+
   // Below the trigger, or above it for placement 'top', starting at its left
   // edge for alignment 'left' or its right edge for 'right', with the flips
   // position-try-fallbacks offers.
   // The height is capped to the room on the chosen side, so a long menu
   // scrolls there, as in the measured path.
-  private _reanchorFrame = 0;
-
   private _anchorMenu() {
     const name = `--menu-${this.menuEl.id}`;
     Utils.setAnchorName(this.el, name, true);
@@ -1178,15 +1165,15 @@ export class Menu extends Component<MenuOptions> {
   }
 
   /**
-   * Open menu.
+   * Opens the menu in the top layer and fires `expressive:open`, then
+   * `expressive:opened` once the entry transition ends. Focus moves to the
+   * first item unless the pointer opened the menu or autoFocus is off.
    */
   open = () => {
     if (!this._canOpen) return;
     const transition = this._clearPendingTimers();
     this.isOpen = true;
-    // onOpenStart callback
     if (!this._notify('open', this.options.onOpenStart, { current: () => transition === this._transition })) return;
-    // Reset styles
     this._resetMenuStyles();
     // The top layer: no ancestor clips or contains the open menu.
     if (this.menuEl.isConnected) this.menuEl.showPopover();
@@ -1201,7 +1188,9 @@ export class Menu extends Component<MenuOptions> {
   };
 
   /**
-   * Close menu.
+   * Closes the menu and fires `expressive:close`, then `expressive:closed`
+   * once the exit transition ends. With autoFocus, focus inside the menu
+   * returns to the trigger, or for a context menu to what had it before.
    */
   close = () => {
     if (!this.isOpen) return;
@@ -1216,7 +1205,6 @@ export class Menu extends Component<MenuOptions> {
     this.focusedIndex = -1;
     this._clearActive();
     this._closeSubmenus();
-    // onCloseStart callback
     if (!this._notify('close', this.options.onCloseStart, { current: () => transition === this._transition })) return;
     this._animateOut();
     this._openEvents?.abort();

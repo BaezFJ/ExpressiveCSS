@@ -68,33 +68,34 @@ function localeClock(el: Element): Partial<TimepickerOptions> {
 
 export interface TimepickerOptions extends BaseOptions {
   /**
-   * Dial radius.
+   * Radius of the clock face in pixels.
    * @default 135
    */
   dialRadius: number;
   /**
-   * Outer radius.
+   * Radius in pixels of the ring the minute ticks sit on, and the 12-hour
+   * ticks or the 24-hour clock's 13 to 00.
    * @default 105
    */
   outerRadius: number;
   /**
-   * Inner radius.
+   * Radius in pixels of the 24-hour clock's inner ring, 1 to 12.
    * @default 70
    */
   innerRadius: number;
   /**
-   * Tick radius.
+   * Radius in pixels of each tick, and of the circle at the hand's end.
    * @default 20
    */
   tickRadius: number;
   /**
-   * Duration of the transition from/to the hours/minutes view.
+   * Milliseconds the switch between the hours and minutes views takes.
    * @default 350
    */
   duration: number;
   /**
-   * Specify a DOM element OR selector for a DOM element to render
-   * the time picker in, by default it will be placed before the input.
+   * The element, or a selector for it, to append the picker to. Without one
+   * the picker is appended to the input's parent.
    * @default null
    */
   container: HTMLElement | string | null;
@@ -104,23 +105,22 @@ export interface TimepickerOptions extends BaseOptions {
    */
   showClearBtn: boolean;
   /**
-   *  Autosubmit timepicker selection to input field
-   *  @default true
+   * Write the time to the input as soon as a minute is chosen on the dial,
+   * with no Cancel and Ok buttons. A modal picker always turns it off.
+   * @default true
    */
   autoSubmit: boolean;
   /**
-   * Default time to set on the timepicker 'now' or '13:14'.
-   * @default 'now';
+   * The time shown while the input is empty: 'now', or a time such as
+   * '13:14' or '01:14 PM'.
+   * @default 'now'
    */
   defaultTime: string;
   /**
-   * Millisecond offset from the defaultTime.
+   * Milliseconds added to the current time wherever a time reads 'now'.
    * @default 0
    */
   fromNow: number;
-  /**
-   * Internationalization options.
-   */
   i18n: Partial<I18nOptions & { hours: string; minutes: string; seconds: string }>;
   /**
    * Use 12 hour AM/PM clock instead of 24 hour clock.
@@ -146,27 +146,30 @@ export interface TimepickerOptions extends BaseOptions {
    */
   maxTime: string | null;
   /**
-   * Vibrate device when dragging clock hand.
+   * Vibrate briefly each time the dragged hand reaches a new value, on
+   * devices that support it.
    * @default true
    */
   vibrate: boolean;
   /**
-   * Callback function when a time is selected.
+   * Called when a pointer lets go of the hand on an allowed hour or minute,
+   * with the hour as the clock shows it.
    * @default null
    */
   onSelect: (hour: number, minute: number) => void;
   /**
-   * Callback function for interaction with input field.
+   * Called when a click or Enter on the input opens the picker.
    * @default null
    */
   onInputInteraction: (() => void) | null;
   /**
-   * Callback function for done.
+   * Called after Ok writes the time to the input.
    * @default null
    */
   onDone: (() => void) | null;
   /**
-   * Callback function for cancel.
+   * Called when the picker is cancelled, by Cancel or by dismissing the
+   * modal. The input keeps its value.
    * @default null
    */
   onCancel: (() => void) | null;
@@ -176,9 +179,7 @@ export interface TimepickerOptions extends BaseOptions {
    * so it clears `autoSubmit`.
    */
   displayPlugin: string;
-  /**
-   * Configurable display plugin options
-   */
+  /** Options for the docked display; the modal display takes none. */
   displayPluginOptions: object;
 }
 
@@ -189,11 +190,10 @@ const _defaults: TimepickerOptions = {
   tickRadius: 20,
   duration: 350,
   container: null,
-  defaultTime: 'now', // default time, 'now' or '13:14' e.g.
-  fromNow: 0, // Millisecond offset from the defaultTime
+  defaultTime: 'now',
+  fromNow: 0,
   showClearBtn: false,
   autoSubmit: true,
-  // internationalization
   i18n: {
     cancel: 'Cancel',
     clear: 'Clear',
@@ -202,12 +202,11 @@ const _defaults: TimepickerOptions = {
     minutes: 'Minutes',
     seconds: 'Seconds'
   },
-  twelveHour: true, // change to 12 hour AM/PM clock from 24 hour
+  twelveHour: true,
   showSeconds: false,
   minTime: null,
   maxTime: null,
-  vibrate: true, // vibrate the device when dragging clock hand
-  // Callbacks
+  vibrate: true,
   onSelect: null,
   onInputInteraction: null,
   onDone: null,
@@ -235,10 +234,6 @@ export class Timepicker extends Component<TimepickerOptions> {
   private _drag: AbortController | null = null;
   dx: number;
   dy: number;
-  /**
-   * Current view on the timepicker.
-   * @default 'hours'
-   */
   currentView: Views;
   hand: SVGElement;
   minutesView: HTMLElement;
@@ -248,7 +243,8 @@ export class Timepicker extends Component<TimepickerOptions> {
   /** The selected time as the clock shows it. On a 12-hour clock `amOrPm` says which half of the day. */
   time: string;
   /**
-   * If the time is AM or PM on twelve-hour clock.
+   * Which half of the day the time is in. Only a twelve-hour clock keeps it
+   * up to date.
    * @default 'PM'
    */
   amOrPm: 'AM' | 'PM';
@@ -363,7 +359,6 @@ export class Timepicker extends Component<TimepickerOptions> {
     this.dx = e.clientX - this.x0;
     this.dy = e.clientY - this.y0;
 
-    // Set clock hands
     this.setHand(this.dx, this.dy, false);
     // The hand follows the pointer anywhere on the page while it is held.
     // `pointercancel` ends the drag the same way `pointerup` does: without it
@@ -452,7 +447,6 @@ export class Timepicker extends Component<TimepickerOptions> {
     this.containerEl = <HTMLElement>template.content.firstChild;
     this.containerEl.id = 'container-' + this.id;
 
-    // Append popover to input by default
     const optEl = this.options.container;
     const containerEl = typeof optEl === 'string' ? Utils.querySelector(this.el, optEl) : optEl;
 
@@ -536,14 +530,12 @@ export class Timepicker extends Component<TimepickerOptions> {
 
   _clockSetup() {
     if (this.options.twelveHour) {
-      // AM Button
       this._amBtn = document.createElement('button');
       this._amBtn.type = 'button';
       this._amBtn.classList.add('am-btn');
       this._amBtn.innerText = 'AM';
       this._amBtn.addEventListener('click', this._handleAmPmClick);
       this.spanAmPm.appendChild(this._amBtn);
-      // PM Button
       this._pmBtn = document.createElement('button');
       this._pmBtn.type = 'button';
       this._pmBtn.classList.add('pm-btn');
@@ -557,7 +549,6 @@ export class Timepicker extends Component<TimepickerOptions> {
   }
 
   _buildSVGClock() {
-    // Draw clock hands and others
     const dialRadius = this.options.dialRadius;
     const tickRadius = this.options.tickRadius;
     const diameter = dialRadius * 2;
@@ -580,7 +571,6 @@ export class Timepicker extends Component<TimepickerOptions> {
   }
 
   _buildHoursView() {
-    // Hours view
     if (this.options.twelveHour) {
       for (let i = 1; i < 13; i += 1) {
         const radian = (i / 6) * Math.PI;
@@ -726,9 +716,9 @@ export class Timepicker extends Component<TimepickerOptions> {
   }
 
   /**
-   * Show hours or minutes view on timepicker.
-   * @param view The name of the view you want to switch to, 'hours' or 'minutes'.
-   * @param delay
+   * Switch the dial to hours or minutes, building it first if needed. With a
+   * `delay` in milliseconds the hand fades out and moves to the new view's
+   * value after it.
    */
   showView = (view: Views, delay: number = null) => {
     this._ensureClockBuilt();
@@ -737,15 +727,13 @@ export class Timepicker extends Component<TimepickerOptions> {
       hideView = isHours ? this.minutesView : this.hoursView;
     this.currentView = view;
 
-    // Transition view
     hideView.classList.add('timepicker-dial-out');
 
     nextView.style.visibility = 'visible';
     nextView.classList.remove('timepicker-dial-out');
 
-    // Reset clock hand
     this.resetClock(delay);
-    // After transitions ended
+    // The outgoing view stays visible until its fade-out has run.
     clearTimeout(this.toggleViewTimer);
     this.toggleViewTimer = setTimeout(() => {
       hideView.style.visibility = 'hidden';
@@ -917,15 +905,13 @@ export class Timepicker extends Component<TimepickerOptions> {
     const radius = inner && !this.options.twelveHour ? this.options.innerRadius : this.options.outerRadius;
     let radian = Math.atan2(x, -y);
 
-    // Radian should in range [0, 2PI]
+    // atan2 gives -π to π; positions count clockwise from 12, so make it 0 to 2π.
     if (radian < 0) {
       radian = Math.PI * 2 + radian;
     }
 
-    // Get the round value
+    // Snap to the nearest step: an hour, a minute, or five minutes with roundBy5.
     const position = Math.round(radian / unit);
-
-    // Get the round radian
     radian = position * unit;
 
     const value = isHours ? this._hourAt(position, inner) : ((roundBy5 ? position * 5 : position) % 60);
@@ -945,7 +931,6 @@ export class Timepicker extends Component<TimepickerOptions> {
     this[this.currentView] = value;
     (isHours ? this.inputHours : this.inputMinutes).value = pad2(value);
 
-    // Set clock hand and others' position
     this.setClockAttributes(radian, radius);
     this._afterChange();
   }
@@ -999,20 +984,18 @@ export class Timepicker extends Component<TimepickerOptions> {
   }
 
   setHoursDefault() {
-    // _setHours24 also sets AM or PM, which the old 12-hour path left as it was.
+    // The current hour brings its AM or PM along, through _setHours24.
     this._setHours24(new Date().getHours());
     this._afterChange();
     this.inputHours.value = this.hours.toString();
   }
 
   done = (clearValue: boolean | null = null): void => {
-    // Set input value
     const last = this.el.value;
     let value = clearValue ? '' : this._clockTime(this.hours);
     this.time = value;
     if (!clearValue) value = this._inputValue(value);
     this.el.value = value;
-    // Trigger change event
     if (value !== last) {
       this.el.dispatchEvent(
         new Event('change', { bubbles: true, cancelable: true, composed: true })
@@ -1049,8 +1032,7 @@ export class Timepicker extends Component<TimepickerOptions> {
 
   /**
    * Empties the input. A picker with Ok and Cancel, which a modal always is,
-   * empties its fields and waits for Ok, so Cancel keeps the value: it used to
-   * write the empty value at once.
+   * empties its fields and waits for Ok, so Cancel keeps the value.
    */
   clear = () => {
     if (this.options.autoSubmit) return this.done(true);

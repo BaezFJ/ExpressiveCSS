@@ -364,10 +364,7 @@ export class Utils {
     return null;
   }
 
-  /**
-   * Retrieves target element id from trigger.
-   * @param trigger Trigger element.
-   */
+  /** The trigger's `data-target`, else its `href` without the `#`, else ''. */
   static getIdFromTrigger(trigger: HTMLElement): string {
     return trigger.dataset.target || (trigger.getAttribute('href')?.slice(1) ?? '');
   }

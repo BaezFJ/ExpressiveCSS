@@ -7,23 +7,15 @@ import { Component, BaseOptions } from '../core/component';
 const isListKey = (e: KeyboardEvent) => (e.key === 'ArrowUp' || e.key === 'ArrowDown') && Utils.plainKey(e);
 
 export interface AutocompleteData {
-  /**
-   * A primitive value that can be converted to string.
-   * If "text" is not provided, it will also be used as "option text" as well
-   */
+  /** Shown as the option text when `text` is missing. */
   id: string | number;
-  /**
-   * This optional attribute is used as "display value" for the current entry.
-   * When provided, it will also be taken into consideration by the standard search function.
-   */
+  /** The option text. The default search matches it as well as `id`. */
   text?: string;
   /**
-   * This optional attribute is used to provide a valid image URL to the current option.
+   * Only `http:`, `https:`, `blob:` and raster or SVG `data:image` URLs are
+   * shown; any other URL is dropped.
    */
   image?: string;
-  /**
-   * Optional attributes which describes the option.
-   */
   description?: string;
   /**
    * Shows the entry dimmed and keeps every selection path from choosing or
@@ -47,18 +39,17 @@ export interface AutocompleteOptions extends BaseOptions {
     selected: (count: number) => string;
     create: (text: string) => string;
   }>;
-  /**
-   * Data object defining autocomplete options with
-   * optional icon strings.
-   */
+  /** The entries the default `onSearch` filters. */
   data: AutocompleteData[];
   /**
-   * Flag which can be set if multiple values can be selected. The Result will be an Array.
+   * Gives each row a checkbox, and choosing a row toggles it in the
+   * selection instead of replacing the selection.
    * @default false
    */
   isMultiSelect: boolean;
   /**
-   * Callback for when autocompleted.
+   * Called with the selection after the native `change` event. A `change`
+   * listener that selects again skips the call for the stale selection.
    */
   onAutocomplete: (entries: AutocompleteData[]) => void;
   /**
@@ -67,7 +58,7 @@ export interface AutocompleteOptions extends BaseOptions {
    */
   minLength: number;
   /**
-   * The height of the Menu which can be set via css-property.
+   * The list's CSS `max-height`.
    * @default '300px'
    */
   maxMenuHeight: string;
@@ -76,8 +67,6 @@ export interface AutocompleteOptions extends BaseOptions {
   /**
    * Function is called when the input text is altered and data can also be loaded asynchronously.
    * If the results are collected the items in the list can be updated via the function setMenuItems(collectedItems).
-   * @param text Searched text.
-   * @param autocomplete Current autocomplete instance.
    * @param signal Aborted when a newer search starts or the autocomplete is
    * destroyed. Pass it to `fetch()` so a slow, stale response never replaces
    * newer results.
@@ -100,23 +89,24 @@ export interface AutocompleteOptions extends BaseOptions {
   /**
    * Called when the person chooses the "Add" row.
    * @param text The typed text, trimmed.
-   * @param autocomplete Current autocomplete instance.
    * @default null
    */
   onCreate: (text: string, autocomplete: Autocomplete) => void;
   /**
-   * If true will render the key from each item directly as HTML.
-   * User input MUST be properly sanitized first.
+   * Renders each entry's `text` as HTML; `id` always stays text.
+   * The text MUST be sanitized first.
    * @default false
    */
   allowUnsafeHTML: boolean;
   /**
-   * Pass options object to select menu initialization.
-   * @default {}
+   * Options for the underlying Menu, merged over the autocomplete's own
+   * defaults. `onOpenStart`, `onCloseStart` and `onItemClick` are wrapped,
+   * so they still run, after the autocomplete's own handling.
    */
   menuOptions: Partial<MenuOptions>;
   /**
-   * Predefined selected values
+   * Ids of the entries selected at start. An id that is not in `data`
+   * becomes an entry with that id only.
    */
   selected: number[] | string[];
 }
@@ -129,15 +119,14 @@ const _defaults: AutocompleteOptions = {
     selected: count => `${count} ${count === 1 ? 'item' : 'items'} selected.`,
     create: text => `Add "${text}"`
   },
-  data: [], // Autocomplete data set
-  onAutocomplete: null, // Callback for when autocompleted
+  data: [],
+  onAutocomplete: null,
   menuOptions: {
-    // Default menu options
     autoFocus: false,
     closeOnClick: false,
     coverTrigger: false
   },
-  minLength: 1, // Min characters before autocomplete starts
+  minLength: 1,
   searchDelay: 0,
   allowCreate: false,
   onCreate: null,
@@ -159,16 +148,14 @@ const _defaults: AutocompleteOptions = {
 
 export class Autocomplete extends Component<AutocompleteOptions> {
   declare el: HTMLInputElement;
-  /** If the autocomplete is open. */
   isOpen: boolean;
   /**
    * Whether the user left or dismissed the field since the last search, so
    * late results must not reopen it. A field nobody has focused yet counts.
    */
   private _left = true;
-  /** Number of matching autocomplete options. */
   count: number;
-  /** Index of the current selected option. */
+  /** Index of the active row among the rows that can be chosen, or -1. */
   activeIndex: number;
   private oldVal: string;
   private $active: HTMLElement | null;
@@ -202,7 +189,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
   }
   private _pointerDown: boolean;
   container: HTMLElement;
-  /** Instance of the menu plugin for this autocomplete. */
   menu: Menu;
   selectedValues: AutocompleteData[];
   menuItems: AutocompleteData[];
@@ -324,10 +310,9 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     this._renderMenu();
     this.oldVal = ''; // Initial rendering must not trigger a search on empty focus.
 
-    // ! Issue in Component Menu: _placeMenu moves dom-position
+    // Menu.init looks the list up by id, so it must be in the page first.
     this.el.parentElement.appendChild(this.container);
 
-    // Initialize menu
     const menuOptions = {
       ...Autocomplete.defaults.menuOptions,
       ...this.options.menuOptions
@@ -355,8 +340,8 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     this.menu = Menu.init(this.el, menuOptions);
     this.el.setAttribute('aria-haspopup', 'listbox');
 
-    // ! Workaround for Label: move label up again
-    // TODO: Just use PopperJS in future!
+    // Menu.init moves the list right after the input, and the floating label
+    // is styled as `input + label`, so the label goes back next to the input.
     const label = this.el.parentElement.querySelector('label');
     if (label) this.el.after(label);
 
@@ -365,9 +350,7 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     this.el.removeEventListener('click', this.menu._handleClick);
     this.el.removeEventListener('keydown', this.menu._handleTriggerKeydown);
     if (!this.options.isMultiSelect) this._refreshInputText();
-    // Set Value if already set in HTML
     if (this.el.value) this.selectOption(this.el.value);
-    // Add StatusInfo
     const div = document.createElement('div');
     div.classList.add('status-info');
     div.setAttribute('aria-hidden', 'true');
@@ -401,7 +384,7 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     this._left = false;
     this.count = 0;
     const actualValue = this.el.value.toLocaleLowerCase();
-    // Check if the input isn't empty, and that focus arrived by keyboard -
+    // Opens only when focus arrived by keyboard -
     // which is what `:focus-visible` means, and used to be a global flag this
     // bundle maintained from four capture-phase document listeners. An open
     // menu is not re-rendered with the old results here: setMenuItems renders
@@ -431,7 +414,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     const deselected = !this.options.isMultiSelect && this.selectedValues.length > 0
       && this.el.value !== (this.selectedValues[0].text || String(this.selectedValues[0].id));
     if (deselected) this.selectedValues = [];
-    // Value has changed!
     if (this.oldVal !== value) {
       this._noResults = false;
       this._startSearch(typed);
@@ -488,10 +470,8 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       this._dismiss(e);
       return;
     }
-    // Arrow keys and enter key usage
     const options = this._options();
     const numItems = options.length;
-    // select element on Enter
     if (e.key === 'Enter' && this.activeIndex >= 0) {
       const liElement = options[this.activeIndex];
       if (liElement) {
@@ -500,7 +480,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       }
       return;
     }
-    // Capture up and down key
     if (isListKey(e)) {
       e.preventDefault();
       // A list that is already opening keeps its rendered results.
@@ -514,7 +493,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       this._setActive(null);
       if (this.activeIndex >= 0) {
         this._setActive(options[this.activeIndex]);
-        // Focus selected
         options[this.activeIndex].scrollIntoView({
           behavior: 'smooth',
           block: 'nearest',
@@ -588,7 +566,7 @@ export class Autocomplete extends Component<AutocompleteOptions> {
   _highlightPartialText(input: string, label: string) {
     const start = label.toLocaleLowerCase().indexOf(input.toLocaleLowerCase());
     const end = start + input.length - 1;
-    //custom filters may return results where the string does not match any part
+    // A custom onSearch can return entries whose label does not contain the text.
     if (start == -1 || end == -1) {
       return [label, '', ''];
     }
@@ -612,7 +590,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       'display:grid; grid-auto-flow: column; user-select: none; align-items: center;'
     );
     item.tabIndex = -1;
-    // Checkbox
     if (this.options.isMultiSelect) {
       const selection = document.createElement('div');
       selection.classList.add('item-selection');
@@ -627,7 +604,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       selection.append(checkbox, spacer);
       item.appendChild(selection);
     }
-    // Image
     const image = imageURL(entry.image, this.el.ownerDocument.baseURI);
     if (image) {
       const img = document.createElement('img');
@@ -643,7 +619,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     itemText.setAttribute('style', 'padding:5px;overflow:hidden;');
     item.appendChild(itemText);
     itemText.appendChild(div);
-    // Description
     if (
       typeof entry.description === 'string' ||
       (typeof entry.description === 'number' && !isNaN(entry.description))
@@ -656,14 +631,13 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       description.innerText = entry.description;
       itemText.appendChild(description);
     }
-    // Set Grid
     const getGridConfig = () => {
       if (this.options.isMultiSelect) {
-        if (entry.image) return '40px min-content auto'; // cb-img-txt
-        return '40px auto'; // cb-txt
+        if (entry.image) return '40px min-content auto';
+        return '40px auto';
       }
-      if (entry.image) return 'min-content auto'; // img-txt
-      return 'auto'; // txt
+      if (entry.image) return 'min-content auto';
+      return 'auto';
     };
     item.style.gridTemplateColumns = getGridConfig();
     return item;
@@ -836,7 +810,7 @@ export class Autocomplete extends Component<AutocompleteOptions> {
   _refreshInputText() {
     if (this.selectedValues.length === 1) {
       const entry = this.selectedValues[0];
-      this.el.value = entry.text || <string>entry.id; // Write Text to Input
+      this.el.value = entry.text || <string>entry.id;
     }
   }
 
@@ -849,9 +823,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
     this._notify('autocomplete', this.options.onAutocomplete, { args: [values], detail: { values }, current: () => selection === this._selection });
   }
 
-  /**
-   * Show autocomplete.
-   */
   open = () => {
     const inputText = this.el.value.toLocaleLowerCase();
     this._resetAutocomplete();
@@ -859,7 +830,6 @@ export class Autocomplete extends Component<AutocompleteOptions> {
       this._renderMenu();
       this._announce(this._resultsMessage());
     }
-    // Open menu
     if (!this.menu.isOpen) {
       // Cancel first: two open() calls before the callback fires would leave
       // the earlier timer untracked, and destroy() can only cancel the one it
@@ -869,12 +839,9 @@ export class Autocomplete extends Component<AutocompleteOptions> {
         this._openTimer = undefined;
         this.menu.open();
       }, 0); // TODO: why?
-    } else this.menu.recalculateDimensions(); // Recalculate menu when its already open
+    } else this.menu.recalculateDimensions();
   };
 
-  /**
-   * Hide autocomplete.
-   */
   close = () => {
     if (this._announcer) this._announcer.textContent = '';
     if (this._openTimer !== undefined) {
@@ -886,10 +853,10 @@ export class Autocomplete extends Component<AutocompleteOptions> {
   };
 
   /**
-   * Updates the visible or selectable items shown in the menu.
-   * @param menuItems Items to be available.
-   * @param selected Selected item ids
-   * @param open Option to conditionally open menu
+   * Replaces the suggestions. Passing `selected` also replaces the selection
+   * with the matching suggestions and fires `change`. The list opens only
+   * when `open` is true and the person is still in the field. Does nothing
+   * once this instance is destroyed or replaced.
    */
   setMenuItems(menuItems: AutocompleteData[], selected: number[] | string[] = null, open: boolean = true) {
     if (Autocomplete.getInstance(this.el) !== this) return;
@@ -963,8 +930,9 @@ export class Autocomplete extends Component<AutocompleteOptions> {
   }
 
   /**
-   * Select a specific autocomplete option via id-property.
-   * @param id The id of a data-entry.
+   * Selects the current suggestion with this id, or toggles it in a
+   * multi-select, and fires `change`. An id that matches no enabled
+   * suggestion does nothing.
    */
   selectOption(id: number | string) {
     // A disabled entry is never found, so it is neither chosen nor removed.
