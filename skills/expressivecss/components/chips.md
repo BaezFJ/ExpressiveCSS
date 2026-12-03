@@ -9,7 +9,7 @@ Component ID: `chips`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `6f81f0522af3ef7aea9db6c0d9fc3bb871efd57eb6779048e5e471e8e2feb698`
+Contract SHA-256: `05fb0e4263968c48df6baa7164f4d4a9c03dc582d3d30ee713508207d0a63635`
 
 #### Selection and adaptation
 

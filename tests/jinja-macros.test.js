@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton, fieldset, message, message_scroller, keypad, questionnaire, color_picker, cascader, tour, org_chart, badge_icon, drag_handle, panes, pane, pull_to_refresh, command_palette, rich_text_editor, map, chart, search_view, copy_button, scroll_area, sortable_list, tooltip, tooltip_button, rich_tooltip, keyboard, lightbox_image %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton, fieldset, message, message_scroller, keypad, questionnaire, color_picker, cascader, tour, org_chart, badge_icon, drag_handle, panes, pane, pull_to_refresh, command_palette, rich_text_editor, map, chart, search_view, copy_button, scroll_area, sortable_list, tooltip, tooltip_button, rich_tooltip, keyboard, lightbox_image, scaffold, badge, aura, confetti, particles, scrollspy_section %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -162,7 +162,12 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {{ rich_tooltip("Why this is saved", "Saved offline", "Stored on the device.", actions=[{"label": "Got it"}], position="bottom") }}
 {{ textarea("kbmessage", "Message", textarea_attrs={"inputmode": "none"}) }}
 {{ keyboard("kbmessage", rows=["ab", "cd"], enter_label="New line") }}
-{{ lightbox_image("images/sample-2.jpg", "A path through trees", caption="A path through trees in a park", width=250) }}`;
+{{ lightbox_image("images/sample-2.jpg", "A path through trees", caption="A path through trees in a park", width=250) }}
+{% call scaffold("Mail", [{"label": "Inbox", "href": "/inbox", "icon": "inbox", "current": true}, {"label": "Starred", "href": "/starred", "icon": "star"}], main_id="app-main", rail_id="app-rail", bar=true) %}<p>Pane</p>{% endcall %}
+<ul class="list"><li>Inbox{{ badge(3) }}</li><li>Updates{{ badge() }}</li></ul>
+{% call aura("rainbow") %}{{ button("Upgrade", attrs={"class": "filled"}) }}{% endcall %}
+<div style="position: relative; height: 320px"><h2>Launch</h2>{{ confetti(attrs={"class": "no-autoinit"}) }}{{ particles() }}</div>
+{% call scrollspy_section("structure", tag="script") %}<h2>Structure</h2>{% endcall %}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -315,4 +320,11 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<div><button type="button" value="a">a<\/button><button type="button" value="b">b<\/button>\s*<\/div>\s*<div>\s*<button type="button" data-key="Shift" aria-pressed="false" aria-label="Shift">[\s\S]*?<button type="button" value="d">d<\/button>\s*<button type="button" data-key="Backspace" aria-label="Delete">/, 'Shift and Backspace frame only the last letter row');
   assert.match(escaped, /<button type="button" value=" " aria-label="Space"><\/button>\s*<button type="button" data-key="Enter" aria-label="New line">/);
   assert.match(escaped, /<img tabindex="0" role="button" class="lightboxed" src="images\/sample-2\.jpg" alt="A path through trees" width="250" data-caption="A path through trees in a park">/);
+  assert.match(escaped, /<div class="scaffold">\s*<header>\s*<a class="visually-hidden-focusable" href="#app-main">Skip to content<\/a>\s*<div class="bar">\s*<button type="button" aria-label="Main menu" aria-controls="app-rail" aria-expanded="false">/, 'the menu button controls the rail');
+  assert.match(escaped, /<nav aria-label="Primary" class="navigation-rail" id="app-rail">\s*<a href="\/inbox" aria-current="page">/, 'the scaffold rail has no menu button of its own');
+  assert.match(escaped, /<main id="app-main" tabindex="-1">\s*<p>Pane<\/p>\s*<\/main>\s*<footer>\s*<nav aria-label="Primary" class="navigation-bar">/);
+  assert.match(escaped, /<li>Inbox<span class="badge">3<\/span><\/li><li>Updates<span class="badge"><\/span><\/li>/);
+  assert.match(escaped, /<div class="aura rainbow">\s*<button type="button" class="filled"><span>Upgrade<\/span><\/button>\s*<\/div>/);
+  assert.match(escaped, /<canvas aria-hidden="true" class="confetti no-autoinit"><\/canvas><canvas aria-hidden="true" class="particles"><\/canvas>/);
+  assert.match(escaped, /<section id="structure" class="scrollspy">\s*<h2>Structure<\/h2>\s*<\/section>/, 'an unknown tag falls back to section');
 });

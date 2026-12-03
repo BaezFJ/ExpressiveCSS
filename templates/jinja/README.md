@@ -116,6 +116,12 @@ Then import the macros you need:
 | `rich_tooltip(label, title, text, actions, position, variant, level, attrs)` | Trigger button beside a `.tooltip.rich` with a title, text and actions | none |
 | `keyboard(controls, label, rows, numbers, shift_label, delete_label, space_label, enter_label, attrs)` | `.keyboard` of digit and letter rows with Shift, Backspace, Space and Enter for the field named by `controls` (extras) | none |
 | `lightbox_image(src, alt, caption, width, height, attrs)` | `img.lightboxed` as a focusable button, with an optional caption (extras) | none |
+| `scaffold(title, items, label, menu_label, skip_label, main_id, rail_id, bar, tall_rail, level, attrs)` | `.scaffold` app shell: skip link, app bar whose menu button opens the rail, the rail, `<main>` and an optional navigation bar | the pane's content |
+| `badge(text, attrs)` | `span.badge` in the flow, such as a list row's count | none |
+| `aura(variant, attrs)` | `.aura` light around one element (extras) | the element |
+| `confetti(attrs)` | `canvas.confetti`, hidden from assistive technology (extras) | none |
+| `particles(attrs)` | `canvas.particles`, hidden from assistive technology (extras) | none |
+| `scrollspy_section(id, tag, attrs)` | `.scrollspy` section that `table_of_contents` highlights (extras) | the content |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -131,8 +137,7 @@ Input masks and currency inputs are text fields with a data attribute:
 `input_attrs={"data-currency": "EUR", "inputmode": "decimal"}`.
 Date and time pickers are text fields with a class:
 `text_field("due", "Due date", input_attrs={"class": "date-picker"})`, or
-`time-picker`. A badge in a list row or navigation item is a plain
-`<span class="badge">`; write that markup from llm.md. Macros marked (extras) render components from
+`time-picker`. Macros marked (extras) render components from
 `@expressivecss/extras`, so load that package too.
 
 - Text arguments are escaped whether autoescape is on or off. To pass HTML,

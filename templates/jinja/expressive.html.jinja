@@ -2617,3 +2617,109 @@
 {% macro lightbox_image(src, alt, caption=none, width=none, height=none, attrs={}) -%}
 <img tabindex="0" role="button"{{ _attrs(dict(attrs, **{'class': ('lightboxed ' ~ (attrs['class'] or '')) | trim, 'src': src, 'alt': alt, 'width': width, 'height': height, 'data-caption': caption})) }}>
 {%- endmacro %}
+
+{#
+  App shell: a top app bar whose menu button opens the navigation rail, the
+  rail, and <main> as the pane, with a skip link. Put .scaffold's <div>
+  directly in <body>. Below 600px the rail opens as an overlay from the menu
+  button.
+  @param title      {string} the app bar headline
+  @param items      {list}   rail destinations, as navigation_rail takes them
+  @param label      {string} the rail's landmark name
+  @param menu_label {string} the app bar menu button's name
+  @param skip_label {string}
+  @param main_id    {string}
+  @param rail_id    {string}
+  @param bar        {bool}   also pin a navigation bar of the same items to
+                             the bottom of compact windows
+  @param tall_rail  {bool}   run the rail the full window height
+  @param level      {int}    the headline's heading level
+  @param attrs      {dict}
+  call block: the pane's content
+#}
+{% macro scaffold(title, items, label='Primary', menu_label='Main menu', skip_label='Skip to content', main_id='main', rail_id='rail', bar=false, tall_rail=false, level=1, attrs={}) -%}
+<div{{ _attrs(attrs, 'scaffold tall-rail' if tall_rail else 'scaffold') }}>
+  <header>
+    <a class="visually-hidden-focusable" href="#{{ main_id | e }}">{{ skip_label | e }}</a>
+    <div class="bar">
+      <button type="button" aria-label="{{ menu_label | e }}" aria-controls="{{ rail_id | e }}" aria-expanded="false">
+        <span class="material-symbols" aria-hidden="true">menu</span>
+      </button>
+      <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+    </div>
+  </header>
+  {{ navigation_rail(items, label=label, menu_label=none, attrs={'id': rail_id}) | indent(2) }}
+  <main id="{{ main_id | e }}" tabindex="-1">
+    {%- if caller is defined %}
+    {{ caller() }}
+    {%- endif %}
+  </main>
+  {%- if bar %}
+  <footer>
+    {{ navigation_bar(items, label=label) | indent(4) }}
+  </footer>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Badge in the flow, such as a count at the end of a list row. A badge on an
+  icon is badge_icon.
+  @param text  {string} up to four characters; none draws the small dot
+  @param attrs {dict}   e.g. {'class': 'primary on-primary-text'}
+#}
+{% macro badge(text=none, attrs={}) -%}
+<span{{ _attrs(attrs, 'badge') }}>{% if text is not none %}{{ text | e }}{% endif %}</span>
+{%- endmacro %}
+
+{#
+  A light running around the one element a screen most needs seen. Say in
+  the text why it matters; the light is decoration. Needs
+  @expressivecss/extras.
+  @param variant {string} "dual", "rainbow" or "glow"
+  @param attrs   {dict}
+  call block: the button, card or panel
+#}
+{% macro aura(variant=none, attrs={}) -%}
+<div{{ _attrs(attrs, ('aura ' ~ (variant or '')) | trim) }}>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Confetti canvas covering its nearest positioned ancestor; it bursts once
+  when started and on each fire(). For a burst on click, give a button the
+  confetti class instead. Needs @expressivecss/extras.
+  @param attrs {dict} e.g. {'class': 'no-autoinit'}
+#}
+{% macro confetti(attrs={}) -%}
+<canvas aria-hidden="true"{{ _attrs(attrs, 'confetti') }}></canvas>
+{%- endmacro %}
+
+{#
+  Drifting particles behind a section, covering its nearest positioned
+  ancestor. Needs @expressivecss/extras.
+  @param attrs {dict}
+#}
+{% macro particles(attrs={}) -%}
+<canvas aria-hidden="true"{{ _attrs(attrs, 'particles') }}></canvas>
+{%- endmacro %}
+
+{#
+  Section that table_of_contents highlights while it is in view. Needs
+  @expressivecss/extras.
+  @param id    {string} the table of contents links to #id
+  @param tag   {string} "section" or "div"
+  @param attrs {dict}
+  call block: the section's content
+#}
+{% macro scrollspy_section(id, tag='section', attrs={}) -%}
+{%- set tag = tag if tag in ['section', 'div'] else 'section' -%}
+<{{ tag }} id="{{ id | e }}"{{ _attrs(attrs, 'scrollspy') }}>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</{{ tag }}>
+{%- endmacro %}
