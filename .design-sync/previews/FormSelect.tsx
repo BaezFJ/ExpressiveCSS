@@ -13,6 +13,7 @@ const useFormSelect = (open: boolean) => {
   const ref = useRef<HTMLSelectElement>(null);
   useEffect(() => {
     const el = ref.current;
+    // The IIFE bundle's `Expressive` global has no type declaration in this preview project.
     const S = (window as any).Expressive?.FormSelect;
     if (!el || !S) return;
     const inst: any = S.init(el);

@@ -3,7 +3,8 @@ import { Utils, controllerFor, deepActiveElement, restoreAttribute } from '../co
 
 export interface SnackbarOptions extends BaseOptions {
   /**
-   * The content of the Snackbar.
+   * Shown as plain text, never HTML. It replaces the content of a
+   * `snackbarId` body.
    * @default ""
    */
   text: string;
@@ -18,8 +19,8 @@ export interface SnackbarOptions extends BaseOptions {
    */
   onAction: () => void;
   /**
-   * Show a trailing close icon button.
-   * Defaults to true when action is set, otherwise false.
+   * Show a trailing close icon button. Defaults to true when `action` is set
+   * or `displayLength` is `Infinity`, otherwise false.
    */
   dismissible: boolean;
   /**
@@ -45,18 +46,19 @@ export interface SnackbarOptions extends BaseOptions {
    */
   outDuration: number;
   /**
-   * Classes to be added to the snackbar element.
+   * Space-separated classes added to the snackbar element.
    * @default ""
    */
   classes: string;
   /**
-   * Callback function called when the snackbar is dismissed.
+   * Called once the snackbar is gone: after its exit animation, at once when
+   * a `replace` snackbar cuts it short, or when it leaves the queue unshown.
    * @default null
    */
   completeCallback: () => void;
   /**
-   * The percentage of the snackbar's width it takes for a drag
-   * to dismiss a Snackbar.
+   * The fraction of the snackbar's width, from 0 to 1, a drag must travel to
+   * dismiss it. A fast flick dismisses it sooner.
    * @default 0.8
    */
   activationPercent: number;
@@ -92,16 +94,12 @@ const _defaults: SnackbarOptions = {
 };
 
 export class Snackbar {
-  /** The snackbar element. */
   el: HTMLElement;
   /**
    * The remaining amount of time in ms that the snackbar
    * will stay before dismissal.
    */
   timeRemaining: number;
-  /**
-   * Describes the current pan state of the Snackbar.
-   */
   panning: boolean;
   options: SnackbarOptions;
   message: string;
@@ -351,11 +349,9 @@ export class Snackbar {
       const velocity = Date.now() - snackbar.time < 100 ? snackbar.velocityX : 0;
       const shouldBeDismissed = Math.abs(totalDeltaX) > activationDistance || velocity > 1;
 
-      // Remove snackbar
       if (shouldBeDismissed) {
         snackbar.wasSwiped = true;
         snackbar.dismiss();
-        // Animate snackbar back to original position
       } else {
         snackbar._snapBack();
       }
@@ -387,7 +383,8 @@ export class Snackbar {
   }
 
   /**
-   * dismiss all snackbars.
+   * Dismisses the snackbar on screen and drops every queued one. Each still
+   * calls its `completeCallback`.
    */
   static dismissAll() {
     // The queue first, so the one on screen does not hand over to it. Copy
@@ -463,7 +460,6 @@ export class Snackbar {
     }, listenerOptions);
     snackbar.addEventListener('pointerenter', () => this._pauseTimer(), listenerOptions);
     snackbar.addEventListener('pointerleave', () => this._resumeTimer(), listenerOptions);
-    // Add custom classes onto snackbar
     if (this.options.classes.length > 0) {
       snackbar.classList.add(...this.options.classes.split(' ').filter(Boolean));
     }
@@ -605,7 +601,10 @@ export class Snackbar {
   }
 
   /**
-   * Dismiss snackbar with animation.
+   * Fires `expressive:close`, plays the exit animation, then fires
+   * `expressive:closed` and calls `completeCallback`. Focus inside the
+   * snackbar goes back where it came from. A queued snackbar leaves the
+   * queue with no events.
    */
   dismiss() {
     if (this._leaveQueue()) return;
@@ -638,7 +637,6 @@ export class Snackbar {
       // While the snackbar is still in the page, so the event reaches the document.
       Utils.emit(this.el, 'closed');
       this._remove();
-      // Call the optional callback
       if (typeof this.options.completeCallback === 'function') {
         this.options.completeCallback();
       }

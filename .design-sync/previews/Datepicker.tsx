@@ -12,6 +12,7 @@ const usePicker = (options: Record<string, unknown>) => {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const el = ref.current;
+    // The IIFE bundle's `Expressive` global has no type declaration in this preview project.
     const D = (window as any).Expressive?.Datepicker;
     if (!el || !D) return;
     const inst = D.init(el, options);
@@ -22,6 +23,8 @@ const usePicker = (options: Record<string, unknown>) => {
         /* already torn down */
       }
     };
+    // Init once on mount: `options` is a new object every render, so re-running would init a
+    // second picker on the same input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return ref;

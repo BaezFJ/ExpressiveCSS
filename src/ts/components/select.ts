@@ -14,7 +14,10 @@ export interface FormSelectOptions extends BaseOptions {
    * @default {}
    */
   menuOptions: Partial<MenuOptions>;
-  /** Show a separate popup search field for supported select modes. */
+  /**
+   * If true, the menu opens as a popup with a search field. Only FormSelect
+   * itself honours it; a subclass decides through `_canSearch`.
+   */
   searchable: boolean;
   i18n: Partial<{ searchLabel: string; noResults: string }>;
 }
@@ -33,12 +36,8 @@ type ValueStruct = {
 
 export class FormSelect extends Component<FormSelectOptions> {
   declare el: HTMLSelectElement;
-  /** If this is a multiple select. */
   isMultiple: boolean;
-  /**
-   * Label associated with the current select element.
-   * Is "null", if not detected.
-   */
+  /** The select's label, or null when none is found. */
   labelEl: HTMLLabelElement;
   /** The generated menu element. */
   menuEl: HTMLElement;

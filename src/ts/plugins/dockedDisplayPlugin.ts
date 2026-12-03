@@ -2,19 +2,20 @@ import { Utils } from '../core/utils';
 
 export interface DockedDisplayPluginOptions {
   /**
-   * Margin between element and docked container
+   * Gap in pixels between the element and the docked container.
    */
   margin: number,
   /**
-   * Transition movement
+   * How far in pixels the container slides down as it shows.
    */
   transition: number,
   /**
-   * Transition duration
+   * Transition duration in milliseconds.
    */
   duration: number,
   /**
-   * The alignment of the docked container
+   * The element's edge the container lines up with: 'left', 'center' or
+   * 'right'.
    */
   align: string
 }

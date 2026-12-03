@@ -1,6 +1,7 @@
 import { Component, BaseOptions } from '../core/component';
 import { Utils, afterFormReset } from '../core/utils';
 
+// Every component exports an <Name>Options type for init(); Slider has no options of its own yet.
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface SliderOptions extends BaseOptions {}
 
@@ -94,8 +95,6 @@ export class Slider extends Component<SliderOptions> {
     this.el.classList.add('active');
     this._clampDual();
     this._sync();
-    // An `e.type !== 'input'` guard used to sit here. This handler is only ever
-    // bound to a press, so it was never anything but true.
     this.thumb.classList.add('active');
   };
 
@@ -221,7 +220,8 @@ export class Slider extends Component<SliderOptions> {
   }
 
   /**
-   * Initializes every range input in the current document.
+   * Starts a Slider on every range input once the document is ready, except
+   * image-compare ranges and color-picker hue ranges.
    */
   static Init() {
     // Deferred like every other Init(): this ran at import time, so a bundle

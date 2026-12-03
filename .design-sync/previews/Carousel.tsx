@@ -33,6 +33,7 @@ const useCarousel = () => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
+    // The IIFE bundle's `Expressive` global has no type declaration in this preview project.
     const C = (window as any).Expressive?.Carousel;
     if (!el || !C) return;
     const inst = C.init(el);

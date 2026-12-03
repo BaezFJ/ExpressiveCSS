@@ -8,7 +8,6 @@ export class Forms {
    * its `[data-error]` supporting text, so the error the CSS shows there is
    * read with it. A drop zone's file rules are DropZone's, in
    * `@expressivecss/extras`.
-   * @param textfield
    */
   static validateField(textfield: HTMLInputElement) {
     if (!textfield) {
@@ -48,9 +47,9 @@ export class Forms {
   }
 
   /**
-   * Resizes the given TextArea after updating the
-   *  value content dynamically.
-   * @param e EventTarget
+   * Fits a textarea to its content, never shorter than its first measured
+   * height. Call it after setting the value from script, which fires no
+   * `input` event. A hidden textarea is left as it is until it can be measured.
    */
   static textareaAutoResize(e: EventTarget) {
     const textarea = e as HTMLTextAreaElement;
@@ -120,10 +119,6 @@ export class Forms {
         if (!(target instanceof HTMLInputElement)) return;
         // DropZone, in @expressivecss/extras, validates these with their file rules.
         if (target.matches('.drop-zone input[type="file"]')) return;
-        // The sibling-label loop that used to live here compared
-        // `tagName == 'label'` (tagName is uppercase) so it never matched,
-        // and no rule in the Sass styles `label.active` anyway - the
-        // floating label is driven by CSS, not by a class from here.
         Forms.validateField(target);
       });
 
@@ -140,7 +135,6 @@ export class Forms {
         Forms.InitTextarea(textArea);
       });
 
-      // File Input Path
       document
         .querySelectorAll('.file-field input[type="file"]')
         .forEach((fileInput: HTMLInputElement) => {

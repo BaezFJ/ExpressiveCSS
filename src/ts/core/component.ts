@@ -61,7 +61,6 @@ export class Component<O extends BaseOptions> {
    * markup in `options`.
    */
   constructor(el: HTMLElement, options: Partial<O>) {
-    // Display error if el is not a valid HTML Element
     if (!(el instanceof HTMLElement)) {
       console.error(Error(el + ' is not an HTML Element'));
     }
@@ -77,14 +76,10 @@ export class Component<O extends BaseOptions> {
 
   /**
    * Initializes an instance of the class it is called on.
-   * @param el HTML element.
-   * @param options Component options.
    */
   static init<C extends ComponentClass>(this: C, el: ElementOf<C>, options?: InitOptions<C>): InstanceType<C>;
   /**
    * Initializes an instance of the class it is called on for each element.
-   * @param els HTML elements.
-   * @param options Component options.
    */
   static init<C extends ComponentClass>(
     this: C,
@@ -101,9 +96,7 @@ export class Component<O extends BaseOptions> {
     return els ? Array.from(els as InitElements<InitElement>, create) : null;
   }
 
-  /**
-   * @returns default options for component instance.
-   */
+  /** The options an instance starts from. Each component overrides this. */
   static get defaults(): BaseOptions {
     return {};
   }
@@ -111,7 +104,6 @@ export class Component<O extends BaseOptions> {
   /**
    * Retrieves the instance of the class it is called on for the given element,
    * or undefined before init and after destroy.
-   * @param el Associated HTML Element.
    */
   static getInstance<C extends ComponentClass>(this: C, el: Element): InstanceType<C> | undefined {
     return Reflect.get(el, this.key);

@@ -303,7 +303,7 @@
           },
           {
             "path": "src/ts/components/navigationRail.ts",
-            "sha256": "5d00896bd363148829fa947c8389cb3317aa117b6eb1bcacdf07355805378f55"
+            "sha256": "0d7ca457143c2a884a989faa564c19f36597f818d8513076f49b40303eeaba89"
           }
         ],
         "gaps": [],
@@ -314,7 +314,7 @@
             "scope": "Rail shell ownership; enhanced select interaction; generated Menu registry/resource cleanup; tooltip ownership across route replacement."
           }
         ],
-        "inventorySha256": "c6df4bead8c895be1b966eb511d6cfcde8da7527900e706e6bb252f8bfae32e3"
+        "inventorySha256": "4b7825f42aed1dfe2597606a6635c6ee8e12df1ae8652dde6bedd7a5b662a6a7"
       }
     },
     {

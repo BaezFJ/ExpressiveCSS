@@ -50,49 +50,54 @@ function startSkipDelay(exitDelay: number) {
 
 export interface TooltipOptions extends BaseOptions {
   /**
-   * Delay time before tooltip disappears.
+   * Milliseconds the tooltip stays after hover or focus leaves.
    * @default 200
    */
   exitDelay: number;
   /**
-   * Delay time before tooltip appears. Skipped while a tooltip is closing
-   * and for 300ms after its exitDelay ends.
+   * Milliseconds before the tooltip appears. Skipped while a tooltip is
+   * closing and for 300ms after its exitDelay ends.
    * @default 0
    */
   enterDelay: number;
   /**
-   * Element Id for the tooltip.
+   * Id of an element to show as a rich tooltip instead of `text`. The
+   * element moves into the tooltip and goes back on destroy. An id that
+   * matches nothing logs an error and falls back to `text`. The trigger's
+   * `data-tooltip-id` wins over it.
    * @default ""
    */
   tooltipId?: string;
   /**
-   * Text string for the tooltip.
+   * Plain text, never HTML. The trigger's `data-tooltip` wins over it.
    * @default ""
    */
   text: string;
   /**
-   * Set distance tooltip appears away from its activator
-   * excluding transitionMovement.
+   * Gap in px between the tooltip and its trigger, not counting
+   * transitionMovement.
    * @default 4
    */
   margin: number;
   /**
-   * Enter transition duration.
-   * @default 300
+   * Enter transition in milliseconds; 0 under reduced motion.
+   * @default 250
    */
   inDuration: number;
   /**
-   * Opacity of the tooltip.
+   * Opacity of the shown tooltip. 0 counts as 1.
    * @default 1
    */
   opacity: number;
   /**
-   * Exit transition duration.
-   * @default 250
+   * Exit transition in milliseconds; 0 under reduced motion.
+   * @default 200
    */
   outDuration: number;
   /**
-   * Set the direction of the tooltip.
+   * The trigger's side the tooltip shows on. Where CSS anchor positioning
+   * is supported, it flips to the opposite side at the viewport edge. The
+   * trigger's `data-position` wins over it.
    * @default 'bottom'
    */
   position: TooltipPosition;
@@ -124,17 +129,8 @@ const _defaults: TooltipOptions = {
 };
 
 export class Tooltip extends Component<TooltipOptions> {
-  /**
-   * If tooltip is open.
-   */
   isOpen: boolean;
-  /**
-   * If tooltip is hovered.
-   */
   isHovered: boolean;
-  /**
-   * If tooltip is focused.
-   */
   isFocused: boolean;
   tooltipEl: HTMLElement;
   private _exitDelayTimeout: ReturnType<typeof setTimeout>;
@@ -271,7 +267,9 @@ export class Tooltip extends Component<TooltipOptions> {
   }
 
   /**
-   * Show tooltip.
+   * Re-reads the `data-*` options, then shows the tooltip after `enterDelay`
+   * and fires `expressive:open`. With `isManual` false, the tooltip does not
+   * show if neither hover nor focus remains when the delay ends.
    */
   open = (isManual: boolean = true) => {
     if (this.isOpen) return;
@@ -287,15 +285,13 @@ export class Tooltip extends Component<TooltipOptions> {
     if (this.options.openOnClick) {
       this._outsideTimeout = setTimeout(() => this.el.ownerDocument.addEventListener('click', this._handleDocumentClick, { signal }));
     }
-    // Update tooltip content with HTML attribute options
+    // The data-* attributes may have changed since the tooltip last opened.
     this.options = { ...this.options, ...this._getAttributeOptions() };
     this._updateTooltipContent();
     this._setEnterDelayTimeout(isManual);
   };
 
-  /**
-   * Hide tooltip.
-   */
+  /** Hides the tooltip after `exitDelay` and fires `expressive:close`. */
   close = () => {
     // A press or linger from an earlier touch has no say over a later opening.
     clearTimeout(this._pressTimeout);

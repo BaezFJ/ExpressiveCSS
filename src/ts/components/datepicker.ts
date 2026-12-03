@@ -125,50 +125,50 @@ function withLocale(el: Element, options: Partial<DatepickerOptions> = {}): Part
 
 export interface DatepickerOptions extends BaseOptions {
   /**
-   * The date output format for the input field value
-   * or a function taking the date and outputting the
-   * formatted date string.
+   * How the input shows a date: a string of the tokens d, dd, ddd, dddd, m,
+   * mm, mmm, mmmm, yy and yyyy, or a function that formats the date. A native
+   * date input always holds yyyy-mm-dd.
    * @default 'mmm dd, yyyy'
    */
   format: string | ((d: Date) => string);
   /**
-   * Used to create date object from current input string.
+   * Reads a date from the input's text in place of the built-in reader.
    * Receives the format string, or an empty string when format is a function.
    * Not called for blank input.
    * @default null
    */
   parse: ((value: string, format: string) => Date) | null;
   /**
-   * The initial condition if the datepicker is based on date range.
+   * Pick a start and an end date. The end date goes in `dateRangeEndEl`, or
+   * in an input the picker adds to the input's parent.
    * @default false
    */
   isDateRange: boolean;
-  /**
-   * The selector of the user specified date range end element
-   */
+  /** A selector for an existing input to hold a range's end date. */
   dateRangeEndEl: string | null;
   /**
-   * The initial condition if the datepicker is based on multiple date selection.
+   * Pick any number of days, each written to its own input. The picker adds
+   * and removes inputs after the first as the selection changes.
    * @default false
    */
   isMultipleSelection: boolean;
   /**
-   * The initial date to view when first opened.
+   * The date the calendar opens on. Without one it is read from the input.
    * @default null
    */
   defaultDate: Date | null;
   /**
-   * The initial end date to view when first opened.
+   * A range's end date, used only with `setDefaultEndDate`.
    * @default null
    */
   defaultEndDate: Date | null;
   /**
-   * Make the `defaultDate` the initial selected value.
+   * Select `defaultDate` and write it to the input.
    * @default false
    */
   setDefaultDate: boolean;
   /**
-   * Make the `defaultEndDate` the initial selected value.
+   * Select `defaultEndDate` and write it to the range's end input.
    * @default false
    */
   setDefaultEndDate: boolean;
@@ -178,7 +178,7 @@ export interface DatepickerOptions extends BaseOptions {
    */
   disableWeekends: boolean;
   /**
-   * Custom function to disable certain days.
+   * Return true to disable a day.
    * @default null
    */
   disableDayFn: ((day: Date) => boolean) | null;
@@ -225,12 +225,14 @@ export interface DatepickerOptions extends BaseOptions {
    */
   showDaysInNextAndPreviousMonths: boolean;
   /**
-   * Specify if the docked datepicker is in open state by default
+   * Show the calendar from the start. Otherwise, without a `container`, it
+   * stays hidden until a display plugin shows it.
+   * @default false
    */
   openByDefault: boolean;
   /**
-   * Specify a DOM element OR selector for a DOM element to render
-   * the calendar in, by default it will be placed before the input.
+   * The element, or a selector for it, to append the calendar to. Without
+   * one the calendar goes after the input's parent.
    * @default null
    */
   container: HTMLElement | string | null;
@@ -240,8 +242,9 @@ export interface DatepickerOptions extends BaseOptions {
    */
   showClearBtn: boolean;
   /**
-   *  Autosubmit calendar day select to input field
-   *  @default true
+   * Write the selection to the input as soon as a day is clicked, with no
+   * Cancel and Ok buttons. A modal picker always turns it off.
+   * @default true
    */
   autoSubmit: boolean;
   /**
@@ -256,39 +259,39 @@ export interface DatepickerOptions extends BaseOptions {
    */
   events: string[];
   /**
-   * Callback function when date is selected,
-   * first parameter is the newly selected date.
+   * Called with each newly selected date.
    * @default null
    */
   onSelect: ((selectedDate: Date) => void) | null;
   /**
-   * Callback function when Datepicker HTML is refreshed.
+   * Called after each redraw of the calendar.
    * @default null
    */
   onDraw: (() => void) | null;
   /**
-   * Callback function for interaction with input field.
+   * Called when a click or Enter on a date input opens the calendar.
    * @default null
    */
   onInputInteraction: (() => void) | null;
   /**
-   * Callback function for interaction with confirm button.
+   * Called after Ok writes the selection to the inputs.
    * @default null
    */
   onConfirm: (() => void) | null;
   /**
-   * Callback function for interaction with close button.
+   * Called when the picker is cancelled, by Cancel or by dismissing the
+   * modal. The inputs keep their values.
    * @default null
    */
   onCancel: (() => void) | null;
 
-  /** Field used for internal calculations DO NOT CHANGE IT */
+  /** Set from `minDate`; not meant to be set directly. */
   minYear?: number;
-  /** Field used for internal calculations DO NOT CHANGE IT */
+  /** Set from `maxDate`; not meant to be set directly. */
   maxYear?: number;
-  /** Field used for internal calculations DO NOT CHANGE IT */
+  /** Set from `minDate`; not meant to be set directly. */
   minMonth?: number;
-  /** Field used for internal calculations DO NOT CHANGE IT */
+  /** Set from `maxDate`; not meant to be set directly. */
   maxMonth?: number;
   /**
    * Display plugin: 'docked' for a popover under the input, or 'modal' for a
@@ -297,9 +300,7 @@ export interface DatepickerOptions extends BaseOptions {
    * clears `autoSubmit`.
    */
   displayPlugin: string;
-  /**
-   * Configurable display plugin options
-   */
+  /** Options for the docked display; the modal display takes none. */
   displayPluginOptions: object;
 }
 
@@ -322,54 +323,33 @@ type DayConfig = {
 };
 
 const _defaults: DatepickerOptions = {
-  // the default output format for the input field value
   format: 'mmm dd, yyyy',
-  // Used to create date object from current input string
   parse: null,
-  // The initial condition if the datepicker is based on date range
   isDateRange: false,
-  // The selector of the user specified date range end element
   dateRangeEndEl: null,
-  // The initial condition if the datepicker is based on multiple date selection
   isMultipleSelection: false,
-  // The initial date to view when first opened
   defaultDate: null,
-  // The initial end date to view when first opened
   defaultEndDate: null,
-  // Make the `defaultDate` the initial selected value
   setDefaultDate: false,
-  // Make the `defaultEndDate` the initial selected value
   setDefaultEndDate: false,
   disableWeekends: false,
   disableDayFn: null,
-  // First day of week (0: Sunday, 1: Monday etc)
   firstDay: 0,
-  // The earliest date that can be selected
   minDate: null,
-  // Thelatest date that can be selected
   maxDate: null,
-  // Number of years either side, or array of upper/lower range
   yearRange: 10,
-  // used internally (don't config outside)
   minYear: 0,
   maxYear: 9999,
   minMonth: undefined,
   maxMonth: undefined,
   isRTL: false,
   yearRangeReverse: false,
-  // Render the month after year in the calendar title
   showMonthAfterYear: false,
-  // Render days of the calendar grid that fall in the next or previous month
   showDaysInNextAndPreviousMonths: false,
-  // Specify if docked picker is in open state by default
   openByDefault: false,
-  // Specify a DOM element to render the calendar in
   container: null,
-  // Show clear button
   showClearBtn: false,
-  // Autosubmit
   autoSubmit: true,
-  // internationalization
   i18n: {
     cancel: 'Cancel',
     clear: 'Clear',
@@ -408,9 +388,7 @@ const _defaults: DatepickerOptions = {
     weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     weekdaysAbbrev: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   },
-  // events array
   events: [],
-  // callback function
   onSelect: null,
   onDraw: null,
   onInputInteraction: null,
@@ -429,7 +407,7 @@ export class Datepicker extends Component<DatepickerOptions> {
   dateTextEl: HTMLElement;
   endDateEl: HTMLInputElement;
   dateEls: HTMLInputElement[];
-  /** The selected Date. */
+  /** The selected date, or the start of a range. */
   date: Date;
   endDate: null | Date;
   dates: Date[];
@@ -569,15 +547,13 @@ export class Datepicker extends Component<DatepickerOptions> {
     );
   }
 
-  /**
-   * @deprecated as this function has no effect without any return statement or global parameter setter.
-   */
+  /** Moves a Date to midnight in place; anything else is left alone. */
   static _setToStartOfDay(date: unknown): void {
     if (Datepicker._isDate(date)) date.setHours(0, 0, 0, 0);
   }
 
   static _compareDates(a: Date, b: Date): boolean {
-    // weak date comparison (use setToStartOfDay(date) to ensure correct result)
+    // Exact times: to compare days, both dates must be at midnight.
     return a.getTime() === b.getTime();
   }
 
@@ -606,13 +582,10 @@ export class Datepicker extends Component<DatepickerOptions> {
   }
 
   _insertHTMLIntoDOM() {
-    // HTML5 input date field support
     if (this.el.type == 'date') {
       this.el.classList.add('datepicker-date-input');
     }
 
-    // `!x === null` is always false, so this never ran; _renderDateInputFormat
-    // now no-ops on its own when there is no hint element to fill in.
     this._renderDateInputFormat(this.el);
 
     if (this.options.isDateRange) {
@@ -621,10 +594,8 @@ export class Datepicker extends Component<DatepickerOptions> {
         this.endDateEl = this.createDateInput();
         this.endDateEl.classList.add('datepicker-end-date');
       } else {
-        // querySelector returns null, never undefined: the old check compared
-        // against undefined, so a miss skipped the warning and fell through to
-        // dereferencing null. Looked up in the input's own tree first, so an
-        // end input in the same shadow root is found.
+        // Looked up in the input's own tree first, so an end input in the same
+        // shadow root is found.
         this.endDateEl = Utils.querySelector(this.el, this.options.dateRangeEndEl) as HTMLInputElement | null;
         if (!this.endDateEl) {
           console.warn('Specified date range end input element in dateRangeEndEl not found');
@@ -657,27 +628,23 @@ export class Datepicker extends Component<DatepickerOptions> {
   _renderDateInputFormat(el: HTMLInputElement) {
     const formatEl = el.parentElement?.querySelector('.datepicker-format');
     if (!formatEl) return;
-    // textContent, and nothing at all for a function format: this used to be
-    // `innerHTML = format.toString()`, which rendered a format string as
-    // markup and dumped a function's entire source into the page.
+    // textContent, so a format string is never parsed as markup. A function
+    // format has no text to show.
     formatEl.textContent =
       typeof this.options.format === 'function' ? '' : String(this.options.format);
   }
 
   /**
-   * Gets a string representation of the given date.
+   * `date` in `format`, by default the selected date in the `format` option.
+   * An invalid date gives '' unless the format is a function.
    */
   toString(date: Date = this.date, format: string | ((d: Date) => string) = null): string {
     format = format || this.options.format;
     if (typeof format === 'function') return format(date);
     if (!Datepicker._isDate(date)) return '';
-    // String Format
     return this.formatDate(date, format);
   }
 
-  /**
-   * Returns the formatted date.
-   */
   formatDate(date: Date, format: string) {
     const formatArray = format.split(/(d{1,4}|m{1,4}|y{4}|yy|!.)/g);
     return formatArray
@@ -685,9 +652,6 @@ export class Datepicker extends Component<DatepickerOptions> {
       .join('');
   }
 
-  /**
-   * Sets date from input field.
-   */
   setDateFromInput(el: HTMLInputElement) {
     // The native input's overlay follows edits, including cleared or partial values.
     this._syncDataDate(el);
@@ -734,11 +698,10 @@ export class Datepicker extends Component<DatepickerOptions> {
   }
 
   /**
-   * Set a date on the datepicker.
-   * @param date Date to set on the datepicker.
-   * @param preventOnSelect Undocumented as of 5 March 2018.
-   * @param isEndDate
-   * @param fromUserInput
+   * Select `date`, moved within minDate and maxDate, and show its month. Calls
+   * `onSelect` and emits `select` unless `preventOnSelect` is set. `isEndDate`
+   * sets a range's end; with `fromUserInput` a multiple selection is left to
+   * the caller. The inputs are not written.
    */
   setDate(
     date: Date = null,
@@ -825,11 +788,7 @@ export class Datepicker extends Component<DatepickerOptions> {
     return (disableWeekends && [0, 6].includes(day.getDay())) || !!disableDayFn?.(day);
   }
 
-  /**
-   * Set a single date on the datepicker.
-   * @param date Date to set on the datepicker.
-   * @param isEndDate
-   */
+  /** Set the selected date, or a range's end, without redrawing or writing the input. */
   setSingleDate(date: Date, isEndDate: boolean) {
     if (!isEndDate) {
       this.date = date;
@@ -838,10 +797,7 @@ export class Datepicker extends Component<DatepickerOptions> {
     }
   }
 
-  /**
-   * Set a multi date on the datepicker.
-   * @param date Date to set on the datepicker.
-   */
+  /** Toggle `date` in a multiple selection, keeping `dates` sorted. Nothing is redrawn or written. */
   setMultiDate(date: Date) {
     const index = this.dates.findIndex((item) => item.getTime() === date.getTime());
     if (index === -1) {
@@ -852,16 +808,12 @@ export class Datepicker extends Component<DatepickerOptions> {
     this.dates.sort((a: Date, b: Date) => a.getTime() - b.getTime());
   }
 
-  /**
-   * Sets the data-date attribute on the date input field
-   */
+  /** Set the text CSS paints over a native date input: the date in `format`, or nothing. */
   setDataDate(el: HTMLInputElement, date: Date | null): void {
     el.setAttribute('data-date', Datepicker._isDate(date) ? this.toString(date) : '');
   }
 
-  /**
-   * Sets dates on the input values.
-   */
+  /** Write the selection to the inputs, adding or removing inputs to fit a multiple selection. */
   setInputValues() {
     if (!this.options?.isMultipleSelection) {
       this.setInputValue(this.el, this.date);
@@ -881,7 +833,8 @@ export class Datepicker extends Component<DatepickerOptions> {
   }
 
   /**
-   * Sets given date as the input value on the given element.
+   * Write `date` to `el`, as yyyy-mm-dd in a native date input, and dispatch a
+   * bubbling `change` whose `detail.firedBy` is this picker.
    */
   setInputValue(el: HTMLInputElement | null, date: Date | null): void {
     if (!el) return;
@@ -904,9 +857,7 @@ export class Datepicker extends Component<DatepickerOptions> {
     );
   }
 
-  /**
-   * Renders the date in the modal head section.
-   */
+  /** Write the selected date, or the range, in the header. Today stands in for a missing date. */
   _renderDateDisplay(date: Date, endDate: Date = null) {
     const displayDate = Datepicker._isDate(date) ? date : new Date();
     // @todo should we include an option for date formatting by component options?
@@ -919,10 +870,7 @@ export class Datepicker extends Component<DatepickerOptions> {
     }
   }
 
-  /**
-   * Change date view to a specific date on the datepicker.
-   * @param date Date to show on the datepicker.
-   */
+  /** Show the month holding `date`, unless it is already shown. An invalid date does nothing. */
   gotoDate(date: Date) {
     let newCalendar = true;
     if (!Datepicker._isDate(date)) {
@@ -936,7 +884,7 @@ export class Datepicker extends Component<DatepickerOptions> {
           1
         ),
         visibleDate = date.getTime();
-      // get the end of the month
+      // lastVisibleDate starts on the 1st; step it to the month's last day.
       lastVisibleDate.setMonth(lastVisibleDate.getMonth() + 1);
       lastVisibleDate.setDate(lastVisibleDate.getDate() - 1);
       newCalendar =
@@ -1187,17 +1135,10 @@ export class Datepicker extends Component<DatepickerOptions> {
   }
 
   /**
-   * Whether each month arrow is usable at this position in the allowed range.
-   *
-   * Depends on the month, which is deliberately *not* part of the controls
-   * cache key - so the reuse path has to recompute and reapply it.
-   */
-  /**
    * Removes the time from minDate and maxDate, on copies: the caller's Date
    * objects are theirs. Each also sets the month and year bounds, which the
-   * arrows, the month and year lists and PageUp/PageDown read. They used to
-   * stay at their defaults, so the calendar paged into months where every
-   * day was disabled.
+   * arrows, the month and year lists and PageUp/PageDown read, so the
+   * calendar never pages into months where every day is disabled.
    */
   private _setDateBounds() {
     const { minDate, maxDate } = this.options;
@@ -1211,6 +1152,12 @@ export class Datepicker extends Component<DatepickerOptions> {
     }
   }
 
+  /**
+   * Whether each month arrow is usable at this position in the allowed range.
+   *
+   * Depends on the month, which is deliberately *not* part of the controls
+   * cache key - so the reuse path has to recompute and reapply it.
+   */
   private _arrowState(year: number, month: number) {
     const opts = this.options;
     const isMinYear = year === opts.minYear;
@@ -1252,9 +1199,6 @@ export class Datepicker extends Component<DatepickerOptions> {
         Datepicker._escape(randId) +
         '" class="datepicker-controls" role="heading" aria-live="assertive">';
 
-    // Decided up front. These used to be computed *below* the month-prev
-    // button that reads `prev`, so the previous arrow was never disabled at
-    // the start of the allowed range.
     const { prev, next } = this._arrowState(year, month);
 
     for (i = 0; i < 12; i++) {
@@ -1341,7 +1285,6 @@ export class Datepicker extends Component<DatepickerOptions> {
     }
   }
 
-  // refresh HTML
   draw() {
     // Inside a batch, note that a draw is due and let the batch do it once.
     if (this._drawDepth > 0) {
@@ -1418,7 +1361,6 @@ export class Datepicker extends Component<DatepickerOptions> {
       menuOptions: { container: Utils.portalRoot(this.el), constrainWidth: false }
     });
 
-    // Add change handlers for select
     yearSelect.addEventListener('change', this._handleYearChange);
     monthSelect.addEventListener('change', this._handleMonthChange);
   }
@@ -1660,7 +1602,7 @@ export class Datepicker extends Component<DatepickerOptions> {
     this.gotoYear((e.target as HTMLSelectElement).value);
   };
 
-  // change view to a specific month (zero-index, e.g. 0: January)
+  /** Move the calendar to a month of its year, counted from 0 for January. */
   gotoMonth(month: string | number): void {
     if (!isNaN(Number(month))) {
       this.calendars[0].month = parseInt(String(month), 10);
@@ -1668,7 +1610,7 @@ export class Datepicker extends Component<DatepickerOptions> {
     }
   }
 
-  // change view to a specific full year (e.g. "2012")
+  /** Move the calendar to a full year, such as 2012 or "2012", keeping its month. */
   gotoYear(year: string | number): void {
     if (!isNaN(Number(year))) {
       this.calendars[0].year = parseInt(String(year), 10);
@@ -1705,7 +1647,7 @@ export class Datepicker extends Component<DatepickerOptions> {
   }
 
   _handleInputChange = (e: Event) => {
-    // Prevent change event from being fired when triggered by the plugin
+    // Skip the change the picker dispatched itself; its date is already set.
     if (e instanceof CustomEvent && e.detail?.firedBy === this) return;
     this.setDateFromInput(e.target as HTMLInputElement);
   };

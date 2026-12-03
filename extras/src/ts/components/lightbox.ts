@@ -43,15 +43,13 @@ const _defaults: LightboxOptions = {
 };
 
 export class Lightbox extends Component<LightboxOptions> {
-  /** If the lightbox overlay is showing. */
   overlayActive: boolean;
-  /** If the lightbox is no longer being animated. */
   doneAnimating: boolean;
-  /** Caption, if specified. */
+  /** The image's `data-caption`, or an empty string. */
   caption: string;
-  /** Original width of image. */
+  /** The image's on-page width in pixels when the lightbox last opened. */
   originalWidth: number;
-  /** Original height of image. */
+  /** The image's on-page height in pixels when the lightbox last opened. */
   originalHeight: number;
   private originInlineStyles: string;
   private placeholder: HTMLElement;
@@ -90,7 +88,6 @@ export class Lightbox extends Component<LightboxOptions> {
     this._tabindex = this.el.getAttribute('tabindex');
     this._trigger = this.el.closest('button') ?? this.el;
     this.el.tabIndex = this._trigger === this.el ? 0 : -1;
-    // Wrap
     this.el.before(this.placeholder);
     this.placeholder.append(this.el);
     this._setupEventHandlers();
@@ -178,7 +175,6 @@ export class Lightbox extends Component<LightboxOptions> {
   };
 
   private _handleLightboxToggle = () => {
-    // If already modal, return to original
     if (this._isOpen) this.close();
     else this.open();
   };
@@ -222,24 +218,20 @@ export class Lightbox extends Component<LightboxOptions> {
     this.caption = this.el.getAttribute('data-caption') || '';
   }
 
-  // Image
   private _animateImageIn(): void {
     const phase = this._phase;
     this.el.style.maxHeight = this.newHeight.toString() + 'px';
     this.el.style.maxWidth = this.newWidth.toString() + 'px';
     const duration = this._motion.matches ? 0 : this.options.inDuration;
-    // from
     this.el.style.transition = 'none';
     this.el.style.height = this.originalHeight + 'px';
     this.el.style.width = this.originalWidth + 'px';
     this._schedule(() => {
-      // easeOutQuad
       this.el.style.transition = `height ${duration}ms ease,
         width ${duration}ms ease,
         left ${duration}ms ease,
         top ${duration}ms ease
       `;
-      // to
       this.el.style.height = this.newHeight + 'px';
       this.el.style.width = this.newWidth + 'px';
       this.el.style.left = window.scrollX + (this.windowWidth - this.newWidth) / 2 + 'px';
@@ -255,24 +247,20 @@ export class Lightbox extends Component<LightboxOptions> {
   private _animateImageOut(): void {
     const phase = this._phase;
     const duration = this._motion.matches ? 0 : this.options.outDuration;
-    // easeOutQuad
     this.el.style.transition = `height ${duration}ms ease,
       width ${duration}ms ease,
       left ${duration}ms ease,
       top ${duration}ms ease
     `;
-    // to
-    this.el.style.height = this.originalHeight + 'px'; // was originalWidth
+    this.el.style.height = this.originalHeight + 'px';
     this.el.style.width = this.originalWidth + 'px';
     Object.assign(this.el.style, this._restingPlace());
     this._schedule(() => {
       this._reset();
-      // onCloseEnd callback
       this._notify('closed', this.options.onCloseEnd, { current: () => phase === this._phase });
     }, duration);
   }
 
-  // Caption
   private _addCaption(): void {
     this._photoCaption = document.createElement('div');
     this._photoCaption.classList.add('lightbox-caption');
@@ -283,7 +271,6 @@ export class Lightbox extends Component<LightboxOptions> {
     this._fadeIn(this._photoCaption);
   }
 
-  // Overlay
   private _addOverlay(): void {
     this._overlay = document.createElement('div');
     this._overlay.id = 'lightbox-overlay';
@@ -318,7 +305,9 @@ export class Lightbox extends Component<LightboxOptions> {
   }
 
   /**
-   * Open lightbox.
+   * Zooms the image into the top layer over an overlay and fires
+   * `expressive:open`, then `expressive:opened` once the zoom ends. An image
+   * with no size yet, unloaded or hidden, does not open.
    */
   open = () => {
     if (this._destroyed || this._isOpen) return;
@@ -336,13 +325,10 @@ export class Lightbox extends Component<LightboxOptions> {
     this._isOpen = true;
     this.originalWidth = originRect.width;
     this.originalHeight = originRect.height;
-    // Set states
     this.doneAnimating = false;
     this.el.classList.add('active');
     this.overlayActive = true;
-    // onOpenStart callback
     if (!this._notify('open', this.options.onOpenStart, { current: () => revision === this._revision })) return;
-    // Set positioning for placeholder
     this.placeholder.style.width = placeholderRect.width + 'px';
     this.placeholder.style.height = placeholderRect.height + 'px';
     // In the top layer the image is positioned in the document, starting
@@ -352,7 +338,6 @@ export class Lightbox extends Component<LightboxOptions> {
     this.el.style.left = placeholderRect.left + window.scrollX + 'px';
     this.el.style.top = placeholderRect.top + window.scrollY + 'px';
     this.el.style.willChange = 'left, top, width, height';
-    // Change from width or height attribute to css
     this.attrWidth = this.el.getAttribute('width');
     this.attrHeight = this.el.getAttribute('height');
     if (this.attrWidth) {
@@ -360,7 +345,7 @@ export class Lightbox extends Component<LightboxOptions> {
       this.el.removeAttribute('width');
     }
     if (this.attrHeight) {
-      this.el.style.height = this.attrHeight + 'px'; // was width, from the height attribute
+      this.el.style.height = this.attrHeight + 'px';
       this.el.removeAttribute('height');
     }
     // The overlay, the image and the caption go into the top layer in that
@@ -368,21 +353,18 @@ export class Lightbox extends Component<LightboxOptions> {
     this._addOverlay();
     this._showOnTop(this.el);
     if (this.caption !== '') this._addCaption();
-    // Resize Image
+    // Fit the image to 90% of the window along the side it fills more of.
     const widthPercent = this.originalWidth / this.windowWidth;
     const heightPercent = this.originalHeight / this.windowHeight;
     if (widthPercent > heightPercent) {
-      // Width first
       const ratio = this.originalHeight / this.originalWidth;
       this.newWidth = this.windowWidth * 0.9;
       this.newHeight = this.windowWidth * 0.9 * ratio;
     } else {
-      // Height first
       const ratio = this.originalWidth / this.originalHeight;
       this.newWidth = this.windowHeight * 0.9 * ratio;
       this.newHeight = this.windowHeight * 0.9;
     }
-    // Handle Exit triggers
     this._windowEvents?.abort();
     this._windowEvents = controllerFor(this.el);
     const { signal } = this._windowEvents;
@@ -394,7 +376,9 @@ export class Lightbox extends Component<LightboxOptions> {
   };
 
   /**
-   * Close lightbox.
+   * Zooms the image back to its place and fires `expressive:close`, then
+   * `expressive:closed` once it lands. Focus that fell to the page returns
+   * to the trigger.
    */
   close = () => {
     if (this._destroyed || !this._isOpen) return;
@@ -402,9 +386,7 @@ export class Lightbox extends Component<LightboxOptions> {
     const revision = this._cancel();
     this._isOpen = false;
     this.doneAnimating = false;
-    // onCloseStart callback
     if (!this._notify('close', this.options.onCloseStart, { current: () => revision === this._revision })) return;
-    // disable exit handlers
     this._windowEvents?.abort();
     this._restoreFocus();
     if (this._overlay) this._fadeOut(this._overlay);

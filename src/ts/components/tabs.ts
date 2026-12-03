@@ -109,7 +109,7 @@ export class Tabs extends Component<TabsOptions> {
     } else {
       this._setupNormalTabs();
     }
-    // Setup tabs indicator after content to ensure accurate widths
+    // Measured only once the panels are set up, or the widths come out wrong.
     this._setTabsAndTabWidth();
     this._createIndicator();
     this._setupEventHandlers();
@@ -257,7 +257,7 @@ export class Tabs extends Component<TabsOptions> {
     this._setActiveTabLink(tabLink);
     // A listener may destroy the tabs or pick another one.
     if (this._content && !this._swapPanels(oldContent)) return;
-    // Update widths after content is swapped (scrollbar bugfix)
+    // Swapping panels can add or remove a scrollbar, which changes the widths.
     this._setTabsAndTabWidth();
     this._animateIndicator(prevIndex);
   }
@@ -508,7 +508,6 @@ export class Tabs extends Component<TabsOptions> {
   }
 
   _setupNormalTabs() {
-    // Hide Tabs Content
     Array.from(this._tabLinks).forEach((a) => {
       if (a === this._activeTabLink) return;
       const currContent = this._panelFor(a);
@@ -553,8 +552,8 @@ export class Tabs extends Component<TabsOptions> {
   }
 
   /**
-   * Show tab content that corresponds to the tab with the id.
-   * @param tabId The id of the tab that you want to switch to.
+   * Clicks the tab whose link points at `#tabId`, the panel's id, so the
+   * switch fires the same events as a click. An unknown id does nothing.
    */
   select(tabId: string) {
     const tab = Array.from(this._tabLinks).find(a => a.getAttribute('href') === '#' + tabId);

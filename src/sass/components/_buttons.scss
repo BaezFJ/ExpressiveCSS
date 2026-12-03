@@ -449,6 +449,8 @@ $_shaped: ":where(#{$_btn}):where(:not(#{$_fixed}))";
   :where(#{$_btn}, .icon-button)[aria-pressed="true"]:not(:disabled, [disabled], .disabled, [aria-disabled="true"]) {
     forced-color-adjust: none;
     border-color: Highlight;
+    // Beats the toggle colour rules and their :hover, :focus and :active state
+    // layers, which out-specify this selector.
     background-color: Highlight !important;
     color: HighlightText !important;
   }
