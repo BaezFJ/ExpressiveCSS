@@ -30,4 +30,6 @@ Read the [focused web checks](./references/web-checks.md) when the affected flow
 
 Inspect the browser accessibility tree and operate the affected flow. Check keyboard operation and visible focus order; dialog focus, containment, Escape, and return; names, values, and descriptions; feedback; measured contrast and target size; reduced motion, zoom, reflow, and content extremes; and light, dark, and relevant user overrides. Fix each failure, then rerun the checks it could affect.
 
+For audits, run the bundled contrast, touch-target, and page audit scripts described in the [audit checklist](./references/audit-checklist.md), then work through its manual items. Their passes cover only the states measured.
+
 Record measured values, state, browser, and criterion or recommendation separately. Tree inspection does not prove spoken announcements; emulation does not certify an OS and assistive-technology combination. Mark unavailable checks honestly. Run the consuming project's checks; framework changes also need applicable semantics and interaction tests.

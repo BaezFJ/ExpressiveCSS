@@ -7,6 +7,14 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The `expressivecss` skill bundles three accessibility tools: `contrast.mjs`
+  checks a color pair against WCAG 1.4.3, 1.4.6 and 1.4.11; `touch-targets.mjs`
+  measures a page's pointer targets against WCAG 2.5.8 (with its spacing test),
+  2.5.5 and Material's 48 by 48; and `a11y-audit.mjs` audits a page for contrast,
+  targets, names, labels, landmarks, icons, focus, reflow and reduced motion.
+  The browser tools use the project's installed Playwright Chromium and only
+  loopback origins. A new audit checklist in the Accessibility guide lists what
+  they check and what still needs a person.
 - `@expressivecss/expressive` now ships the agent skills. Run `npx expressive-skills`
   to link them into `.agents/skills` and `.claude/skills`. The links point into
   `node_modules`, so `npm update` updates the skills with the framework.
