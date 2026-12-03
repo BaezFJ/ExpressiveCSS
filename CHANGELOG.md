@@ -41,6 +41,8 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and the extras keyboard and lightbox image.
 - Jinja macros for the app scaffold and inline badges, and the extras aura,
   confetti and particle canvases and scrollspy sections.
+- A Jinja macro for the extras week and day calendar views. `pagination`
+  takes `edges` to keep the first and last pages in reach.
 
 ### Changed
 

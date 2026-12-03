@@ -9,7 +9,7 @@ Component ID: `side-sheet`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `05fb0e4263968c48df6baa7164f4d4a9c03dc582d3d30ee713508207d0a63635`
+Contract SHA-256: `07b858d910611c768a1a24e17f8df05ae99f73fade53a53d2762a0d39c14b228`
 
 #### Selection and adaptation
 

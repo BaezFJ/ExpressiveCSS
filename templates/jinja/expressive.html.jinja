@@ -620,10 +620,14 @@
 {%- endif -%}
 {%- endmacro -%}
 
+{%- macro _page_link(page, current, url) -%}
+<li{{ _attrs({'class': 'active' if page == current else none}) }}><a href="{{ url | replace('{page}', page | string) | e }}"{{ _attrs({'aria-current': 'page' if page == current else none}) }}>{{ page }}</a></li>
+{%- endmacro -%}
+
 {#
-  Pagination: previous, the pages around the current one, next.
-  shortcut: no first/last links or ellipsis; add them when people need to
-  jump far through many pages.
+  Pagination: previous, the pages around the current one, next. With edges,
+  the first and last pages stay in reach, and a gap marker stands for the
+  pages skipped; assistive technology skips the marker.
   @param current    {int}
   @param total      {int}
   @param url        {string} a page's URL, with {page} where the number goes
@@ -633,14 +637,29 @@
   @param next_label {string}
   @param attrs      {dict}   on the <nav>; {'class': 'nowrap'} scrolls a long
                              run instead of wrapping it
+  @param edges      {bool}   also link the first and last pages
 #}
-{% macro pagination(current, total, url='?page={page}', window=2, label='Pagination', prev_label='Previous page', next_label='Next page', attrs={}) -%}
+{% macro pagination(current, total, url='?page={page}', window=2, label='Pagination', prev_label='Previous page', next_label='Next page', attrs={}, edges=false) -%}
+{%- set first = [1, current - window] | max -%}
+{%- set last = [total, current + window] | min -%}
 <nav aria-label="{{ label | e }}"{{ _attrs(attrs, 'pagination') }}>
   <ol>
     {{ _page_step(current - 1, current > 1, 'chevron_left', prev_label, url) }}
-    {%- for page in range([1, current - window] | max, [total, current + window] | min + 1) %}
-    <li{{ _attrs({'class': 'active' if page == current else none}) }}><a href="{{ url | replace('{page}', page | string) | e }}"{{ _attrs({'aria-current': 'page' if page == current else none}) }}>{{ page }}</a></li>
+    {%- if edges and first > 1 %}
+    {{ _page_link(1, current, url) }}
+    {%- if first > 2 %}
+    <li class="disabled"><span aria-hidden="true">…</span></li>
+    {%- endif %}
+    {%- endif %}
+    {%- for page in range(first, last + 1) %}
+    {{ _page_link(page, current, url) }}
     {%- endfor %}
+    {%- if edges and last < total %}
+    {%- if last < total - 1 %}
+    <li class="disabled"><span aria-hidden="true">…</span></li>
+    {%- endif %}
+    {{ _page_link(total, current, url) }}
+    {%- endif %}
     {{ _page_step(current + 1, current < total, 'chevron_right', next_label, url) }}
   </ol>
 </nav>
@@ -2722,4 +2741,64 @@
   {{ caller() }}
   {%- endif %}
 </{{ tag }}>
+{%- endmacro %}
+
+{#
+  Week or day calendar: an hourly grid, one column per day (one column is
+  the day view). The page owns the dates and events. Needs
+  @expressivecss/extras.
+  @param caption {string} names the range, e.g. "October 11 to 17, 2026"
+  @param days    {list}   [{name, label, date, day, today}]: the weekday's
+                          full name and short label, an ISO date and its
+                          day number
+  @param hours   {list}   [{time, label, events}]: time is "14:00", label
+                          "2 PM", and events holds one list per day of
+                          [{label, href, time, start, duration}] starting in
+                          that hour. time is spoken before the label, e.g.
+                          "2:30 to 4:30 PM"; start is hours into the row
+                          (0.5 for half past) and duration hours; both are
+                          numbers, and anything else is left out.
+                          Overlapping events overlap on screen, so split
+                          them.
+  @param attrs   {dict}
+#}
+{% macro calendar_week(caption, days, hours, attrs={}) -%}
+<table{{ _attrs(attrs, 'calendar day' if days | length == 1 else 'calendar week') }}>
+  <caption>{{ caption | e }}</caption>
+  <thead>
+    <tr>
+      <td></td>
+      {%- for d in days %}
+      <th scope="col"{{ _attrs({'aria-current': 'date' if d.today else none}) }}><abbr title="{{ d.name | e }}">{{ d.label | e }}</abbr> <time datetime="{{ d.date | e }}">{{ d.day | e }}</time></th>
+      {%- endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {%- for hour in hours %}
+    <tr>
+      <th scope="row"><time datetime="{{ hour.time | e }}">{{ hour.label | e }}</time></th>
+      {%- for d in days %}
+      {%- set events = (hour.events or [])[loop.index0] or [] %}
+      {%- if events %}
+      <td>
+        <ul class="calendar-events">
+          {%- for ev in events %}
+          {%- set style = (('--md-comp-calendar-event-start: ' ~ (ev.start | float) ~ ';') if ev.start is number else '') ~ ((' --md-comp-calendar-event-duration: ' ~ (ev.duration | float) ~ ';') if ev.duration is number else '') %}
+          <li{{ _attrs({'style': style | trim or none}) }}>
+            {%- if ev.href %}<a href="{{ ev.href | e }}">{% endif -%}
+            {%- if ev.time %}<span class="visually-hidden">{{ ev.time | e }}, </span>{% endif -%}
+            {{ ev.label | e }}
+            {%- if ev.href %}</a>{% endif -%}
+          </li>
+          {%- endfor %}
+        </ul>
+      </td>
+      {%- else %}
+      <td></td>
+      {%- endif %}
+      {%- endfor %}
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
 {%- endmacro %}

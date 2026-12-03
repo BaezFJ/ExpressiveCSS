@@ -42,7 +42,7 @@ Then import the macros you need:
 | `card(title, subhead, text, image, image_alt, href, actions, level, attrs)` | `<article>` card; `href` makes it one `a.primary-action` link | extra content |
 | `alert(message, title, icon, critical, dismiss_label, level, attrs)` | `.alert` with an optional close button | `.alert-actions` buttons |
 | `list(items, segmented, label, attrs, actions_label)` | `ul.list` of rows; rows with `href` are links, and rows with `actions` get swipe actions (extras) | extra `<li>` rows |
-| `pagination(current, total, url, window, label, prev_label, next_label, attrs)` | `nav.pagination`: previous, the pages around `current`, next; `url` has `{page}` where the number goes | none |
+| `pagination(current, total, url, window, label, prev_label, next_label, attrs, edges)` | `nav.pagination`: previous, the pages around `current`, next; `url` has `{page}` where the number goes, and `edges` keeps the first and last pages in reach | none |
 | `chip(label, icon, image, action, remove_label, attrs)` | display chip, assist chip (`action`) or input chip (`remove_label`) | none |
 | `filter_chip(id, label, name, value, checked, disabled, icon, input_attrs, attrs)` | `input.chip-input` and its `label.chip` | none |
 | `slider(label, name, value, min, max, step, icon, disabled, input_attrs, attrs)` | `.slider` around a named range input | none |
@@ -84,6 +84,7 @@ Then import the macros you need:
 | `marquee(label, items, attrs)` | `.marquee` with its list and the hidden copy, links out of the tab order (extras) | none |
 | `loading_overlay(label, busy, tag, attrs)` | `.loading-overlay` region and its indicator; the page toggles `aria-busy` (extras) | the region's content |
 | `calendar(caption, weekdays, weeks, attrs)` | `table.calendar` month of days and events; the page computes the weeks (extras) | none |
+| `calendar_week(caption, days, hours, attrs)` | `table.calendar.week` hourly grid, or `.day` for one day, with events placed by start and duration (extras) | none |
 | `color_swatches(legend, name, colors, selected, custom_name, custom_label, custom_value, attrs)` | `fieldset.color-swatches` of color radios, plus an optional color input (extras) | none |
 | `mega_menu(items, label, level, attrs)` | `nav.mega-menu` of links and popover panels of grouped links (extras) | none |
 | `status_bar(items, label, attrs)` | `footer.status-bar`, or a named region when `label` is set, of buttons, links and text | none |
