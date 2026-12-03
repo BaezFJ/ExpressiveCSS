@@ -33,6 +33,8 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Jinja macros for fieldsets, and the extras message, message scroller,
   keypad, questionnaire, color picker, cascader, tour and organization chart.
   `list` rows take swipe `actions`.
+- Jinja macros for badged icons, drag handles and pane layouts, and the extras
+  pull-to-refresh, command palette, rich text editor and map.
 
 ### Changed
 

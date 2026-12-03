@@ -2096,3 +2096,241 @@
   {{- _org_people(people) | indent(2) }}
 </ul>
 {%- endmacro %}
+
+{#
+  Icon with a badge on its upper trailing edge, as an image whose name
+  carries the count. Inside a link or button, use the icon's ligature with
+  aria-hidden and put the count in the control's name instead.
+  @param icon  {string} icon ligature
+  @param label {string} the image's name, including the count, e.g.
+                        "Mail, 3 unread"
+  @param count {string} up to four characters, e.g. "999+"; none draws the
+                        small dot
+  @param attrs {dict}
+#}
+{% macro badge_icon(icon, label, count=none, attrs={}) -%}
+<span role="img" aria-label="{{ label | e }}"{{ _attrs(attrs, 'material-symbols') }}>{{ icon | e }}<span class="badge">{% if count is not none %}{{ count | e }}{% endif %}</span></span>
+{%- endmacro %}
+
+{#
+  Drag handle. With a label it is a button, for a bottom sheet's grabber or
+  the resizer between two panes; without one it is decoration. Nothing drags
+  on its own outside those places.
+  @param label {string} the button's name; none for a decorative handle
+  @param attrs {dict}
+#}
+{% macro drag_handle(label=none, attrs={}) -%}
+{%- if label -%}
+<button type="button" aria-label="{{ label | e }}"{{ _attrs(attrs, 'drag-handle') }}></button>
+{%- else -%}
+<span aria-hidden="true"{{ _attrs(attrs, 'drag-handle') }}></span>
+{%- endif -%}
+{%- endmacro %}
+
+{#
+  Canonical pane layout. Below 840px one pane shows: the first, or the one
+  marked active. Appearance such as "separated" goes in attrs.class.
+  @param layout {string} "list-detail", "supporting", "equal" or
+                         "three-pane"
+  @param attrs  {dict}
+  call block: two or three pane() calls; put drag_handle("Resize list")
+              between the panes of a list-detail or supporting layout to
+              make them resizable
+#}
+{% macro panes(layout='list-detail', attrs={}) -%}
+<div{{ _attrs(attrs, 'panes ' ~ layout) }}>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  One pane of a panes() layout.
+  @param kind   {string} "list", "primary", "detail" or "supporting"; none
+                         for a plain .pane
+  @param title  {string} heading for the pane's header bar; leave it out and
+                         write your own <header> in the block for a back
+                         button or actions
+  @param level  {int}    the title's heading level
+  @param active {bool}   the pane shown below 840px
+  @param attrs  {dict}   e.g. {'class': 'outlined'} in a separated layout
+  call block: the body, such as a <section> or a ul.list
+#}
+{% macro pane(kind=none, title=none, level=2, active=false, attrs={}) -%}
+<div{{ _attrs(attrs, (kind ~ '-pane' if kind else 'pane') ~ (' active' if active else '')) }}>
+  {%- if title %}
+  <header>
+    <h{{ level | int }}>{{ title | e }}</h{{ level | int }}>
+  </header>
+  {%- endif %}
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Pull-to-refresh container, with a refresh button for people without a
+  touch screen. Listen for expressive:refresh and pass your promise to
+  event.detail.waitUntil(). Needs @expressivecss/extras.
+  @param label         {string} the loading indicator's name
+  @param refresh_label {string} the refresh button's text
+  @param attrs         {dict}   e.g. {'style': 'height: 24rem; overflow-y: auto'}
+  call block: the content
+#}
+{% macro pull_to_refresh(label='Refreshing', refresh_label='Refresh', attrs={}) -%}
+<div{{ _attrs(attrs, 'pull-to-refresh') }}>
+  {{ loading_indicator(label, contained=true) }}
+  <button type="button" class="text" data-refresh>{{ refresh_label | e }}</button>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Command palette dialog; Ctrl+K or Command+K opens it, and so does a button
+  with commandfor="{id}" command="show-modal". Running a command clicks its
+  link or button. Needs @expressivecss/extras.
+  @param id           {string}
+  @param label        {string} the dialog's name
+  @param commands     {list}   [{heading} | {label, icon, href, keywords,
+                               shortcut, disabled, attrs}]; a heading starts a
+                               group, a command with href is a link and one
+                               without is a button (attrs is how your script
+                               finds it), keywords also match the search,
+                               and shortcut is shown in a <kbd>
+  @param search_label {string} the search input's name
+  @param placeholder  {string}
+  @param empty_text   {string} shown when nothing matches; none for no message
+  @param attrs        {dict}   e.g. {'data-shortcut': ''} to turn off Ctrl+K
+#}
+{% macro command_palette(id, label, commands, search_label='Search commands', placeholder='Type a command', empty_text='No matching commands', attrs={}) -%}
+<dialog id="{{ id | e }}" aria-label="{{ label | e }}"{{ _attrs(attrs, 'command-palette') }}>
+  <input type="search" placeholder="{{ placeholder | e }}" aria-label="{{ search_label | e }}">
+  <ul>
+    {%- for c in commands %}
+    {%- if c.heading %}
+    <li class="label">{{ c.heading | e }}</li>
+    {%- else %}
+    {%- set tag = 'a' if c.href and not c.disabled else 'button' %}
+    {%- set own = dict(c.attrs or {}, **{'data-keywords': c.keywords}) %}
+    <li>
+      {%- if tag == 'a' %}
+      <a href="{{ c.href | e }}"{{ _attrs(own) }}>
+      {%- else %}
+      <button type="button"{{ _attrs(dict(own, disabled=c.disabled)) }}>
+      {%- endif %}
+        {%- if c.icon %}
+        <span class="material-symbols" aria-hidden="true">{{ c.icon | e }}</span>
+        {%- endif %}
+        {{ c.label | e }}
+        {%- if c.shortcut %}
+        <kbd>{{ c.shortcut | e }}</kbd>
+        {%- endif %}
+      </{{ tag }}>
+    </li>
+    {%- endif %}
+    {%- endfor %}
+  </ul>
+  {%- if empty_text %}
+  <p class="command-palette-empty" role="status">{{ empty_text | e }}</p>
+  {%- endif %}
+</dialog>
+{%- endmacro %}
+
+{#
+  Rich text editor: a formatting toolbar over a textarea that submits the
+  HTML. Start it from script with RichTextEditor.init() and Tiptap; without
+  JavaScript the textarea shows. Sanitize the HTML on the server. Needs
+  @expressivecss/extras.
+  @param id             {string} the textarea's id
+  @param label          {string}
+  @param name           {string} the textarea's name; defaults to id
+  @param value          {string} the starting HTML, escaped into the textarea
+  @param buttons        {list}   [{command, label, icon, attributes} |
+                                 {spacer: true}]; command is a Tiptap command
+                                 and attributes its argument, written as
+                                 JSON; a spacer pushes what follows to the end
+  @param textarea_attrs {dict}   e.g. {'required': true}
+  @param attrs          {dict}
+#}
+{% macro rich_text_editor(id, label, name=none, value='', buttons=[{'command': 'toggleBold', 'label': 'Bold', 'icon': 'format_bold'}, {'command': 'toggleItalic', 'label': 'Italic', 'icon': 'format_italic'}, {'command': 'toggleHeading', 'attributes': {'level': 2}, 'label': 'Heading', 'icon': 'format_h2'}, {'command': 'toggleBulletList', 'label': 'Bulleted list', 'icon': 'format_list_bulleted'}, {'spacer': true}, {'command': 'undo', 'label': 'Undo', 'icon': 'undo'}, {'command': 'redo', 'label': 'Redo', 'icon': 'redo'}], textarea_attrs={}, attrs={}) -%}
+<label for="{{ id | e }}">{{ label | e }}</label>
+<div{{ _attrs(attrs, 'rich-text-editor') }}>
+  <div class="toolbar docked">
+    {%- for b in buttons %}
+    {%- if b.spacer %}
+    <span class="max"></span>
+    {%- else %}
+    <button type="button" class="circle" data-command="{{ b.command | e }}"{{ _attrs({'data-attributes': b.attributes | tojson | forceescape if b.attributes else none}) }} aria-label="{{ b.label | e }}">
+      <span class="material-symbols" aria-hidden="true">{{ b.icon | e }}</span>
+    </button>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  <textarea id="{{ id | e }}" name="{{ (name or id) | e }}"{{ _attrs(textarea_attrs) }}>{{ value | e }}</textarea>
+</div>
+{%- endmacro %}
+
+{%- macro _map_control(action, labels) -%}
+{%- set icons = {'zoom-in': 'add', 'zoom-out': 'remove', 'compass': 'navigation', 'locate': 'my_location', 'fullscreen': 'fullscreen'} -%}
+{%- set names = {'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', 'compass': 'Reset north', 'locate': 'Show my location', 'fullscreen': 'Full screen'} -%}
+<button type="button" class="icon-button" data-action="{{ action | e }}" aria-label="{{ (labels[action] or names[action]) | e }}">
+  <span class="material-symbols" aria-hidden="true">{{ icons[action] }}</span>
+</button>
+{%- endmacro -%}
+
+{#
+  Map with markers, popups and controls. Start it from script with
+  MapView.init() and maplibre-gl; routes, arcs and clusters are added
+  there too. Needs @expressivecss/extras.
+  @param id       {string} also the prefix for the popup ids
+  @param label    {string} the map region's name
+  @param markers  {list}   [{lng_lat, label, text, draggable, popup}];
+                           lng_lat is [longitude, latitude] or "lng,lat",
+                           label names the marker button, text shows below
+                           it, and popup {title, text} opens on click
+  @param controls {list}   any of "zoom" (zoom in and out, joined),
+                           "compass", "locate" and "fullscreen"
+  @param labels   {dict}   button names by action, e.g. {'zoom-in':
+                           'Agrandir'}; English by default
+  @param attrs    {dict}
+#}
+{% macro map(id, label, markers=[], controls=['zoom'], labels={}, attrs={}) -%}
+<div id="{{ id | e }}" role="region" aria-label="{{ label | e }}"{{ _attrs(attrs, 'map') }}>
+  {%- for m in markers %}
+  {%- set popup_id = id ~ '-' ~ loop.index if m.popup else none %}
+  <button type="button"{{ _attrs({'data-lng-lat': m.lng_lat if m.lng_lat is string else m.lng_lat | join(','), 'data-draggable': m.draggable, 'aria-label': m.label, 'aria-controls': popup_id}, 'map-marker') }}>
+    {%- if m.text %}
+    <span class="map-marker-label">{{ m.text | e }}</span>
+    {%- endif %}
+  </button>
+  {%- if m.popup %}
+  <div class="map-popup" id="{{ popup_id | e }}">
+    {%- if m.popup.title %}
+    <h3>{{ m.popup.title | e }}</h3>
+    {%- endif %}
+    {%- if m.popup.text %}
+    <p>{{ m.popup.text | e }}</p>
+    {%- endif %}
+  </div>
+  {%- endif %}
+  {%- endfor %}
+  {%- if controls %}
+  <div class="map-controls">
+    {%- for c in controls %}
+    {%- if c == 'zoom' %}
+    <div class="map-control-group">
+      {{ _map_control('zoom-in', labels) | indent(6) }}
+      {{ _map_control('zoom-out', labels) | indent(6) }}
+    </div>
+    {%- else %}
+    {{ _map_control(c, labels) | indent(4) }}
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  {%- endif %}
+</div>
+{%- endmacro %}

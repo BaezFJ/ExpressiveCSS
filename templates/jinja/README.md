@@ -98,6 +98,14 @@ Then import the macros you need:
 | `cascader(id, label, name, options, required, input_attrs, attrs)` | `.field.cascader` with its nested `ul.cascader-options` (extras) | none |
 | `tour(id, steps, back_label, next_label, done_label, close_label, level, attrs)` | `.tour` card: one section per step and the step buttons; start it with `data-tour-start` (extras) | none |
 | `org_chart(label, people, attrs)` | `ul.org-chart` of nested people cards; people with reports fold in a `<details>` (extras) | none |
+| `badge_icon(icon, label, count, attrs)` | Icon as an image with a `.badge`; the label carries the count, and no count draws the small dot | none |
+| `drag_handle(label, attrs)` | `.drag-handle`: a named button with a label, decoration without | none |
+| `panes(layout, attrs)` | `.panes` layout: list-detail, supporting, equal or three-pane | `pane()` calls, with `drag_handle()` between two panes to resize them |
+| `pane(kind, title, level, active, attrs)` | One `.list-pane`, `.detail-pane` (and so on) with an optional header bar | the pane body |
+| `pull_to_refresh(label, refresh_label, attrs)` | `.pull-to-refresh` with its loading indicator and refresh button (extras) | the content |
+| `command_palette(id, label, commands, search_label, placeholder, empty_text, attrs)` | `dialog.command-palette` of grouped link and button commands with shortcuts (extras) | none |
+| `rich_text_editor(id, label, name, value, buttons, textarea_attrs, attrs)` | Label and `.rich-text-editor`: a docked formatting toolbar over the textarea; start it with `RichTextEditor.init()` (extras) | none |
+| `map(id, label, markers, controls, labels, attrs)` | `.map` region with marker buttons, their popups and the controls; start it with `MapView.init()` (extras) | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.
@@ -113,8 +121,9 @@ Input masks and currency inputs are text fields with a data attribute:
 `input_attrs={"data-currency": "EUR", "inputmode": "decimal"}`.
 Date and time pickers are text fields with a class:
 `text_field("due", "Due date", input_attrs={"class": "date-picker"})`, or
-`time-picker`. Tooltips and badges have no macro yet; write
-their markup from llm.md. Macros marked (extras) render components from
+`time-picker`. Tooltips have no macro yet, and a badge in a list row or
+navigation item is a plain `<span class="badge">`; write that markup from
+llm.md. Macros marked (extras) render components from
 `@expressivecss/extras`, so load that package too.
 
 - Text arguments are escaped whether autoescape is on or off. To pass HTML,
