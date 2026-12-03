@@ -5318,7 +5318,7 @@ The default is coplanar: full-bleed surfaces with a 1px `outline-variant` divide
 
 ### Pane anatomy
 
-A pane is a column. A direct `header` (or `pane-header`) is a 64px title bar — its heading takes Title Large and truncates, and an icon-only `button` in it becomes a 48px round icon button. A direct `section`, `div`, `pane-content`, `pane-body`, or `list` is the scrolling body. A direct `footer`, `pane-footer`, or trailing `nav` is a 56px action bar with a top divider.
+A pane is a column. A direct `header` (or `pane-header`) is a 64px title bar — its heading takes Title Large and truncates, and an icon-only `button` in it becomes a 48px round icon button. A direct `section`, `div`, `pane-content`, `pane-body`, or `list` is the scrolling body. A direct `footer` or `pane-footer` is a 56px action bar with a top divider — not a `nav`, since its buttons are commands, not destinations.
 
 ```html
 <div class="pane">

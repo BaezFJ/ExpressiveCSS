@@ -9,7 +9,7 @@ Component ID: `bottom-sheet`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `82b6d57b556372b0899a95339fa6221965c166193044a19c775fb2f69f9b7f99`
+Contract SHA-256: `401228466a072005f39dd9b4a035fe92611aabf1ecc1a40eb4df218cb88387bc`
 
 #### Selection and adaptation
 

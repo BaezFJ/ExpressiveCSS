@@ -94,6 +94,10 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `dialog-action-row-not-nav` rule flags a `<nav>` row and suggests the form,
   and `nav-needs-label` no longer reports that row. Existing `<nav>` rows keep
   their layout.
+- The same fix for panes: the pane contract no longer offers a trailing `<nav>`
+  as the 56px action bar. Use `<footer>` or `.pane-footer`; a new
+  `pane-action-bar-not-nav` rule flags a `<nav>` bar, and `nav-needs-label` no
+  longer reports it. Existing `<nav>` bars keep their layout.
 - `nav.navigation-rail` now matches Material's collapsed and expanded rail
   tokens. A collapsed rail's current label is `secondary`
   (`--md-comp-nav-rail-active-label-color`). Expanded rows use label-large

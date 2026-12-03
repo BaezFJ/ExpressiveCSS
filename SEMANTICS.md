@@ -801,10 +801,10 @@ Swept 0.8.0. Cross-cutting: the landmark budget belongs to no single component.
 
 | Rule | Kind | Selector | Requirement |
 | --- | --- | --- | --- |
-| `nav-needs-label` | forbid | `nav:not([aria-label]):not([aria-labelledby]):not(article nav):not(.tooltip nav):not(.toolbar):not(dialog > nav:last-child)` | must not match |
+| `nav-needs-label` | forbid | `nav:not([aria-label]):not([aria-labelledby]):not(article nav):not(.tooltip nav):not(.toolbar):not(dialog > nav:last-child):not(:is(.pane, .list-pane, .primary-pane, .detail-pane, .supporting-pane) > nav:last-child)` | must not match |
 | `main-not-nested` | forbid | `main main` | must not match |
 
-- **nav-needs-label** - A page carries several <nav> landmarks - app bar, tabs, breadcrumbs, footer columns, drawer. Unlabelled they arrive in the landmark menu as a row of identical entries, which is worse than not being landmarks at all. Four carve-outs, each an action row that should not be <nav> at all so that labelling it would entrench the error: `article nav` (card actions, awaits the cards sweep), `.tooltip nav` (rich-tooltip actions, awaits the tooltip sweep), `.toolbar` (awaits the toolbar sweep), `dialog > nav:last-child` (dialog actions, which dialog-action-row-not-nav moves to <form method="dialog">). Delete each carve-out with its sweep.
+- **nav-needs-label** - A page carries several <nav> landmarks - app bar, tabs, breadcrumbs, footer columns, drawer. Unlabelled they arrive in the landmark menu as a row of identical entries, which is worse than not being landmarks at all. Five carve-outs, each an action row that should not be <nav> at all so that labelling it would entrench the error: `article nav` (card actions, awaits the cards sweep), `.tooltip nav` (rich-tooltip actions, awaits the tooltip sweep), `.toolbar` (awaits the toolbar sweep), `dialog > nav:last-child` (dialog actions, which dialog-action-row-not-nav moves to <form method="dialog">), a pane's trailing nav (the pane action bar, which pane-action-bar-not-nav moves to <footer>). Delete each carve-out with its sweep.
 - **main-not-nested** - A document has one <main>. A pane that holds the primary content of a region is a <section> or a <div>.
 
 ### lightbox
@@ -1048,8 +1048,10 @@ Swept 0.8.0.
 | Rule | Kind | Selector | Requirement |
 | --- | --- | --- | --- |
 | `pane-is-not-main` | forbid | `:is(.panes, .pane-layout, .list-detail, .supporting-pane-layout) main` | must not match |
+| `pane-action-bar-not-nav` | forbid | `:is(.pane, .list-pane, .primary-pane, .detail-pane, .supporting-pane) > nav:last-child` | must not match |
 
 - **pane-is-not-main** - A document has one <main>, and a pane is a region inside it, not another one. Use <section>.
+- **pane-action-bar-not-nav** - A pane's trailing action bar holds commands, not destinations, so it is not a <nav> landmark. Use <footer> or .pane-footer, which get the same 56px bar and top divider.
 
 ### particles
 
