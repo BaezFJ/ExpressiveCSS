@@ -35,6 +35,8 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `list` rows take swipe `actions`.
 - Jinja macros for badged icons, drag handles and pane layouts, and the extras
   pull-to-refresh, command palette, rich text editor and map.
+- Jinja macros for full-screen search views, copy buttons, scroll areas and
+  sortable lists, and one `chart` macro for all twelve extras chart types.
 
 ### Changed
 

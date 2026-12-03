@@ -2334,3 +2334,166 @@
   {%- endif %}
 </div>
 {%- endmacro %}
+
+{%- macro _chart_head(cell, tag) -%}
+{%- if cell is mapping -%}
+<{{ tag }}{{ _attrs({'class': cell['class'], 'data-label': cell.label}) }}>{{ cell.text | e }}</{{ tag }}>
+{%- else -%}
+<{{ tag }}>{{ cell | e }}</{{ tag }}>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro _chart_row(row) -%}
+<tr>{{ _chart_head(row[0], 'th') }}
+{%- for cell in row[1:] -%}
+{%- if cell is mapping -%}
+<td{{ _attrs({'data-value': cell.value}) }}>{{ cell.text | e }}</td>
+{%- elif cell is none -%}
+<td></td>
+{%- else -%}
+<td>{{ cell | e }}</td>
+{%- endif -%}
+{%- endfor %}</tr>
+{%- endmacro -%}
+
+{#
+  Chart drawn from its data table; the table stays as the text alternative
+  and shows without JavaScript. Variants such as "area", "axis", "donut" or
+  "sparkline", and data-min, data-max or data-watch, go in attrs. Needs
+  @expressivecss/extras.
+  @param kind    {string} "line", "column", "bar", "pie", "heatmap",
+                          "radar", "radial", "mixed", "scatter", "sankey",
+                          "funnel" or "treemap"
+  @param caption {string} names the chart
+  @param columns {list}   header cells: the row-label column first, then
+                          one per series (scatter: x, then series; sankey:
+                          source, target, value). A cell is text or
+                          {text, class, label}; class reaches the series,
+                          e.g. "dashed" or "column", and label is a heatmap
+                          data-label
+  @param rows    {list}   [[label, value, ...]]; a value is text or a
+                          number, {text, value} when the text is not a
+                          plain number (e.g. "4.4k"), or none for a gap
+  @param footer  {list}   a total row in a <tfoot>, as for pie and radial
+                          charts
+  @param attrs   {dict}   e.g. {'class': 'donut', 'data-max': 100}
+#}
+{% macro chart(kind, caption, columns, rows, footer=none, attrs={}) -%}
+<figure{{ _attrs(attrs, kind ~ '-chart') }}>
+  <figcaption>{{ caption | e }}</figcaption>
+  <table>
+    <thead>
+      <tr>
+        {%- for col in columns -%}
+        {{ _chart_head(col, 'th') }}
+        {%- endfor -%}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for row in rows %}
+      {{ _chart_row(row) }}
+      {%- endfor %}
+    </tbody>
+    {%- if footer %}
+    <tfoot>
+      {{ _chart_row(footer) }}
+    </tfoot>
+    {%- endif %}
+  </table>
+</figure>
+{%- endmacro %}
+
+{#
+  Full-screen search view, a dialog opened with showModal(). For the docked
+  view, put a hidden <div class="search-view"> in search_bar's call block.
+  @param id          {string}
+  @param label       {string} the input's accessible name and placeholder
+  @param name        {string}
+  @param value       {string}
+  @param back_label  {string} the back button's name; it closes the dialog
+  @param landmark    {string} the dialog's and the <search>'s name
+  @param input_attrs {dict}   on the <input>, e.g. {'class': 'autocomplete'}
+  @param attrs       {dict}   on the <dialog>
+  call block: recent searches, filters or results, such as a ul.list
+#}
+{% macro search_view(id, label, name='q', value=none, back_label='Back', landmark='Search', input_attrs={}, attrs={}) -%}
+<dialog id="{{ id | e }}" aria-label="{{ landmark | e }}"{{ _attrs(attrs, 'search-view full-screen') }}>
+  <search class="search-bar" aria-label="{{ landmark | e }}">
+    <form method="dialog">
+      <button type="submit" class="icon-button" aria-label="{{ back_label | e }}">
+        <span class="material-symbols" aria-hidden="true">arrow_back</span>
+      </button>
+    </form>
+    <input type="search" autofocus aria-label="{{ label | e }}" placeholder="{{ label | e }}"{{ _attrs({'name': name, 'value': value}) }}{{ _attrs(input_attrs) }}>
+  </search>
+  <hr>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</dialog>
+{%- endmacro %}
+
+{#
+  Copy button. A snackbar confirms the copy and screen readers announce it.
+  Give text or source.
+  @param label     {string} the button's name, or its text when not
+                            icon_only
+  @param text      {string} the text to copy (data-copy); wins over source
+  @param source    {string} id of a field or element whose value or text to
+                            copy (data-copy-for)
+  @param icon      {string} icon ligature
+  @param icon_only {bool}   an icon button; false for a text button
+  @param message   {string} replaces the "Copied" confirmation
+  @param error     {string} replaces the failure message
+  @param attrs     {dict}
+#}
+{% macro copy_button(label, text=none, source=none, icon='content_copy', icon_only=true, message=none, error=none, attrs={}) -%}
+{{ button(label, icon=icon if icon_only else none, icon_only=icon_only, attrs=dict(attrs, **{'class': (('icon-button ' if icon_only else 'text ') ~ (attrs['class'] or '')) | trim, 'data-copy': text, 'data-copy-for': source, 'data-copy-message': message, 'data-copy-error': error})) }}
+{%- endmacro %}
+
+{#
+  Scroll area: a named, focusable region that scrolls when its content
+  outgrows a bounded height or width.
+  @param label  {string} the region's name
+  @param custom {bool}   draws the framework's own scrollbars, with section
+                         ticks and a label while dragging
+  @param attrs  {dict}   e.g. {'style': 'height: 18rem', 'class': 'p-4'}
+  call block: the content
+#}
+{% macro scroll_area(label, custom=false, attrs={}) -%}
+<div tabindex="0" role="region" aria-label="{{ label | e }}"{{ _attrs(attrs, 'scroll-area custom' if custom else 'scroll-area') }}>
+  {%- if caller is defined %}
+  {{ caller() }}
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#
+  Sortable list: drag a row by its handle, or press its Move up and Move
+  down buttons. The list fires change with {item, from, to}.
+  @param items      {list}   row labels, or [{label, attrs}]
+  @param label      {string} the list's name
+  @param up_label   {string} the Move up button's name; {} becomes the row's
+                             label
+  @param down_label {string} the Move down button's name
+  @param attrs      {dict}
+#}
+{% macro sortable_list(items, label, up_label='Move {} up', down_label='Move {} down', attrs={}) -%}
+<ul aria-label="{{ label | e }}"{{ _attrs(attrs, 'list sortable') }}>
+  {%- for item in items %}
+  {%- set text = (item.label if item is mapping else item) | string %}
+  <li{{ _attrs(item.attrs or {} if item is mapping else {}) }}>
+    <span class="drag-handle" aria-hidden="true"></span>
+    <span>{{ text | e }}</span>
+    <span class="sortable-actions">
+      <button type="button" class="icon-button" data-move="up" aria-label="{{ up_label | replace('{}', text) | e }}">
+        <span class="material-symbols" aria-hidden="true">arrow_upward</span>
+      </button>
+      <button type="button" class="icon-button" data-move="down" aria-label="{{ down_label | replace('{}', text) | e }}">
+        <span class="material-symbols" aria-hidden="true">arrow_downward</span>
+      </button>
+    </span>
+  </li>
+  {%- endfor %}
+</ul>
+{%- endmacro %}

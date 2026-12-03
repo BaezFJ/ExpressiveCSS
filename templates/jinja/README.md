@@ -106,6 +106,11 @@ Then import the macros you need:
 | `command_palette(id, label, commands, search_label, placeholder, empty_text, attrs)` | `dialog.command-palette` of grouped link and button commands with shortcuts (extras) | none |
 | `rich_text_editor(id, label, name, value, buttons, textarea_attrs, attrs)` | Label and `.rich-text-editor`: a docked formatting toolbar over the textarea; start it with `RichTextEditor.init()` (extras) | none |
 | `map(id, label, markers, controls, labels, attrs)` | `.map` region with marker buttons, their popups and the controls; start it with `MapView.init()` (extras) | none |
+| `chart(kind, caption, columns, rows, footer, attrs)` | `figure.{kind}-chart` with its caption and data table, for any of the twelve chart types (extras) | none |
+| `search_view(id, label, name, value, back_label, landmark, input_attrs, attrs)` | Full-screen `dialog.search-view` with a back button and an autofocused search bar | results, such as a list |
+| `copy_button(label, text, source, icon, icon_only, message, error, attrs)` | Icon or text button that copies `data-copy` text or the `data-copy-for` element's value | none |
+| `scroll_area(label, custom, attrs)` | Named, focusable `.scroll-area` region | the content |
+| `sortable_list(items, label, up_label, down_label, attrs)` | `ul.list.sortable` rows with a drag handle and Move up and Move down buttons | none |
 
 The docblock above each macro lists the shape of `items`, `options` and
 `actions`.

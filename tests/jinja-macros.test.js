@@ -29,7 +29,7 @@ const python = [['python3', []], ['uvx', ['--with', 'jinja2', 'python']]].find(
   ([cmd, pre]) => spawnSync(cmd, [...pre, '-P', '-c', 'import jinja2'], { timeout: 60_000 }).status === 0
 );
 
-const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton, fieldset, message, message_scroller, keypad, questionnaire, color_picker, cascader, tour, org_chart, badge_icon, drag_handle, panes, pane, pull_to_refresh, command_palette, rich_text_editor, map %}
+const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_sheet, menu, tabs, text_field, select, checkbox, radio_group, switch, icon_button, navigation_bar, navigation_rail, accordion, button, breadcrumbs, card, alert, list, pagination, chip, filter_chip, slider, progress, search_bar, avatar, button_group, split_button, fab_menu, range_slider, data_table, loading_indicator, empty_state, stepper, timeline, stats, description_list, textarea, app_bar, toolbar, footer, rating, rating_display, drop_zone, tree, popover, back_to_top, carousel, image_compare, show_more, hover_card_trigger, hover_card, kpi, countdown, menubar, table_of_contents, avatar_group, card_reveal, marquee, loading_overlay, calendar, color_swatches, mega_menu, status_bar, transfer_list, skeleton, fieldset, message, message_scroller, keypad, questionnaire, color_picker, cascader, tour, org_chart, badge_icon, drag_handle, panes, pane, pull_to_refresh, command_palette, rich_text_editor, map, chart, search_view, copy_button, scroll_area, sortable_list %}
 {{ checkbox("Red", name="colour", value="red", checked=true) }}
 {{ radio_group("Size", "size", [{"value": 1, "label": "Small"}, {"value": 12, "label": "Large", "disabled": true}], selected=12, inline=true) }}
 {{ switch("Wi-Fi", name="wifi", checked=true) }}
@@ -146,7 +146,16 @@ const DEMO = `{% from "expressive.html.jinja" import dialog, bottom_sheet, side_
 {% call pull_to_refresh(attrs={"style": "height: 24rem; overflow-y: auto"}) %}<ul class="list"><li>Inbox</li></ul>{% endcall %}
 {{ command_palette("commands", "Commands", [{"heading": "Files"}, {"label": "New <file>", "icon": "note_add", "keywords": "create add", "shortcut": "Ctrl N", "attrs": {"id": "new-file"}}, {"label": "Settings", "icon": "settings", "href": "/settings"}, {"label": "Print", "href": "/print", "disabled": true}]) }}
 {{ rich_text_editor("body", "Release notes", value="<p>Starting & content</p>", textarea_attrs={"required": true}) }}
-{{ map("stores", "Chicago stores", [{"lng_lat": [-87.6278, 41.8820], "label": "Loop store", "text": "Loop", "popup": {"title": "Loop store", "text": "Open until 9 p.m."}}, {"lng_lat": "-87.62,41.88", "label": "Drop-off point", "draggable": true}], controls=["zoom", "locate"], labels={"locate": "Find me"}) }}`;
+{{ map("stores", "Chicago stores", [{"lng_lat": [-87.6278, 41.8820], "label": "Loop store", "text": "Loop", "popup": {"title": "Loop store", "text": "Open until 9 p.m."}}, {"lng_lat": "-87.62,41.88", "label": "Drop-off point", "draggable": true}], controls=["zoom", "locate"], labels={"locate": "Find me"}) }}
+{{ chart("line", "Monthly revenue", ["Month", "Revenue", {"text": "Target", "class": "dashed"}], [["Jan", "$4,400", "$5,200"], ["Feb", {"text": "4.4k", "value": 4400}, none], ["Mar", 0, 5100]], attrs={"class": "fade axis", "data-min": 0}) }}
+{{ chart("pie", "Lead sources", ["Source", "Leads"], [["Referrals & friends", 558]], footer=["Total leads", "1,240"], attrs={"class": "donut"}) }}
+{{ chart("heatmap", "Revenue by rep", ["Rep", {"text": "January", "label": "Jan"}], [[{"text": "Priya Raman", "label": "Priya"}, {"text": "$45K", "value": 45000}]]) }}
+{% call search_view("search-full", "Search fruit") %}{{ list([{"label": "Apricot", "href": "/apricot", "icon": "history"}]) }}{% endcall %}
+<input id="api-key2" value="sk-123" readonly aria-label="API key">
+{{ copy_button("Copy API key", source="api-key2") }}
+{{ copy_button("Copy link", text="https://example.com/share/42", icon_only=false, message="Link copied") }}
+{% call scroll_area("Release channels", custom=true, attrs={"style": "height: 18rem"}) %}<p>Stable</p>{% endcall %}
+{{ sortable_list(["Blue in Green", {"label": "So <What>", "attrs": {"data-id": "7"}}], "Playlist") }}`;
 
 test('Jinja macros render markup that passes the semantics rules', { skip: !python && !process.env.CI && 'no Python with jinja2' }, () => {
   assert.ok(python, 'no Python with jinja2: the build job in .github/workflows/ci.yml installs it');
@@ -282,4 +291,13 @@ test('Jinja macros render markup that passes the semantics rules', { skip: !pyth
   assert.match(escaped, /<div id="stores" role="region" aria-label="Chicago stores" class="map">\s*<button type="button" class="map-marker" data-lng-lat="-87.6278,41.882" aria-label="Loop store" aria-controls="stores-1">/);
   assert.match(escaped, /data-lng-lat="-87.62,41.88" data-draggable aria-label="Drop-off point">/);
   assert.match(escaped, /<\/div>\s*<button type="button" class="icon-button" data-action="locate" aria-label="Find me">/, 'labels override the English control names');
+  assert.match(escaped, /<figure class="line-chart fade axis" data-min="0">\s*<figcaption>Monthly revenue<\/figcaption>\s*<table>\s*<thead>\s*<tr><th>Month<\/th><th>Revenue<\/th><th class="dashed">Target<\/th><\/tr>/);
+  assert.match(escaped, /<tr><th>Feb<\/th><td data-value="4400">4\.4k<\/td><td><\/td><\/tr>\s*<tr><th>Mar<\/th><td>0<\/td><td>5100<\/td><\/tr>/, 'data-value for text, an empty cell for a gap, and 0 kept');
+  assert.match(escaped, /<tbody>\s*<tr><th>Referrals &amp; friends<\/th><td>558<\/td><\/tr>\s*<\/tbody>\s*<tfoot>\s*<tr><th>Total leads<\/th><td>1,240<\/td><\/tr>\s*<\/tfoot>/);
+  assert.match(escaped, /<th data-label="Jan">January<\/th>[\s\S]*?<tr><th data-label="Priya">Priya Raman<\/th><td data-value="45000">\$45K<\/td><\/tr>/);
+  assert.match(escaped, /<dialog id="search-full" aria-label="Search" class="search-view full-screen">\s*<search class="search-bar" aria-label="Search">\s*<form method="dialog">\s*<button type="submit" class="icon-button" aria-label="Back">[\s\S]*?<input type="search" autofocus aria-label="Search fruit" placeholder="Search fruit" name="q">\s*<\/search>\s*<hr>/, 'the input takes autofocus so showModal() lands on it');
+  assert.match(escaped, /<button type="button" aria-label="Copy API key" class="icon-button" data-copy-for="api-key2"><span class="material-symbols" aria-hidden="true">content_copy<\/span><\/button>/);
+  assert.match(escaped, /<button type="button" class="text" data-copy="https:\/\/example\.com\/share\/42" data-copy-message="Link copied"><span>Copy link<\/span><\/button>/);
+  assert.match(escaped, /<div tabindex="0" role="region" aria-label="Release channels" class="scroll-area custom" style="height: 18rem">/);
+  assert.match(escaped, /<li data-id="7">\s*<span class="drag-handle" aria-hidden="true"><\/span>\s*<span>So &lt;What&gt;<\/span>\s*<span class="sortable-actions">\s*<button type="button" class="icon-button" data-move="up" aria-label="Move So &lt;What&gt; up">/);
 });
