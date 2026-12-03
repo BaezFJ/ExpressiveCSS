@@ -69,6 +69,9 @@ const TOOL_COPIES = [
   ['scripts/lib/verify-consumer.mjs', 'skills/expressivecss/scripts/verify-consumer.mjs'],
   ['scripts/lib/consumer-browser.mjs', 'skills/expressivecss/scripts/consumer-browser.mjs'],
   ['scripts/lib/bounded-file.mjs', 'skills/expressivecss/scripts/bounded-file.mjs'],
+  ['scripts/lib/contrast.mjs', 'skills/expressivecss/scripts/contrast.mjs'],
+  ['scripts/lib/touch-targets.mjs', 'skills/expressivecss/scripts/touch-targets.mjs'],
+  ['scripts/lib/a11y-audit.mjs', 'skills/expressivecss/scripts/a11y-audit.mjs'],
   ['scripts/lib/bounded-file.mjs', 'mcp/expressivecss/scripts/bounded-file.mjs'],
   ['scripts/semantics-rules.mjs', 'mcp/expressivecss/scripts/semantics-rules.mjs'],
 ];
