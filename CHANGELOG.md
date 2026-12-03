@@ -14,6 +14,35 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   bottom and side sheets, menus, tabs, text fields, selects, checkboxes,
   radio groups, switches, icon buttons, navigation bars and rails, and
   accordions from Jinja2 templates. Copy the file into your app; see `templates/jinja/README.md`.
+- More Jinja macros: buttons (including FABs), breadcrumbs, cards, alerts,
+  lists, pagination, chips, filter chips, sliders, progress indicators,
+  search bars and avatars.
+- Jinja macros for button groups, split buttons, FAB menus, range sliders,
+  data tables, loading indicators, and the extras empty state, stepper,
+  timeline, stat tiles and description list.
+- Jinja macros for textareas, top app bars and toolbars, and the extras
+  footer, rating input and display, drop zone, tree, popover and back-to-top
+  link.
+- Jinja macros for carousels and avatar groups, and the extras image compare,
+  show more, hover card, KPI, countdown, menubar and table of contents. The
+  `select` macro writes a `parent` option key as `data-parent`, for tree
+  selects.
+- Jinja macros for card reveals and status bars, and the extras marquee,
+  loading overlay, month calendar, color swatches, mega menu, transfer list
+  and skeleton.
+- Jinja macros for fieldsets, and the extras message, message scroller,
+  keypad, questionnaire, color picker, cascader, tour and organization chart.
+  `list` rows take swipe `actions`.
+- Jinja macros for badged icons, drag handles and pane layouts, and the extras
+  pull-to-refresh, command palette, rich text editor and map.
+- Jinja macros for full-screen search views, copy buttons, scroll areas and
+  sortable lists, and one `chart` macro for all twelve extras chart types.
+- Jinja macros for plain and rich tooltips and icon buttons with a tooltip,
+  and the extras keyboard and lightbox image.
+- Jinja macros for the app scaffold and inline badges, and the extras aura,
+  confetti and particle canvases and scrollspy sections.
+- A Jinja macro for the extras week and day calendar views. `pagination`
+  takes `edges` to keep the first and last pages in reach.
 
 ### Changed
 

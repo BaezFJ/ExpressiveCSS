@@ -9,7 +9,7 @@ Component ID: `lists`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `8a82cd29fbbc67070315ed5fb33313c5acc8b5353ceec3e81adefe1bc2f5a22f`
+Contract SHA-256: `07b858d910611c768a1a24e17f8df05ae99f73fade53a53d2762a0d39c14b228`
 
 #### Selection and adaptation
 
