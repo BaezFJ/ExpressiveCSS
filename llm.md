@@ -8173,7 +8173,7 @@ Inside a `<button>` the bubble has to be a `<span>` — a `<div>` is not phrasin
 
 ### Rich
 
-`rich` is the rich tooltip: `surface`, elevation 2, 12dp corners, 320dp max. A heading is the title (`title-small`), a `<p>` is supporting text (`body-medium`), and a trailing `<nav>` is the action. Rich bubbles can receive pointer events so the action is usable.
+`rich` is the rich tooltip: `surface`, elevation 2, 12dp corners, 320dp max. A heading is the title (`title-small`), a `<p>` is supporting text (`body-medium`), and a trailing `<div class="actions">` holds the action — not a `<nav>`, since its buttons are commands, not destinations. Rich bubbles can receive pointer events so the action is usable.
 
 ```html
 <div>

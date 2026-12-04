@@ -636,7 +636,8 @@ test('complete minified artifacts stay within the reviewed gzip budgets', () => 
   // Reviewed the navigation bar's flexible-bar label color and weight, indicator width and horizontal gap: 69,322 gzip bytes (+44).
   // Reviewed the navigation rail's collapsed label color, expanded row type and spacing, and modal corners and elevation: 69,371 gzip bytes (+49).
   // Reviewed the navigation rail's surface container, hover, focus and press layers on every destination, and the expanded rail's badge beside the label: 69,681 gzip bytes (+310).
-  assert.ok(sizes(css).gzip <= 69681, `CSS gzip: ${sizes(css).gzip}`);
+  // Reviewed the rich tooltip's .actions row taking the action-row styling: 69,683 gzip bytes (+2).
+  assert.ok(sizes(css).gzip <= 69683, `CSS gzip: ${sizes(css).gzip}`);
   const extrasCss = readFileSync(`${root}/extras/dist/css/extras.min.css`, 'utf8').replace(/\/\*# sourceMappingURL=.*?\*\//, '').trimEnd();
   // Reviewed the CSS-only components moved from core, with the footer grid at the base rule's weight: 9,385 gzip bytes.
   // Reviewed the charts and their mixins moved from core: 20,263 gzip bytes (+10,878).

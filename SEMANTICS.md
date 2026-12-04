@@ -804,7 +804,7 @@ Swept 0.8.0. Cross-cutting: the landmark budget belongs to no single component.
 | `nav-needs-label` | forbid | `nav:not([aria-label]):not([aria-labelledby]):not(article nav):not(.tooltip nav):not(.toolbar):not(dialog > nav:last-child):not(:is(.pane, .list-pane, .primary-pane, .detail-pane, .supporting-pane) > nav:last-child)` | must not match |
 | `main-not-nested` | forbid | `main main` | must not match |
 
-- **nav-needs-label** - A page carries several <nav> landmarks - app bar, tabs, breadcrumbs, footer columns, drawer. Unlabelled they arrive in the landmark menu as a row of identical entries, which is worse than not being landmarks at all. Five carve-outs, each an action row that should not be <nav> at all so that labelling it would entrench the error: `article nav` (card actions, awaits the cards sweep), `.tooltip nav` (rich-tooltip actions, awaits the tooltip sweep), `.toolbar` (awaits the toolbar sweep), `dialog > nav:last-child` (dialog actions, which dialog-action-row-not-nav moves to <form method="dialog">), a pane's trailing nav (the pane action bar, which pane-action-bar-not-nav moves to <footer>). Delete each carve-out with its sweep.
+- **nav-needs-label** - A page carries several <nav> landmarks - app bar, tabs, breadcrumbs, footer columns, drawer. Unlabelled they arrive in the landmark menu as a row of identical entries, which is worse than not being landmarks at all. Five carve-outs, each an action row that should not be <nav> at all, so labelling it would entrench the error. Each has its own rule that forbids the <nav> and names the replacement, and that rule reports it instead: `article nav` (card-action-row-not-nav), `.tooltip nav` (rich-tooltip-action-row-not-nav), `.toolbar` (toolbar-not-nav), `dialog > nav:last-child` (dialog-action-row-not-nav) and a pane's trailing nav (pane-action-bar-not-nav).
 - **main-not-nested** - A document has one <main>. A pane that holds the primary content of a region is a <section> or a <div>.
 
 ### lightbox
@@ -1448,8 +1448,10 @@ Swept 0.8.0.
 | Rule | Kind | Selector | Requirement |
 | --- | --- | --- | --- |
 | `css-tooltip-is-described-by` | forbid | `:is(a, button):has(> .tooltip):not([aria-describedby])` | must not match |
+| `rich-tooltip-action-row-not-nav` | forbid | `.tooltip nav` | must not match |
 
 - **css-tooltip-is-described-by** - A .tooltip inside its control is swallowed: with an aria-label present the label wins and the tooltip is never announced, and without one the two run together. Give the tooltip an id and point aria-describedby at it.
+- **rich-tooltip-action-row-not-nav** - A rich tooltip's action row holds commands, not destinations, so it is not a <nav> landmark. Use <div class="actions">, which gets the same end-aligned row.
 
 ### tour
 

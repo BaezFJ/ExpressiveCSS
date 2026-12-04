@@ -981,6 +981,11 @@ const transport = new StdioClientTransport({
   const paneNav = lint([paneNavMarkup]);
   assert.match(paneNav.stdout, /pane-action-bar-not-nav/u);
   assert.doesNotMatch(paneNav.stdout, /nav-needs-label/u);
+  const tooltipNavMarkup = path.join(outsideDir, 'tooltip-nav.html');
+  await writeFile(tooltipNavMarkup, '<div><button type="button">Why</button><div class="tooltip rich"><h3>Saved</h3><p>Offline.</p><nav><button type="button" class="text">Got it</button></nav></div></div>\n');
+  const tooltipNav = lint([tooltipNavMarkup]);
+  assert.match(tooltipNav.stdout, /rich-tooltip-action-row-not-nav/u);
+  assert.doesNotMatch(tooltipNav.stdout, /nav-needs-label/u);
   // Large files within the structure limit still finish inside the inspection budget.
   const longMarkup = path.join(outsideDir, 'long.html');
   await writeFile(longMarkup, `<nav><a href="/">Home</a></nav>${'<br>'.repeat(3_990)}${'x\n'.repeat(235_000)}`);

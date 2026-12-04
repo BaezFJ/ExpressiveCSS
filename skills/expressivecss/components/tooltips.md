@@ -9,7 +9,7 @@ Component ID: `tooltips`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `401228466a072005f39dd9b4a035fe92611aabf1ecc1a40eb4df218cb88387bc`
+Contract SHA-256: `29cfff80aa9a380af45e7c046aabe5346a2a8b24caf6db019b0bd1c41dd9f366`
 
 #### Selection and adaptation
 
@@ -84,3 +84,4 @@ The Tooltips section of the [API reference](https://www.expressivecss.com/llm.md
 #### Rules
 
 - `css-tooltip-is-described-by`: A .tooltip inside its control is swallowed: with an aria-label present the label wins and the tooltip is never announced, and without one the two run together. Give the tooltip an id and point aria-describedby at it.
+- `rich-tooltip-action-row-not-nav`: A rich tooltip's action row holds commands, not destinations, so it is not a <nav> landmark. Use <div class="actions">, which gets the same end-aligned row.

@@ -429,6 +429,14 @@ test('a pane action bar is a footer, and its nav is not reported as an unlabelle
   assert.ok(ids('<section class="pane"><div><nav><a href="/">Home</a></nav></div><footer><button>Save</button></footer></section>').includes('nav-needs-label'));
 });
 
+test('a rich tooltip action row is a div, and its nav is not reported as an unlabelled landmark', () => {
+  const ids = (html) => violations(html, enforcedRules, data.compositeRoles).map((v) => v.rule.id);
+  const navRow = '<div><button type="button">Why</button><div class="tooltip rich"><h3>Saved</h3><p>Offline.</p><nav><button type="button" class="text">Got it</button></nav></div></div>';
+  assert.ok(ids(navRow).includes('rich-tooltip-action-row-not-nav'));
+  assert.ok(!ids(navRow).includes('nav-needs-label'));
+  assert.deepEqual(ids('<div><button type="button">Why</button><div class="tooltip rich"><h3>Saved</h3><p>Offline.</p><div class="actions"><button type="button" class="text">Got it</button></div></div></div>'), []);
+});
+
 test('a cascader is a named text field over plain lists with a value on every option', () => {
   const broken = (id, html) => violations(html, enforcedRules, data.compositeRoles, { fragmentSafe: true })
     .filter((v) => v.rule.id === id).length;
