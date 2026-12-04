@@ -9,7 +9,7 @@ Component ID: `bottom-sheet`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `98ffd31f9c0b2492adfa63b0d3be3a515a8d30990c7ae6536fa5834280209cfd`
+Contract SHA-256: `29cfff80aa9a380af45e7c046aabe5346a2a8b24caf6db019b0bd1c41dd9f366`
 
 #### Selection and adaptation
 
@@ -54,6 +54,7 @@ A `dialog.bottom-sheet` is secondary content anchored to the bottom. Use it on C
 #### Rules
 
 - `dialog-is-named`: A <dialog> takes no name from its heading. Point aria-labelledby at that heading, or give it an aria-label - otherwise it opens announced as just "dialog".
+- `dialog-action-row-not-nav`: A dialog's action row holds commands, not destinations, so it is not a <nav> landmark. Use <form method="dialog">: a submit button closes the dialog and sets returnValue, and a type="button" button leaves it open for your own handler. Real navigation in a sheet goes inside a wrapping <div>, as the last child is styled as the action row.
 - `drag-handle-is-hidden-or-a-control`: A drag handle has no text and reports nothing, so on any element but a <button> it is decoration and needs aria-hidden="true". Left exposed it arrives as an unlabelled blank in the reading order. Make it a <button> with a name if it is meant to be operated.
 - `drag-handle-button-is-not-hidden`: aria-hidden on a <button> hides it from assistive technology without taking it out of the tab order, so keyboard focus lands on something that is not there. Decoration is a <span>; a control stays exposed.
 - `drag-handle-button-is-named`: The handle is a bar drawn in CSS - there is no text inside it to be named by. A handle worth making a control is worth an aria-label saying what it moves.

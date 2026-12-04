@@ -109,7 +109,8 @@ const S = defineSections([
           corners, and a 320dp maximum width. Inside it, a heading is the title
           (<code>title-small</code>), a <code>&lt;p&gt;</code> is
           supporting text (<code>body-medium</code>), and a trailing
-          <code>&lt;nav&gt;</code> holds the action. Rich bubbles
+          <code>&lt;div class="actions"&gt;</code> holds the action, not a
+          <code>&lt;nav&gt;</code>: its buttons are commands, not destinations. Rich bubbles
           receive pointer events, so the user can click the action.
         </p>
         <div>
@@ -117,9 +118,9 @@ const S = defineSections([
           <div class="tooltip rich bottom">
             <h3>Saved offline</h3>
             <p>This stop is stored on the device so it still opens without a signal.</p>
-            <nav>
+            <div class="actions">
               <button type="button" class="text">Got it</button>
-            </nav>
+            </div>
           </div>
         </div>
 <Code code={`
@@ -128,9 +129,9 @@ const S = defineSections([
   <div class="tooltip rich bottom">
     <h3>Saved offline</h3>
     <p>This stop is stored on the device so it still opens without a signal.</p>
-    <nav>
+    <div class="actions">
       <button type="button" class="text">Got it</button>
-    </nav>
+    </div>
   </div>
 </div>
 `} />

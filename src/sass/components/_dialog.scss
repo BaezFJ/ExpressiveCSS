@@ -4,8 +4,8 @@
 //
 // Anatomy is the HTML. A <dialog> is a basic dialog: optional leading
 // icon, a heading, supporting <p> (or a wrapping <div>), optional <hr>
-// + extra content, and a last-child <form method="dialog"> or <nav>
-// as the action row. dialog.max is the full-screen variant: a <header>
+// + extra content, and a last-child <form method="dialog"> as the
+// action row. dialog.max is the full-screen variant: a <header>
 // holds close, the headline, and the confirming action.
 //
 // Tokens follow https://m3.material.io/components/dialogs/specs
@@ -175,7 +175,9 @@ dialog > .list {
   --md-comp-list-item-padding: 24px;
 }
 
-// Action row. form[method=dialog] is the native close mechanism.
+// Action row. form[method=dialog] is the native close mechanism. nav
+// still matches so older pages keep their layout; lint forbids it
+// (dialog-action-row-not-nav) and the dialog sweep deletes it.
 // Text buttons are the spec default; .filled / .tonal / .outlined opt in.
 dialog > :is(form, nav):last-child {
   display: flex;

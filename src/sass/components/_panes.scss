@@ -276,7 +276,8 @@
     margin: 0;
   }
 
-  // Footer / Action Bar
+  // Footer / Action Bar. nav:last-child still matches so older pages keep
+  // their layout; lint forbids it (pane-action-bar-not-nav).
   // A status bar keeps its own 24px row; same specificity as before.
   > footer:not(.status-bar, :has(> .navigation-bar:only-child)),
   > :is(footer:not(.status-bar), .pane-footer, nav:last-child) {
