@@ -165,7 +165,9 @@ body > .tooltip,
     @include typescale("body-medium");
   }
 
-  > :is(nav, form) {
+  // Action row. nav still matches so older pages keep their layout; lint
+  // forbids it (rich-tooltip-action-row-not-nav).
+  > :is(.actions, form, nav) {
     display: flex;
     justify-content: flex-end;
     gap: 8px;

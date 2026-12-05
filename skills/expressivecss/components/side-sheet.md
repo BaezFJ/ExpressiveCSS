@@ -9,7 +9,7 @@ Component ID: `side-sheet`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `4941486a55a450504d2d0944ea9498d2dc0cc0c685d87ad88bebe292f64fbdba`
+Contract SHA-256: `e1a6a12a638562e93cc16df26a352f14834f92eedd1330e1b7422417fcad4a55`
 
 #### Selection and adaptation
 
@@ -57,3 +57,4 @@ A `dialog.side-sheet` is optional content anchored to the side, at the trailing 
 #### Rules
 
 - `dialog-is-named`: A <dialog> takes no name from its heading. Point aria-labelledby at that heading, or give it an aria-label - otherwise it opens announced as just "dialog".
+- `dialog-action-row-not-nav`: A dialog's action row holds commands, not destinations, so it is not a <nav> landmark. Use <form method="dialog">: a submit button closes the dialog and sets returnValue, and a type="button" button leaves it open for your own handler. Real navigation in a sheet goes inside a wrapping <div>, as the last child is styled as the action row.

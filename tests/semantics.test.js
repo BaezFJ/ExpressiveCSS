@@ -408,6 +408,35 @@ test('a mask goes only on an input with a caret', () => {
   assert.equal(broken('<input data-mask="000">'), 0);
 });
 
+test('a dialog action row is a form, and its nav is not reported as an unlabelled landmark', () => {
+  const ids = (html) => violations(html, enforcedRules, data.compositeRoles).map((v) => v.rule.id);
+  const navRow = '<dialog aria-label="Pay"><p>Charge $12?</p><nav><button class="text">Cancel</button><button>Confirm</button></nav></dialog>';
+  assert.ok(ids(navRow).includes('dialog-action-row-not-nav'));
+  assert.ok(!ids(navRow).includes('nav-needs-label'));
+  const formRow = '<dialog aria-label="Pay"><p>Charge $12?</p><form method="dialog"><button value="cancel">Cancel</button><button value="ok">Confirm</button></form></dialog>';
+  assert.deepEqual(ids(formRow), []);
+  // A nav that is not the action row is still a landmark that needs a name.
+  assert.ok(ids('<dialog aria-label="Menu"><nav><a href="/">Home</a></nav><form method="dialog"><button>Close</button></form></dialog>').includes('nav-needs-label'));
+});
+
+test('a pane action bar is a footer, and its nav is not reported as an unlabelled landmark', () => {
+  const ids = (html) => violations(html, enforcedRules, data.compositeRoles).map((v) => v.rule.id);
+  const navBar = '<section class="detail-pane"><header><h2>Order</h2></header><div>…</div><nav><button class="text">Void</button></nav></section>';
+  assert.ok(ids(navBar).includes('pane-action-bar-not-nav'));
+  assert.ok(!ids(navBar).includes('nav-needs-label'));
+  assert.deepEqual(ids('<section class="pane"><header><h2>Order</h2></header><div>…</div><footer><button class="text">Void</button></footer></section>'), []);
+  // A nav in the pane body is a landmark and still needs a name.
+  assert.ok(ids('<section class="pane"><div><nav><a href="/">Home</a></nav></div><footer><button>Save</button></footer></section>').includes('nav-needs-label'));
+});
+
+test('a rich tooltip action row is a div, and its nav is not reported as an unlabelled landmark', () => {
+  const ids = (html) => violations(html, enforcedRules, data.compositeRoles).map((v) => v.rule.id);
+  const navRow = '<div><button type="button">Why</button><div class="tooltip rich"><h3>Saved</h3><p>Offline.</p><nav><button type="button" class="text">Got it</button></nav></div></div>';
+  assert.ok(ids(navRow).includes('rich-tooltip-action-row-not-nav'));
+  assert.ok(!ids(navRow).includes('nav-needs-label'));
+  assert.deepEqual(ids('<div><button type="button">Why</button><div class="tooltip rich"><h3>Saved</h3><p>Offline.</p><div class="actions"><button type="button" class="text">Got it</button></div></div></div>'), []);
+});
+
 test('a cascader is a named text field over plain lists with a value on every option', () => {
   const broken = (id, html) => violations(html, enforcedRules, data.compositeRoles, { fragmentSafe: true })
     .filter((v) => v.rule.id === id).length;
