@@ -9,7 +9,7 @@ Component ID: `panes`
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `98ffd31f9c0b2492adfa63b0d3be3a515a8d30990c7ae6536fa5834280209cfd`
+Contract SHA-256: `29cfff80aa9a380af45e7c046aabe5346a2a8b24caf6db019b0bd1c41dd9f366`
 
 #### Selection and adaptation
 
@@ -77,3 +77,4 @@ The Panes section of the [API reference](https://www.expressivecss.com/llm.md) a
 #### Rules
 
 - `pane-is-not-main`: A document has one <main>, and a pane is a region inside it, not another one. Use <section>.
+- `pane-action-bar-not-nav`: A pane's trailing action bar holds commands, not destinations, so it is not a <nav> landmark. Use <footer> or .pane-footer, which get the same 56px bar and top divider.
