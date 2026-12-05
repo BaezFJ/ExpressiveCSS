@@ -7,6 +7,12 @@ the format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The `expressivecss` Design guide has an Android guidelines reference that
+  maps Material dp sizes, Compose components, Roboto, navigation drawers and
+  Material 2 values to their ExpressiveCSS equivalents. The Layout guide's
+  canonical layouts now cover order, cart and checkout panes, such as a
+  point-of-sale register: a pinned totals and Pay footer, a count toggle that
+  opens the order below 840px, and whole-row catalog buttons.
 - The `expressivecss` skill bundles three accessibility tools: `contrast.mjs`
   checks a color pair against WCAG 1.4.3, 1.4.6 and 1.4.11; `touch-targets.mjs`
   measures a page's pointer targets against WCAG 2.5.8 (with its spacing test),

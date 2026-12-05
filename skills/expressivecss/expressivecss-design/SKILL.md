@@ -28,6 +28,7 @@ Read each reference only when its condition applies.
 | [review scope](./references/review-scope.md) | Any review, to choose focused or full depth. |
 | [performance](./references/performance.md) | The user reports a slowdown or asks for a performance review. |
 | [review matrix](./references/review-matrix.md) and [evidence ledger](./references/evidence-ledger.md) | The review scope reference selects a full review. |
+| [Android guidelines](./references/android-guidelines.md) | A brief, mockup, or review cites Android or Material dp sizes, Compose components, Roboto, a navigation drawer, or Material 2 values and needs the ExpressiveCSS equivalent. |
 | [Material review](./references/material-conformance.md) | The task asks whether an interface follows Google's Material 3 Expressive specs, guidelines, or accessibility guidance. |
 | Dated component review records: [priority components](./references/priority-material-review.md), [inputs and choices](./references/inputs-material-review.md), [navigation, actions and sheets](./references/layout-material-review.md), [content and feedback](./references/feedback-material-review.md), [web extensions](./references/web-extensions-review.md) | A Material conformance claim names a selected component. The component guide names its record; read only that component's section. |
 

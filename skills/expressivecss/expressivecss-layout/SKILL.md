@@ -15,7 +15,7 @@ Read each reference only when its condition applies.
 | --- | --- |
 | [Parts and adaptive design](./references/adaptive-design.md) | Naming a layout's window, grid, bars, rails and panes, grouping panes, or adapting panes and components to people, devices and window changes |
 | [Scaffold](../expressivecss-design/references/scaffold.md) | Placing bars, rails and panes, choosing a pane count, or adding resizing |
-| [Canonical layouts](./references/canonical-layouts.md) | Building a feed, list-detail or supporting pane layout, or a layered pane |
+| [Canonical layouts](./references/canonical-layouts.md) | Building a feed, list-detail or supporting pane layout, a cart, order ticket or checkout beside a catalog (such as a point-of-sale register), or a layered pane |
 | [Breakpoints](./references/breakpoints.md) | Deciding what to reveal, divide, resize, reposition or swap at the next width |
 | [Grids and spacing](./references/grids-and-spacing.md) | Aligning content, choosing spacing between groups, or adding a dense view |
 | [Desktop](./references/desktop.md) | Scaling a mobile layout to desktop, or supporting drag and drop, zoom, refresh, multiple selection, context menus, hover actions or keyboard shortcuts |
