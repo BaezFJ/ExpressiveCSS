@@ -7,7 +7,7 @@ Read this when choosing a starting layout for a screen, or when building or revi
 - Pick an example
 - Feed
 - List-detail
-- Supporting pane
+- Supporting pane, including order, cart and checkout panes
 - Custom and layered layouts
 - Review checklist
 
@@ -20,6 +20,7 @@ Canonical layouts show how to fill the scaffold's bar, rail and pane regions for
 | Feed | People browse many comparable items, such as news, photos or social posts | Cards in a `.row` grid; the [dashboard guide](../../expressivecss-dashboard/SKILL.md) for metric cards |
 | List-detail | Items in a list each open a detail view: inbox and email, files and folder, artist and album, settings and category | `.panes.list-detail`; the [list-detail template](../../assets/templates/layout-list-detail.html) and [example](../../assets/examples/list-detail.html) |
 | Supporting pane | Secondary content only makes sense next to the primary content: comments on a document, lessons beside a course, related items beside a video | `.panes.supporting`, or grid spans when the supporting pane must stack |
+| Order, cart or checkout | People pick items from a catalog and build a total that ends in Pay, Checkout or Submit: a point-of-sale register, shopping cart, quote builder | `.panes.supporting` with a pinned order footer and a count toggle below 840px; see [Order, cart and checkout panes](#order-cart-and-checkout-panes) |
 
 A parent and its children make a list-detail layout, not a supporting pane. If the secondary content would still make sense on its own page, it is probably a detail view.
 
@@ -114,6 +115,39 @@ The 8/4 split is flexible, while Material fixes the supporting pane at 360px fro
 ```
 
 Put the class on a wrapper that holds the `<section>` and `<aside>` without `.row` or spans; below 840px they stack in source order.
+
+### Order, cart and checkout panes
+
+Use this variant when the supporting pane holds the outcome of the task: a running total, an order ticket, a cart, an invoice, or the action that completes the task, such as Pay, Checkout or Submit. Point-of-sale registers, shopping carts and quote builders all have this shape: people pick items from a catalog in the focus pane and build the result in the supporting pane. Here the total and the completing action must be reachable at every width, so build it as follows instead of stacking:
+
+1. **Layout.** Use `.panes.supporting` and make the order the `supporting-pane`. Set `--md-comp-pane-supporting-width` on the container when the order needs more than 360px.
+2. **Pinned footer.** Give the order pane the [pane anatomy](../../components/panes.md): a direct `header`, a direct `section` for the lines, and a direct `footer` that holds the totals and the completing action. Only the `section` scrolls. Do not let the whole pane scroll, because a long order then pushes Pay out of view.
+3. **Below 840px.** The panes show one at a time. Add a control that stays visible with the catalog, such as a button in the app bar or the catalog pane header that shows the item count ("Ticket (3)"). It moves `active` to the order pane, and a Back button in the order pane header moves it back. Move focus along with `active`. Do not stack the order below a long catalog: the person would scroll past every item to reach the total.
+4. **Catalog items.** When people pick items repeatedly, make each whole item one target: a `.list` of `<button>` rows, where the name and supporting text come first and the price is the trailing `.meta`. Do not use a card with a small separate Add button. A directly actionable card needs a link (`a.primary-action[href]`), and adding an item is a command, not navigation.
+
+```html
+<main class="panes supporting">
+  <section class="primary-pane" aria-labelledby="menu-title">
+    <header>
+      <h2 id="menu-title">Menu</h2>
+      <button type="button" id="show-order" class="tonal hide-on-expanded-and-up">Ticket (0)</button>
+    </header>
+    <ul class="list" aria-label="Starters">
+      <li><button type="button" data-add="burrata">Burrata<p>Heirloom tomato, basil oil</p><span class="meta">$14.00</span></button></li>
+    </ul>
+  </section>
+  <section class="supporting-pane" aria-labelledby="order-title">
+    <header>
+      <button type="button" id="back-to-menu" class="hide-on-expanded-and-up" aria-label="Back to menu"><span class="material-symbols" aria-hidden="true">arrow_back</span></button>
+      <h2 id="order-title">Order #1047</h2>
+    </header>
+    <section><ul class="list">…</ul></section>
+    <footer>…totals… <button type="button">Pay $0.00</button></footer>
+  </section>
+</main>
+```
+
+`.hide-on-expanded-and-up` hides the toggle and the Back button from 840px, where both panes show; see the [helpers reference](../../expressivecss-usage/references/helpers.md). In the review, add enough lines to overflow the order at 1280×800 and confirm the completing action stays visible. At 390px, confirm the count control reaches the order in one tap.
 
 ## Custom and layered layouts
 

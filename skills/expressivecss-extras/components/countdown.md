@@ -11,7 +11,7 @@ Package: `@expressivecss/extras`, not core. Install it next to `@expressivecss/e
 
 Contract: ExpressiveCSS 0.21.0
 
-Contract SHA-256: `29cfff80aa9a380af45e7c046aabe5346a2a8b24caf6db019b0bd1c41dd9f366`
+Contract SHA-256: `e1a6a12a638562e93cc16df26a352f14834f92eedd1330e1b7422417fcad4a55`
 
 #### Selection and adaptation
 
